@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start a release from a clean, up-to-date main, and follow it to PyPI (design 30 L8).
+"""Start a release from a clean, up-to-date main, and follow it to PyPI.
 
     uv run poe release
 

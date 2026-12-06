@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Turn a checkout of main into the release commit's tree (design 30 L8).
+"""Turn a checkout of main into the release commit's tree.
 
     scripts/prepare_release.py patch|minor|major [--date YYYY-MM-DD]
 
 Refuses when ``## [Unreleased]`` in CHANGELOG.md has no entries, before changing anything. Then it
-runs ``uv version --bump <part>``, which moves pyproject.toml and uv.lock together (L4), and
+runs ``uv version --bump <part>``, which moves pyproject.toml and uv.lock together, and
 renames ``## [Unreleased]`` to ``## [X.Y.Z] - <date>`` with an empty ``## [Unreleased]`` above it.
 The date is today in UTC unless given. Prints the new version alone on stdout; messages go to
 stderr. Run by ``scripts/release.py``; it does not commit.

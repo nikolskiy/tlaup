@@ -13,5 +13,5 @@ Floor plans of what is built, one per area. Each gives the shape that is hard to
 | [other-tools.md](other-tools.md) | `sany`, `pcal` and `repl`: the one table of entry points, the shared preflight, why `sany` and `pcal` run in the spec's folder, the editor form and the exit codes, and the REPL's passthrough. | You change `src/tlaup/tools/` or one of these three commands. |
 | [reporters.md](reporters.md) | The reporter interface and its order of calls, the one renderer of the result text, plain output and the live layout, the spools, and the cost per line. | You change `src/tlaup/reporters/`, `ui.py`, or how a run's output looks. |
 | [testing.md](testing.md) | The two boundaries and three edges, isolation, golden files, the fakes, the step vocabulary and when a scenario needs a real process, expected files, coverage, and the ten rules for writing tests. | You write or change a test, a fake, a step or a golden file. |
+| [ci-and-release.md](ci-and-release.md) | One run per push and the one required check, real TLC in CI, workflow hygiene, Dependabot, and why a release is a pull request whose tag comes only after the upload. | You change a workflow, a script under `scripts/`, the hooks, or how a release works. |
 
-Still to come: CI and release.

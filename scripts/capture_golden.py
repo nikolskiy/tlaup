@@ -1,4 +1,4 @@
-"""Capture the golden files of ``tests/parse/golden/`` again with a given jar (design 01 T3, package 07).
+"""Capture the golden files of ``tests/parse/golden/`` again with a given jar.
 
     python scripts/capture_golden.py --jar PATH --build NAME [--from NAME] [--only CASE ...] [--out DIR] [--tmp DIR]
 
@@ -11,7 +11,7 @@ the exit codes it saw and ``build.toml`` from the jar's manifest. It refuses to 
 How a case runs, from its table in ``cases.toml``:
 
 - In a fresh temporary copy of its spec folder (``cwd`` if given, else the folder of ``spec``; an empty folder when
-  there is no spec). A PlusCal case gets only its spec file, as research 12 ran it, and records ``files_before`` and
+  there is no spec). A PlusCal case gets only its spec file, as it was first captured, and records ``files_before`` and
   ``files_after``.
 - ``java [jvm_options] -cp [classpath...:]JAR MAIN [args]``. For TLC, ``-tool`` comes first (not for a ``plain``
   case), then ``args``, then ``-metadir`` with a fresh folder, then the spec's module name. With no ``spec``, a last
@@ -20,15 +20,15 @@ How a case runs, from its table in ``cases.toml``:
   ``args`` are the whole argument list, file names included, since the recorded file arguments are not always last
   nor ``<spec>.tla``.
 - ``java_sources`` are compiled first with ``javac --release 11 -cp JAR -d classes``; ``classpath`` entries are
-  relative to the run folder. A case whose class path names a folder that does not exist (research 28's, whose spec
-  was not kept) or whose spec file is missing is skipped with the reason printed.
+  relative to the run folder. A case whose class path names a folder that does not exist (the override cases too new for
+  Java 11, whose spec was not kept) or whose spec file is missing is skipped with the reason printed.
 - The new ``cases.toml`` keeps each table's keys except ``note``, ``stderr`` and ``source``, which may no longer be
   true; ``exit``, ``java``, ``captured`` and, for PlusCal, the files are what this run saw.
 - ``stdin`` is written to standard input; ``stopped`` stops the run the same way (``SIGTERM after N s``, ``killed by
   the driver after N s``); ``recover_from`` passes, after ``args`` and in place of ``-metadir``, the newest checkpoint
   folder that case left, running it first.
 - TLC's stdout and stderr are read apart; SANY's and PlusCal's through one pipe, as ``tlaup sany`` and ``tlaup pcal``
-  read them (design 21 S1). The repository and temporary paths are replaced by ``<repo>`` and ``<tmp>``; volatile
+  read them. The repository and temporary paths are replaced by ``<repo>`` and ``<tmp>``; volatile
   values (times, pids, seeds, rates) are left as captured. The jar is copied into the temporary folder first, so its
   path shows as ``<tmp>``.
 
@@ -118,7 +118,7 @@ def read_manifest(jar: Path) -> dict[str, str]:
 
 
 def build_identity(jar: Path) -> dict[str, str]:
-    """``build.toml``'s keys for a jar: a build time makes it the rolling line (design 01 T9)."""
+    """``build.toml``'s keys for a jar: a build time makes it the rolling line."""
     manifest = read_manifest(jar)
     identity = {"line": "stable", "tag": manifest.get("X-Git-Tag", ""), "commit": manifest.get("X-Git-Revision", "")}
     stamp = manifest.get("Build-TimeStamp", "")
@@ -171,7 +171,7 @@ def write_cases(path: Path, tool: str, cases: list[tuple[Case, dict[str, Any]]])
 def write_build(path: Path, identity: dict[str, str]) -> None:
     keys = ("line", "tag", "commit", "calver", "sha256")
     body = [f"{key} = {toml_value(identity[key])}" for key in keys if key in identity]
-    path.write_text("# The jar this folder was captured with (design 01 T3).\n" + "\n".join(body) + "\n", "utf-8")
+    path.write_text("# The jar this folder was captured with.\n" + "\n".join(body) + "\n", "utf-8")
 
 
 def java_version(java: str) -> str:

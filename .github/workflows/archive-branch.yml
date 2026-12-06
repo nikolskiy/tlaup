@@ -1,7 +1,7 @@
 name: Archive merged branch
 
 # After a pull request from a branch of this repository is merged into main, its branch is
-# renamed to archive/<name> (design 30 I9), so the list of live branches holds only work in
+# renamed to archive/<name>, so the list of live branches holds only work in
 # progress. The archive is a convenience for bisecting the steps a squash merge folded into one
 # commit: GitHub keeps a pull request's commits, reachable from the pull request page and from
 # refs/pull/<number>/head, even when its branch is renamed or deleted. Nothing is checked out and

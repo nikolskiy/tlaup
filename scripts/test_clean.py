@@ -1,4 +1,4 @@
-"""The clean-home check (design 01 T2, "Proof that it holds"; 30 I2).
+"""The clean-home check: after a test run, nothing of tlaup's is in the real home.
 
 Without arguments: run the test suite with ``HOME`` and ``USERPROFILE`` set to an empty
 temporary folder and the ``XDG_*`` and ``TLAUP_*`` variables removed, then fail if a tlaup

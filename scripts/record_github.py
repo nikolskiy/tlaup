@@ -1,4 +1,4 @@
-"""Record real GitHub answers for ``tests/recordings/github/`` (design 01 T4).
+"""Record real GitHub answers for ``tests/recordings/github/``.
 
 A developer tool, not run in CI. It sends no token and only unauthenticated requests to ``api.github.com``.
 """

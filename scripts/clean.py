@@ -1,4 +1,4 @@
-"""Remove the build and coverage leftovers (design 30 H2): ``uv run poe clean``.
+"""Remove the build and coverage leftovers: ``uv run poe clean``.
 
 Removes ``dist/``, ``build/``, ``src/*.egg-info/``, ``.coverage``, ``.coverage.*``, ``htmlcov/`` and
 ``coverage.xml`` under the repository root, each only if present, and nothing else. It uses
