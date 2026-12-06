@@ -1,4 +1,4 @@
-"""`write_user_setting`, the one writer (design 14 F1)."""
+"""`write_user_setting`, the one writer."""
 
 import os
 import stat

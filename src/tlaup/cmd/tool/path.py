@@ -1,4 +1,4 @@
-"""`tlaup tool path [VERSION]` (design 23 C1, 02 X3): one build's jar on one line, for scripts; it never asks."""
+"""`tlaup tool path [VERSION]`: one build's jar on one line, for scripts; it never asks."""
 
 from __future__ import annotations
 

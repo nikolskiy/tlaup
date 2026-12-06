@@ -1,4 +1,4 @@
-"""`tlaup tool list [--installed]` (design 12 V8 "`tool list` in the first wave", 02 X4, decisions D64, D65)."""
+"""`tlaup tool list [--installed]`."""
 
 from __future__ import annotations
 
@@ -70,7 +70,8 @@ def list_installed(store: ToolStore, ui: Ui) -> int:
 
 
 def list_tools(store: ToolStore, remote: Remote, ui: Ui) -> int:
-    """The releases with a jar in X4's order, each followed by its installed builds, then those upstream dropped."""
+    """The releases with a jar in the version order, each followed by its installed builds, then those upstream
+    dropped."""
     from tlaup.versioning.remote import Freshness
 
     releases, freshness = remote.releases()
@@ -84,7 +85,7 @@ def list_tools(store: ToolStore, remote: Remote, ui: Ui) -> int:
 
 
 def table_rows(releases: Sequence[Release], builds: Sequence[Build], pinned: str | None) -> list[Row]:
-    """The rows of V8's table, as settled at the stage 4 sign-off (package 29, "What each command does").
+    """The rows of the table.
 
     A release row is ``available`` unless an installed build of its name is what upstream publishes; the newest
     installed build of a name is ``installed, update available`` when it is not; a build whose name upstream no
@@ -130,7 +131,7 @@ def _pinned_id(store: ToolStore) -> str | None:
 
 def _build_row(build: Build, every: Sequence[Build], status: str, pinned: str | None) -> Row:
     """An installed build: under Build the part of its printed form after ``@``, so ``NAME@BUILD`` finds exactly
-    it (02 X3), with the CalVer in brackets where it has one and the printed form does not already end in it."""
+    it, with the CalVer in brackets where it has one and the printed form does not already end in it."""
     from tlaup.cmd.tool._shared import printed
 
     shown = printed(build, every)

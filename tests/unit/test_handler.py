@@ -1,4 +1,4 @@
-"""The root group's handler, in-process (design 14 F10, 02 X1): small apps built with `cls=TlaupGroup`.
+"""The root group's handler, in-process: small apps built with `cls=TlaupGroup`.
 
 No hidden test command is added to tlaup; tlaup's own `app` is called only for the error before the context
 exists (a relative TLAUP_HOME through `tool dir`) and for the no-command cases.
@@ -337,7 +337,7 @@ def test_the_root_callback_puts_the_context_on_ctx_obj() -> None:
 
 
 class WindowsPipe(TlaupGroup):
-    """Answers "Windows, and a standard stream is a pipe" (D57); a subclass in the test, not a patch."""
+    """Answers "Windows, and a standard stream is a pipe"; a subclass in the test, not a patch."""
 
     @staticmethod
     def closed_pipe(e: OSError) -> bool:

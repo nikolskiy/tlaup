@@ -1,4 +1,4 @@
-"""The checks behind `tlaup doctor` (design 23 C1): one `Check` per thing a run depends on.
+"""The checks behind `tlaup doctor`: one `Check` per thing a run depends on.
 
 Nothing here prints, and no check raises a `TlaupError`: each failure becomes a `Check`, so one fault does not hide
 the next. The one thing written is the remembered Java check (`java.json`), through `require_java(refresh=True)`.

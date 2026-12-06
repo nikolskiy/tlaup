@@ -1,7 +1,7 @@
-"""What the commands that run a tool share: the ``get_build`` wrapper round ``ensure_tools`` (design 20 G1, 12 V9).
+"""What the commands that run a tool share: the ``get_build`` wrapper round ``ensure_tools``.
 
-Moved here from ``cmd/tlc.py`` by package 41, so that ``tlc``, ``sany``, ``pcal`` and ``repl`` use one. Nothing heavy
-is imported at the top (design 14 F9).
+Here so that ``tlc``, ``sany``, ``pcal`` and ``repl`` use one. Nothing heavy
+is imported at the top.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ SPEC_HELP = "A TLA+ spec: a name (`Spec`), a file (`Spec.tla`) or a path. `spec/
 
 
 def run_build(app: AppContext, auto_install: str | None) -> Callable[[], Build]:
-    """``get_build`` for a run: the pin, or the first-run question or install (12 V9). The GitHub client, and so
-    ``requests``, is built only when nothing is installed and ``ensure_tools`` may install or ask (14 F9)."""
+    """``get_build`` for a run: the pin, or the first-run question or install. The GitHub client, and so
+    ``requests``, is built only when nothing is installed and ``ensure_tools`` may install or ask."""
 
     def get_build() -> Build:
         from tlaup.cmd.tool._shared import download_progress, open_remote, open_store, pinned_build

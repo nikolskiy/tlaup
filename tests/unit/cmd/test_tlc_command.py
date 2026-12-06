@@ -1,9 +1,9 @@
 """`tlaup tlc` where a feature scenario cannot reach: two results compared with each other, and `print_run_notes`.
 
-Design 11 R9 and 20 G1 (the printed command is the command that runs), 11 R6 (the values tlaup draws for -fp and
--seed are the ones it records and repeats), 10 P3 (the warning when TLC's exit code and its output disagree). The
+The printed command is the command that runs; the values tlaup draws for -fp and -seed are the ones it records
+and repeats; the warning when TLC's exit code and its output disagree. The
 runs go in-process through the app with the fake `java`, set up by the feature steps' own helpers; every store the
-steps build has an injected clock. One test starts a fresh interpreter, to see which modules a run imports (14 F9).
+steps build has an injected clock. One test starts a fresh interpreter, to see which modules a run imports.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from tlaup_parse import RunResult, TlcParser, Verdict
 if TYPE_CHECKING:
     from tests.steps._scenario import Scenario
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="the command lines are compared in POSIX form (D15)")
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="the command lines are compared in POSIX form")
 
 _AGENT = re.compile(r"^-javaagent:")
 
@@ -54,7 +54,7 @@ def _value_after(args: list[str], flag: str) -> str:
 
 
 def test_show_command_prints_the_command_a_run_starts(scenario: Scenario) -> None:
-    """R9 and G1: the printed line, read back by a shell, is the logged command less the lifeline agent."""
+    """The printed line, read back by a shell, is the logged command less the lifeline agent."""
     _set_up(scenario)
     scenario.java_replays("tlc/v1.7.4/success", 0)
     options, tlc_args = "--cfg Slow.cfg --coverage --java-opt=-Xss8m", "-- -deadlock -fp 3 -seed 7"
@@ -75,7 +75,7 @@ def test_show_command_prints_the_command_a_run_starts(scenario: Scenario) -> Non
 
 
 def test_the_drawn_fp_and_seed_are_recorded_repeated_and_passed_on_resume(scenario: Scenario) -> None:
-    """R6: a kept run's run.json and resume command hold the -fp and -seed its command had; a resume passes them."""
+    """A kept run's run.json and resume command hold the -fp and -seed its command had; a resume passes them."""
     _set_up(scenario)
     scenario.java_replays("tlc/v1.7.4/checkpoint-run", 255)
     scenario.metadir_files("queue.chkpt, vars.chkpt")
@@ -100,7 +100,7 @@ def test_the_drawn_fp_and_seed_are_recorded_repeated_and_passed_on_resume(scenar
     assert not kept.exists()
 
 
-# P3: print_run_notes
+# Print_run_notes
 
 
 def _ui() -> tuple[Ui, io.StringIO, io.StringIO]:
@@ -222,7 +222,7 @@ print(f"exit={code} requests={'requests' in sys.modules} truststore={'truststore
 
 @pytest.mark.parametrize("flags", [[], ["--show-command"]], ids=["run", "show-command"])
 def test_a_run_with_a_build_pinned_does_not_load_the_github_client(scenario: Scenario, flags: list[str]) -> None:
-    """14 F9: with a build pinned, neither a run nor --show-command imports requests or sets up truststore."""
+    """With a build pinned, neither a run nor --show-command imports requests or sets up truststore."""
     _set_up(scenario)
     scenario.java_replays("tlc/v1.7.4/success", 0)
     done = subprocess.run(

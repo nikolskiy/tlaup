@@ -1,4 +1,4 @@
-"""The three shells' protocol with Typer, as real processes and no shell (design 23 C3; package 47).
+"""The three shells' protocol with Typer, as real processes and no shell.
 
 These use the variables the generated scripts use. They fail first when a Typer release changes the protocol.
 """
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
     from tests.conftest import Isolated
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX process start (D15: no Windows CI)")
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX process start (no Windows CI)")
 TIMEOUT = 60  # seconds; a wait's limit, not a measurement
 
 

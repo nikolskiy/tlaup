@@ -1,7 +1,7 @@
-"""The public names of Typer that tlaup relies on (design 14 F10, contract tests, public half).
+"""The public names of Typer that tlaup relies on (contract tests, public half).
 
 Each check names the Typer name it is about, so an upgrade that renames or reshapes one says which.
-The private half, for completion (package 47), is at the end.
+The private half, for completion, is at the end.
 """
 
 import inspect
@@ -63,7 +63,7 @@ def test_typer_group_invoke_signature() -> None:
     assert names == ["self", "ctx"], f"typer.core.TyperGroup.invoke changed shape: {names}"
 
 
-# The private half: the two modules tlaup/cmd/completion.py is built on (design 23 C3, 14 F10).
+# The private half: the two modules tlaup/cmd/completion.py is built on.
 
 
 def _script(shell: str) -> str:

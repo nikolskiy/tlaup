@@ -1,8 +1,8 @@
-"""`tlaup tlc SPEC [options] [-- TLC ARGS...]` (design 20 G1, 11 R1 to R11, 23 C1).
+"""`tlaup tlc SPEC [options] [-- TLC ARGS...]` (floor plan: docs/architecture/runner.md).
 
 The command parses its options, builds the request, calls the preflight, the command builder and one of the two
 run functions, prints the preflight's warnings and the run's notes, and exits with the run's code. It does not
-enter the run folder, parse, or decide the exit code. Nothing heavy is imported at the top (design 14 F9).
+enter the run folder, parse, or decide the exit code. Nothing heavy is imported at the top.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
 
     app: AppContext = ctx.find_root().obj
     ui = app.ui
-    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight (02 X1, rule 5)
+    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight
     request = TlcRequest(
         spec=spec,
         cfg=cfg,
@@ -110,8 +110,8 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
         java_opts=tuple(java_opt or ()),
         extra_args=tuple(tlc_args or ()),
     )
-    check_command_line(request, app.env)  # 11 R11 step 0: reads nothing from the disk, so no settings yet
-    interval = read_refresh_interval(refresh_interval, app)  # the first read of the settings (22 O5)
+    check_command_line(request, app.env)  # Step 0 of the preflight: reads nothing from the disk, so no settings yet
+    interval = read_refresh_interval(refresh_interval, app)  # the first read of the settings
     inv = resolve_tlc_invocation(
         request,
         paths=app.paths,
@@ -125,10 +125,10 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
     )
     java_inv = build_tlc_command(inv)
     if show_command:
-        argv = replace(java_inv, lifeline=False).argv()  # 11 R9: no lifeline agent (D51)
+        argv = replace(java_inv, lifeline=False).argv()  # the printed command leaves out the lifeline agent
         line = _join(argv, windows=sys.platform == "win32")
         ui.out.print(line, markup=False, highlight=False, emoji=False, soft_wrap=True)
-        return  # never wrapped or read as markup (10 P11); exit 0
+        return  # never wrapped or read as markup; exit 0
     for text in inv.warnings:
         ui.warning(text)
     if request.raw:
@@ -141,9 +141,9 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
 
 
 def read_refresh_interval(option: float | None, app: AppContext) -> float:
-    """The option, else the setting ``tlc.refresh_interval``; from 0.1 to 60 seconds, else UsageError (22 O5).
+    """The option, else the setting ``tlc.refresh_interval``; from 0.1 to 60 seconds, else UsageError.
 
-    The schema checks only that the setting is a number (14 F1, question Q16); the range is the command's, so a value
+    The schema checks only that the setting is a number; the range is the command's, so a value
     from the environment or the config file is a usage error too, naming where it came from. Typer checks the
     option's range itself, so the option is checked here again only as a guard.
     """
@@ -152,7 +152,7 @@ def read_refresh_interval(option: float | None, app: AppContext) -> float:
 
     if option is not None:
         source, value, hint = "the option --refresh-interval", option, None
-    elif REFRESH_VARIABLE in app.env:  # the environment layer wins over the file (14 F1)
+    elif REFRESH_VARIABLE in app.env:  # the environment layer wins over the file
         source, value, hint = f"the environment variable {REFRESH_VARIABLE}", app.settings.tlc.refresh_interval, None
     else:
         source, value = f"config.yaml: {REFRESH_SETTING}", app.settings.tlc.refresh_interval
@@ -164,7 +164,7 @@ def read_refresh_interval(option: float | None, app: AppContext) -> float:
 
 
 def _join(argv: list[str], *, windows: bool) -> str:
-    """One line a shell reads back as ``argv`` (11 R9)."""
+    """One line a shell reads back as ``argv``."""
     if windows:
         import subprocess
 
@@ -175,7 +175,7 @@ def _join(argv: list[str], *, windows: bool) -> str:
 
 
 def _pinned_build(app: AppContext) -> Callable[[], Build]:
-    """``get_build`` for ``--show-command``: the pin or an error; never asks, installs or sends a request (11 R9).
+    """``get_build`` for ``--show-command``: the pin or an error; never asks, installs or sends a request.
 
     The same errors as ``ensure_tools(..., may_install=False)``, with no GitHub client built."""
 
@@ -188,7 +188,7 @@ def _pinned_build(app: AppContext) -> Callable[[], Build]:
 
 
 def print_run_notes(outcome: RunOutcome, ui: Ui) -> None:
-    """What a run that returned leaves to say, on stderr (20 G1, 11 R6, 10 P3).
+    """What a run that returned leaves to say, on stderr.
 
     The kept folder's two lines; or, for a raw run, the checkpoint that was not kept; then, for a parsed run whose
     TLC exit code and verdict disagree, one warning naming both.
@@ -207,7 +207,7 @@ def print_run_notes(outcome: RunOutcome, ui: Ui) -> None:
 
 
 def disagreement(outcome: RunOutcome) -> str | None:
-    """10 P3: the warning when TLC's exit code and the verdict of its output disagree; None when they agree."""
+    """The warning when TLC's exit code and the verdict of its output disagree; None when they agree."""
     from tlaup_parse import Verdict
 
     result, code = outcome.result, outcome.tool_exit_code

@@ -1,4 +1,4 @@
-"""The `cache` commands and `clean_lock_files` (design 23 C1, 11 R6; package 45), on real folders."""
+"""The `cache` commands and `clean_lock_files`, on real folders."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def test_a_held_lock_file_survives_at_any_age(isolated: Isolated) -> None:
     assert clean_lock_files(isolated.paths, clock.now) == 1
 
 
-@pytest.mark.skipif(os.name != "posix", reason="a second process holding a flock: Linux and macOS (D15)")
+@pytest.mark.skipif(os.name != "posix", reason="a second process holding a flock: Linux and macOS")
 def test_a_lock_file_held_by_another_process_survives(isolated: Isolated) -> None:
     clock = FakeClock()
     path = lock_file(isolated, "elsewhere", age_seconds=100 * HOUR, now=clock.now())

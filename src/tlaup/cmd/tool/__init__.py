@@ -1,4 +1,4 @@
-"""The `tool` group (design 23 C1, decision D47): its Typer object; `cli.py` registers its commands."""
+"""The `tool` group (singular, as `module`): its Typer object; `cli.py` registers its commands."""
 
 import typer
 

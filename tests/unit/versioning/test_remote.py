@@ -1,4 +1,4 @@
-"""The release list, its cache and the fresh lookups , with what 0.8 did kept: stable is never a prerelease,
+"""The release list, its cache and the fresh lookups, with what 0.8 did kept: stable is never a prerelease,
 only releases with the jar are listed, the list works offline, a damaged cache is ignored, flags and dates are kept.
 
 Against the real client with ``responses`` serving the recordings and the injected clock.

@@ -1,4 +1,4 @@
-"""Fixtures of the lifeline tests . They need a real JDK and run only when asked for."""
+"""Fixtures of the lifeline tests. They need a real JDK and run only when asked for."""
 
 from __future__ import annotations
 

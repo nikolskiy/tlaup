@@ -1,4 +1,4 @@
-"""`tlaup tool dir` (design 23 C1): the folder of the installed builds, whether or not it exists."""
+"""`tlaup tool dir`: the folder of the installed builds, whether or not it exists."""
 
 from __future__ import annotations
 

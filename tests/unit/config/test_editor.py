@@ -1,4 +1,4 @@
-"""`editor_command` and `edit_file` (design 14 F5)."""
+"""`editor_command` and `edit_file`."""
 
 from collections.abc import Callable
 

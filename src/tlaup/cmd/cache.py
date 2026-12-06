@@ -1,4 +1,4 @@
-"""The `cache` group (design 23 C1, 11 R6): `dir`, `list` and `clean`.
+"""The `cache` group: `dir`, `list` and `clean`.
 
 Each command parses its arguments, calls the run-folder functions of `tlaup.tlc.rundirs` and prints through the
 context's `Ui`. No network, no Java and no settings: only `AppPaths` is read. Installed tools and modules, which
@@ -64,7 +64,7 @@ def dir_command(ctx: typer.Context) -> None:
 
 
 def _time(moment: datetime | None) -> str:
-    """F8's form for a time: `2026-11-15 10:00 UTC`."""
+    """The form of a time in listings: `2026-11-15 10:00 UTC`."""
     from datetime import UTC
 
     return "-" if moment is None else f"{moment.astimezone(UTC):%Y-%m-%d %H:%M} UTC"
@@ -186,7 +186,7 @@ def _remove_entry(entry: Path) -> int:
 
 
 def clear_remote(paths: AppPaths) -> tuple[int, int]:
-    """Empty ``<cache>/remote/`` entry by entry (V8), temporary files included; the folder itself stays.
+    """Empty ``<cache>/remote/`` entry by entry, temporary files included; the folder itself stays.
 
     Returns the number of entries removed and their bytes. A ``remote`` that is itself a link is not followed:
     it is `FileOperationError`.
@@ -212,7 +212,7 @@ def clear_remote(paths: AppPaths) -> tuple[int, int]:
 
 
 def clear_java_check(paths: AppPaths) -> int | None:
-    """Remove ``<cache>/java.json`` (J3). Returns its bytes, or None when there was none."""
+    """Remove ``<cache>/java.json``. Returns its bytes, or None when there was none."""
     path = paths.java_cache
     try:
         size = path.lstat().st_size
@@ -225,8 +225,8 @@ def clear_java_check(paths: AppPaths) -> int | None:
 
 
 def _clean_kinds(app_context: AppContext, *, runs: bool, remote: bool, all_kinds: bool) -> tuple[int, bool]:
-    """The kinds C1 names: no kind given is both run folders and lookups; `--all` widens the run folders and, with
-    no kind named, adds the Java check. Returns the bytes freed and whether anything was removed."""
+    """The kinds `cache clean` takes: no kind given is both run folders and lookups; `--all` widens the run folders and,
+    with no kind named, adds the Java check. Returns the bytes freed and whether anything was removed."""
     from tlaup.cmd.tool._shared import utc_now
     from tlaup.tlc.rundirs import clean_lock_files, clean_runs
 
@@ -252,7 +252,7 @@ def _clean_kinds(app_context: AppContext, *, runs: bool, remote: bool, all_kinds
             ui.note("removed the remembered GitHub lookups")
             freed += size
             removed_any = True
-    if all_kinds and not runs and not remote:  # C1: the Java check belongs to neither kind
+    if all_kinds and not runs and not remote:  # The Java check belongs to neither kind
         size_or_none = clear_java_check(paths)
         if size_or_none is not None:
             ui.note("removed the remembered Java check")

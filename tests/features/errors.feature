@@ -1,5 +1,5 @@
 Feature: Errors and exit codes
-  Each error gives the exit code of decision D29 and nothing on stdout (design 02 X1, 14 F10).
+  Each error gives its family's exit code (2 usage, 3 not set up, 4 not found, 5 failed) and nothing on stdout.
 
   Scenario: No command prints the usage on stdout and exits 2
     When I run "tlaup"
@@ -65,7 +65,7 @@ Feature: Errors and exit codes
     When I run "tlaup --nosuch" as a process with stdout on the null device and stderr on a closed pipe
     Then the exit code is 141
 
-  # The tool group (package 29a)
+  # The tool group
 
   Scenario: The tool group without its command prints the usage on stdout and exits 2
     When I run "tlaup tool"
@@ -112,7 +112,7 @@ Feature: Errors and exit codes
     And stderr contains "did not answer with JSON"
     And stderr does not contain "Traceback"
 
-  # The tool group (package 29b)
+  # The tool group, continued
 
   Scenario: tool list with stdout on a closed pipe exits 141 without a traceback
     Given the build "v1.7.4" is installed and pinned
@@ -122,7 +122,7 @@ Feature: Errors and exit codes
     Then the exit code is 141
     And stderr does not contain "Traceback"
 
-  # The module group (package 31): one scenario for each exit code its errors give
+  # The module group: one scenario for each exit code its errors give
 
   Scenario Outline: A module error is one error line with the code of its kind, and no traceback: <kind>
     Given the build "v1.7.4" is installed and pinned
@@ -151,7 +151,7 @@ Feature: Errors and exit codes
     And stderr contains "error: javac failed with exit code 1"
     And stderr does not contain "Traceback"
 
-  # The config group (package 44): one scenario for each exit code its errors give
+  # The config group: one scenario for each exit code its errors give
 
   Scenario: A value that does not fit its key is one error line and exits 2
     When I run "tlaup config set tlc.workers many"
@@ -204,7 +204,7 @@ Feature: Errors and exit codes
     And stdout is empty
     And stderr contains "error:" 1 times
 
-  # The command tree as a whole (package 48)
+  # The command tree as a whole
 
   Scenario Outline: A removed name is an unknown command or option and exits 2: <removed>
     When I run "<command>"
@@ -231,7 +231,7 @@ Feature: Errors and exit codes
     And stdout contains "Usage"
     And stderr is empty
 
-  # Design 11 R11 step 0: a mistake in the command line is reported before the settings are read
+  # Step 0 of the preflight: a mistake in the command line is reported before the settings are read
 
   Scenario Outline: A mistake on the command line beats a broken config file: <command>
     Given the config file contains:
@@ -267,7 +267,7 @@ Feature: Errors and exit codes
     And stdout is empty
     And stderr contains "error:" 1 times
 
-  # The checklist of design 14 F11 (package 50): one scenario for the fact each message must carry
+  # What an error message must carry: one scenario for the fact each message must carry
 
   Scenario: A spec that is not found names the paths that were tried
     Given the build "v1.7.4" is installed and pinned

@@ -1,4 +1,4 @@
-"""The completers, called directly (design 23 C3; package 47)."""
+"""The completers, called directly."""
 
 from __future__ import annotations
 

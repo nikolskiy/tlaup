@@ -1,8 +1,8 @@
-"""`tlaup sany SPEC [-- SANY ARGS...]` (design 21 S1, 23 C1).
+"""`tlaup sany SPEC [-- SANY ARGS...]`.
 
 The command reads its options, calls the preflight and the command builder, prints the preflight's warnings, gives
 the run a sink that prints through the `Ui`, and exits with the run's code. It decides nothing about a line of
-SANY's output: the parser classes it and `tools/sany.py` routes it. Nothing heavy is imported at the top (14 F9).
+SANY's output: the parser classes it and `tools/sany.py` routes it. Nothing heavy is imported at the top.
 """
 
 from __future__ import annotations
@@ -60,8 +60,8 @@ def sany(
     from tlaup.versioning.first_run import read_auto_install
 
     app: AppContext = ctx.find_root().obj
-    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight (02 X1, rule 5)
-    check_command_line("sany", tuple(sany_args or ()), app.env)  # step 0, before the settings load (11 R11)
+    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight
+    check_command_line("sany", tuple(sany_args or ()), app.env)  # step 0, before the settings load
     inv = resolve_tool_invocation(
         "sany",
         spec,
@@ -83,7 +83,7 @@ def sany(
 
 
 def summary(outcome: SanyOutcome) -> str:
-    """S1, step 5: ``no errors``, or the counts, as English needs them (``1 error, 0 warnings``)."""
+    """The summary line: ``no errors``, or the counts, as English needs them (``1 error, 0 warnings``)."""
     diagnostics = outcome.result.diagnostics
     if not diagnostics:
         return "no errors"
@@ -97,7 +97,7 @@ def _count(n: int, noun: str) -> str:
 
 
 def read_source(path: str) -> str | None:
-    """A spec file as UTF-8 with undecodable bytes replaced; None when it cannot be read (S1)."""
+    """A spec file as UTF-8 with undecodable bytes replaced; None when it cannot be read."""
     from pathlib import Path
 
     try:
@@ -108,7 +108,7 @@ def read_source(path: str) -> str | None:
 
 class PrintingSink:
     """What `run_sany` prints through: banner and progress on stderr, anything else and the diagnostics on stdout, as
-    text, never as markup and never wrapped (10 P11); a tab stays a tab, as in the excerpt's marks."""
+    text, never as markup and never wrapped; a tab stays a tab, as in the excerpt's marks."""
 
     def __init__(self, ui: Ui, *, cwd: Path, spec: Path | None) -> None:
         self._ui = ui

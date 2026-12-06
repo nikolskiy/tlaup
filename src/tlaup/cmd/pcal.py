@@ -1,7 +1,7 @@
-"""`tlaup pcal SPEC [-- TRANSLATOR ARGS...]` (design 21 S2, 23 C1).
+"""`tlaup pcal SPEC [-- TRANSLATOR ARGS...]`.
 
 The shape of `cmd/sany.py`: read the options, preflight, build the command, print through a sink, exit with the
-translator's own code. Nothing heavy is imported at the top (14 F9).
+translator's own code. Nothing heavy is imported at the top.
 """
 
 from __future__ import annotations
@@ -52,8 +52,8 @@ def pcal(
     from tlaup.versioning.first_run import read_auto_install
 
     app: AppContext = ctx.find_root().obj
-    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight (02 X1, rule 5)
-    check_command_line("pcal", tuple(pcal_args or ()), app.env)  # step 0, before the settings load (11 R11)
+    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight
+    check_command_line("pcal", tuple(pcal_args or ()), app.env)  # step 0, before the settings load
     cwd = Path.cwd()
     inv = resolve_tool_invocation(
         "pcal",
@@ -85,7 +85,7 @@ def pcal(
 
 
 class PcalPrintingSink(PrintingSink):
-    """`sany`'s sink with the label line added; a diagnostic has no excerpt (S2 step 4)."""
+    """`sany`'s sink with the label line added; a diagnostic has no excerpt."""
 
     def label(self, name: str, line: int, column: int) -> None:
         from tlaup.tools.pcal import label_line

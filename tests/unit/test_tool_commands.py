@@ -1,7 +1,8 @@
-"""The `tool` commands' plain functions, where a feature scenario cannot reach (design 12 V12, V7; inventory T11).
+"""The `tool` commands' plain functions, where a feature scenario cannot reach, and 0.8's progress bar with size and
+speed.
 
 Each test calls the command's function with a `Ui` on in-memory streams, the store and the client built with
-the injected clock, and GitHub served by package 05's recordings.
+the injected clock, and GitHub served by the recordings.
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ if TYPE_CHECKING:
 V174_JAR = "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar"
 SIGNED = "https://objects.example.org/tla2tools.jar"
 SIGNATURE = "secret-value"
-READ_ONLY_REASON = "folder permissions bind neither on Windows nor for root (D15)"
+READ_ONLY_REASON = "folder permissions bind neither on Windows nor for root"
 
 
 def make_ui(stdin: str = "", **kwargs: Any) -> tuple[Ui, io.StringIO, io.StringIO]:
@@ -82,7 +83,7 @@ def test_install_with_no_version_asks_and_installs_the_build_chosen(
 def test_the_download_shows_a_bar_with_the_size_and_a_speed_on_a_terminal(
     isolated: Isolated, github: Callable[..., GitHubFake], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("TERM", "xterm-256color")  # under TERM=dumb Rich's live display writes nothing (T2)
+    monkeypatch.setenv("TERM", "xterm-256color")  # under TERM=dumb Rich's live display writes nothing
     clock = FakeClock()
     store, remote, client = parts(isolated, clock)
     fake = github("releases")
@@ -150,7 +151,7 @@ def test_a_signed_download_address_is_not_printed_when_the_body_fails_under_debu
     clock = FakeClock()
     store, remote, client = parts(isolated, clock)
     fake = github("releases")
-    _redirect_to_signed(fake, times=2)  # the first download and its one retry (V5)
+    _redirect_to_signed(fake, times=2)  # the first download and its one retry
     short = responses.Response(
         "GET", SIGNED, body=b"PK", status=200, headers={"Content-Length": "838"}, auto_calculate_content_length=False
     )
@@ -199,7 +200,7 @@ def test_an_upgrade_whose_old_build_cannot_be_removed_says_what_was_done_and_exi
 
 @pytest.mark.skipif(not Path("/dev/full").exists(), reason="/dev/full exists on Linux only")
 def test_tool_list_with_stdout_on_dev_full_exits_5(isolated: Isolated, tmp_path: Path) -> None:
-    # 02 X1: a full disk under the table is "cannot write output" and 5. A real process, from a store that already
+    # A full disk under the table is "cannot write output" and 5. A real process, from a store that already
     # holds two builds and a fresh cache, so that it asks no one.
     store = ToolStore(isolated.paths, now=FakeClock().now)
     add_build(store, tmp_path, "v1.7.4", pinned=True)

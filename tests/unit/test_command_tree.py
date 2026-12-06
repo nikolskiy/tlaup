@@ -1,7 +1,7 @@
-"""The registered commands are exactly the tree of design 23 C1, written out by hand (package 48).
+"""The registered commands are exactly the tree written out here by hand.
 
-The tree below is not derived from the code: a command added, removed or renamed without updating design 23 C1
-fails here. Arguments are `(name, required, variadic)` as Typer names them in the code (`tlc_args` is the
+The tree below is not derived from the code: a command added, removed or renamed without updating it fails here, so such
+a change is deliberate. Arguments are `(name, required, variadic)` as Typer names them in the code (`tlc_args` is the
 metavar `-- TLC ARGS` of the help); options are the long forms.
 """
 

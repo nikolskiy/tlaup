@@ -1,4 +1,4 @@
-"""Layered settings: `load_settings` and `merge_layers` (design 14 F1 and F3)."""
+"""Layered settings: `load_settings` and `merge_layers`."""
 
 import importlib.resources
 import os
@@ -36,7 +36,7 @@ def test_no_user_file_gives_the_defaults(isolated: Isolated) -> None:
 
 
 def test_the_defaults_of_the_java_settings(isolated: Isolated) -> None:
-    """Inventory rows J4 and R25."""
+    """Kept from 0.8: the minimum Java is 11, and the default JVM options."""
     java = load_settings(isolated.paths, {}).settings.java
     assert java.min_version == 11
     assert java.opts == ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC"]
@@ -98,7 +98,7 @@ def test_the_environment_beats_a_file_for_a_boolean(isolated: Isolated) -> None:
 
 
 def test_module_paths_from_the_environment(isolated: Isolated, tmp_path: Path) -> None:
-    """Inventory row C6, the environment half."""
+    """Kept from 0.8: module_path and module_lib_path from the environment."""
     env = {"TLAUP_MODULE_PATH": str(tmp_path / "mods"), "TLAUP_MODULE_LIB_PATH": str(tmp_path / "libs")}
     loaded = load_settings(isolated.paths, env)
     assert loaded.settings.module_path == str(tmp_path / "mods")
@@ -193,7 +193,7 @@ def test_reading_creates_nothing(isolated: Isolated) -> None:
 
 
 def test_the_safe_loader_refuses_python_tags(isolated: Isolated, tmp_path: Path) -> None:
-    """Inventory row C4."""
+    """Kept from 0.8: the file is read with YAML's safe loader, so it cannot make tlaup run code."""
     made = tmp_path / "made"
     user_file(isolated, f'x: !!python/object/apply:os.mkdir ["{made}"]\n')
     with pytest.raises(ConfigInvalid) as caught:
@@ -203,7 +203,7 @@ def test_the_safe_loader_refuses_python_tags(isolated: Isolated, tmp_path: Path)
 
 
 def test_the_packaged_defaults_validate_through_the_package_resource() -> None:
-    """Inventory row C2: read as a resource of `tlaup.resources`, not by a path built from `__file__`."""
+    """Kept from 0.8: the defaults are read as a resource of `tlaup.resources`, not by a path built from `__file__`."""
     text = importlib.resources.files("tlaup.resources").joinpath("default_config.yaml").read_text(encoding="utf-8")
     Settings.model_validate(yaml.safe_load(text))
 

@@ -1,4 +1,4 @@
-"""The settings schema (design 14 F1 and F3).
+"""The settings schema.
 
 The packaged `default_config.yaml` is the one source of defaults: no field here has one.
 """
@@ -17,7 +17,7 @@ from tlaup.errors import ConfigKeyNotFound
 _HOST = re.compile(r"[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*")
 _BAD_URL_CHARS = re.compile(r"[\s\x00-\x1f\x7f\\]")
 
-# Fields a project layer may not set (design 14 F3, decision D41): the marker the loader reads.
+# Fields a project layer may not set, so a project cannot send the token elsewhere: the marker the loader reads.
 _NOT_FOR_PROJECT: dict[str, JsonValue] = {"project_settable": False}
 
 
@@ -89,7 +89,7 @@ class Settings(BaseModel):
     module_lib_path: str | None
 
 
-# The names F3 removed, in the order the one warning lists them. A section counts once.
+# The names 0.9 removed, in the order the one warning lists them. A section counts once.
 REMOVED: tuple[str, ...] = ("workspace", "tla", "tlc.java_class", "tlc.overrides_class")
 
 # What each key expects, for a value that is the wrong type (the validators of `Host` and `Repository` say their own).
@@ -163,7 +163,7 @@ def is_list_key(key: str) -> bool:
 
 
 def not_for_project(key: str) -> bool:
-    """Whether a project layer may not set the key (F3)."""
+    """Whether a project layer may not set the key."""
     field = _field(key)
     extra = field.json_schema_extra if field else None
     return isinstance(extra, dict) and extra.get("project_settable") is False

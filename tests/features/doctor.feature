@@ -1,6 +1,6 @@
 Feature: tlaup doctor
   "doctor" prints one line per check as "<name>: <level>, <detail>", with ok, warning or error, re-runs the Java
-  version checks and exits 3 when a check is an error (design 23 C1, 13 J3). It makes no request and writes
+  version checks and exits 3 when a check is an error. It makes no request and writes
   nothing but the remembered Java check.
 
   Scenario: With everything set up every line is ok, and the Java check is run again

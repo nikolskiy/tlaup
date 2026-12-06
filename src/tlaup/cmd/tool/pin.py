@@ -1,4 +1,4 @@
-"""`tlaup tool pin VERSION` (design 12 V4, 23 C1)."""
+"""`tlaup tool pin VERSION`."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def pin_command(
 
 
 def pin_tools(store: ToolStore, ui: Ui, text: str, spec: VersionSpec) -> int:
-    """Pin the build ``spec`` names; asks which on a terminal when several match (V4)."""
+    """Pin the build ``spec`` names; asks which on a terminal when several match."""
     from tlaup.cmd.tool._shared import not_installed, printed
     from tlaup.versioning.install import pin
 

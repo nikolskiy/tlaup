@@ -1,4 +1,4 @@
-"""`tlaup tool current` (design 23 C1): the pinned build and its jar, with no Java and no network."""
+"""`tlaup tool current`: the pinned build and its jar, with no Java and no network."""
 
 from __future__ import annotations
 
