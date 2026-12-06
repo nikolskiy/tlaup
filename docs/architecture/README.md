@@ -1,0 +1,9 @@
+# Architecture
+
+Floor plans of what is built, one per area. Each gives the shape that is hard to see in the code (which pieces talk to which, the rules that must always hold), what was considered and rejected and why, and which tests prove it. None repeats what the code says; for where each module lives, see the [code map](../contributing/development.md#code-map).
+
+| Floor plan | What it covers | Read it when |
+| --- | --- | --- |
+| [overview.md](overview.md) | The two packages and how they depend on each other, the layers inside `tlaup`, the run pipeline end to end, and the shared pieces: the application context, the folders, the domain errors and the standard streams. | Before working anywhere in the code, and when you touch `context.py`, `errors.py`, `paths.py` or `stdio.py`. |
+
+Still to come, one per area: the parser; the runner, with the TLA+ specs; the tools store and downloads; modules and Java; configuration and commands; the other tools (`sany`, `pcal`, `repl`); the reporters; testing; CI and release.
