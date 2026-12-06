@@ -5,5 +5,6 @@ Floor plans of what is built, one per area. Each gives the shape that is hard to
 | Floor plan | What it covers | Read it when |
 | --- | --- | --- |
 | [overview.md](overview.md) | The two packages and how they depend on each other, the layers inside `tlaup`, the run pipeline end to end, and the shared pieces: the application context, the folders, the domain errors and the standard streams. | Before working anywhere in the code, and when you touch `context.py`, `errors.py`, `paths.py` or `stdio.py`. |
+| [parser.md](parser.md) | How `tlaup_parse` reads TLC, SANY and PlusCal output: framing, interpretation by severity, traces, SANY's state machine, the verdict, and the rule that no output is lost. | You change anything in `src/tlaup_parse/` or the golden files. |
 
-Still to come, one per area: the parser; the runner, with the TLA+ specs; the tools store and downloads; modules and Java; configuration and commands; the other tools (`sany`, `pcal`, `repl`); the reporters; testing; CI and release.
+Still to come, one per area: the runner, with the TLA+ specs; the tools store and downloads; modules and Java; configuration and commands; the other tools (`sany`, `pcal`, `repl`); the reporters; testing; CI and release.

@@ -1,6 +1,6 @@
-"""The result of one TLC run and the events a parser emits while it reads one (design 10 P3).
+"""The result of one TLC run and the events a parser emits while it reads one.
 
-``to_dict()`` gives only JSON types and is what the expected files hold and what the JSON of milestone 4 will
+``to_dict()`` gives only JSON types and is what the expected files hold and what a machine-readable output will
 publish, so the field names here are that schema. Every field is written, also when it is empty or ``None``.
 ``from_dict()`` reads that form back: ``RunResult.from_dict(r.to_dict()) == r``.
 """
@@ -41,7 +41,7 @@ class Status(Enum):
 
 
 class Verdict(Enum):
-    """What the run found, from TLC's messages (decision D54)."""
+    """What the run found, from TLC's messages, apart from its exit code."""
 
     ERRORS = "errors"
     NO_ERROR = "no-error"
@@ -51,7 +51,7 @@ class Verdict(Enum):
 
 
 class ErrorKind(Enum):
-    """The kind of an error; the table from code to kind is in P5."""
+    """The kind of an error; the table from code to kind is ``codes.CODES``."""
 
     INVARIANT = "invariant"
     DEADLOCK = "deadlock"
@@ -77,7 +77,7 @@ class ToolInfo:
     revision: str | None  # "5a47802"
     date: str | None  # "08 August 2024" on 2.x builds, as printed; None on rolling builds
     line: str  # "stable" (a numbered version) or "rolling" (a CalVer): the two words
-    # `build.toml` uses for a golden folder (01 T3)
+    # `build.toml` uses for a golden folder
     raw: str  # the whole line
 
     def to_dict(self) -> JSONObject:
@@ -106,11 +106,11 @@ class TlcMessage:
     severity: int  # the number in the marker: 0 info, 1 error, 2 TLC bug, 3 warning, 4 state
     name: str | None  # from codes.py, None if the code is not in the table
     body: tuple[str | TlcMessage, ...]  # in input order: a line exactly as printed, without its newline,
-    # or a message that started inside this one (research 1)
+    # or a message that started inside this one
     before: str = ""  # text on the start marker's line in front of the marker (": " in the captures)
     after: str = ""  # text on the end marker's line behind the marker ("," in one capture)
     truncated: bool = False  # closed without an end marker of its own: by an outer end marker,
-    # or by the end of the input (P4)
+    # or by the end of the input
 
     @property
     def lines(self) -> tuple[str, ...]:
@@ -123,7 +123,7 @@ class TlcMessage:
         return tuple(item for item in self.body if isinstance(item, TlcMessage))
 
     def text_lines(self) -> tuple[str, ...]:
-        """The whole text as it reads with the markers taken out (P4).
+        """The whole text as it reads with the markers taken out.
 
         A nested message contributes its own text with its ``before`` in front of its first line and its
         ``after`` behind its last; with no lines it contributes ``before + after`` as one line, or nothing when
@@ -200,9 +200,9 @@ class Location:
 @dataclass(frozen=True)
 class Variable:
     name: str
-    value: Value  # P7
+    value: Value
     raw: str  # the text TLC printed, lines joined with "\n"; for a variable carried
-    # forward (P5, -difftrace), the text of the state it came from
+    # forward (-difftrace), the text of the state it came from
     printed: bool = True  # False when TLC left it out of this state and the parser carried it
 
     def to_dict(self) -> JSONObject:
@@ -300,7 +300,7 @@ class Progress:
     diameter: int
     generated: int
     distinct: int
-    queue: int  # -1 kept as -1 (simulation, research 1)
+    queue: int  # -1 kept as -1 (TLC prints it in a simulation)
     at: str
 
     def to_dict(self) -> JSONObject:
@@ -400,7 +400,7 @@ class Diagnostic:
     file: str | None  # from the "Parsing file" lines; None if not seen
     location: Location | None
     details: tuple[str, ...] = ()  # lines that belong to the diagnostic but are not its message
-    # (the residual stack of a parse error, P8)
+    # (the residual stack of a parse error)
 
     def to_dict(self) -> JSONObject:
         return {
@@ -428,20 +428,20 @@ class Diagnostic:
 
 @dataclass
 class RunResult:
-    tool: ToolInfo | None = None  # from message 2262 (P9)
+    tool: ToolInfo | None = None  # from message 2262
     mode: str | None = None  # "exhaustive search" (2187), "simulate" (2188, also -generate): the Examples
-    # manifest's words (research 10); "depth-first" (2271, -dfid), tlaup's word. None for another shape.
+    # manifest's words; "depth-first" (2271, -dfid), tlaup's word. None for another shape.
     workers: int | None = None  # from 2187, 2188 or 2271 "with N worker(s)"
     phase: Phase = Phase.NOT_STARTED  # where the run is
     status: Status = Status.RUNNING  # "running", "success", "failure"; the runner may set "interrupted"
-    verdict: Verdict = Verdict.INCOMPLETE  # D54: what the run found, from TLC's messages; decided at close()
-    resumed: bool = False  # D54: TLC recovered from a checkpoint (2197, 2198)
-    counts_approximate: bool = False  # D54: resumed, and not with the original -fp and -seed (set by the runner)
+    verdict: Verdict = Verdict.INCOMPLETE  # what the run found, from TLC's messages; decided at close()
+    resumed: bool = False  # TLC recovered from a checkpoint (2197, 2198)
+    counts_approximate: bool = False  # resumed, and not with the original -fp and -seed (set by the runner)
     errors: list[TlcError] = field(default_factory=list)
     warnings: list[TlcMessage] = field(default_factory=list)
-    sany: list[Diagnostic] = field(default_factory=list)  # P8
+    sany: list[Diagnostic] = field(default_factory=list)  # SANY's diagnostics
     module_files: dict[str, str] = field(default_factory=dict)  # module name -> path, from "Parsing file" lines
-    overrides_loaded: list[str] = field(default_factory=list)  # from 2168 (11 R7)
+    overrides_loaded: list[str] = field(default_factory=list)  # from 2168
     progress: list[Progress] = field(default_factory=list)  # one per 2200 / 2209 message
     stats: FinalStats | None = None  # 2199, 2194, 2268, 2193
     coverage: list[CoverageItem] = field(default_factory=list)
@@ -449,10 +449,10 @@ class RunResult:
     # max_output_lines
     output_dropped: int = 0  # how many older lines are no longer in `output`
     unframed_lines: int = 0  # text found outside messages: `Unframed` items plus non-empty top-level
-    # `before`/`after` (P4)
-    sany_lines_used: int = 0  # `SanyResult.lines_used`, or 0 when there was no SANY window (P4)
+    # `before`/`after`
+    sany_lines_used: int = 0  # `SanyResult.lines_used`, or 0 when there was no SANY window
     unknown_messages: list[TlcMessage] = field(default_factory=list)  # codes that are not in codes.py
-    info: list[TlcMessage] = field(default_factory=list)  # severity 0, in codes.py, with no typed meaning (P4)
+    info: list[TlcMessage] = field(default_factory=list)  # severity 0, in codes.py, with no typed meaning
     started: str | None = None  # as TLC printed it, "2026-11-14 22:26:52"; local time, no zone
     finished: str | None = None
     duration_ms: int | None = None
@@ -518,7 +518,7 @@ class RunResult:
 
 
 # --- Events -----------------------------------------------------------------------------------------------------
-# What a reporter receives as the run goes (P3, the table under "Events"). `message` is always the top-level
+# What a reporter receives as the run goes. `message` is always the top-level
 # message, with its nested messages inside it. Events that hold a TlcError or a Trace hold the live object of
 # the result, not a copy. Events have no to_dict(): the JSON result is the RunResult.
 

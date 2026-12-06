@@ -1,8 +1,7 @@
-"""What a TLC exit code means: design 02 X1's table "The meaning of a code" as data (10 P2, decision D63).
+"""What a TLC exit code means: the table of codes, words and meanings, as data.
 
-The words become the JSON of milestone 4, so they are copied from X1 and never reworded. The meaning sentences
-are for people, are copied from X1's current table, and may be reworded there (they were, on 2026-11-27, to read
-as plain statements); the two sentences for a code the table does not hold are made here, as X1's last row says.
+The words are meant for a machine-readable output, so they are not reworded once published. The meaning sentences
+are for people and may be reworded. A code the table does not hold gets the word "error" and a sentence made here.
 A "failure" is TLC having checked the spec and found something wrong; an "error" is TLC not having been able to
 check it.
 """
@@ -16,13 +15,12 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class ExitStatus:
     code: int
-    word: str  # X1's word for the code: "success", "safety failure", "parse error", ... (D63);
-    # the JSON of milestone 4 carries it
-    meaning: str  # X1's sentence for the code; the result line of 22 O3 shows it beside the verdict
-    known: bool  # False for a code X1's table does not hold
+    word: str  # the word for the code: "success", "safety failure", "parse error", ...; stable, for machines
+    meaning: str  # one sentence for people; the terminal reporter's result line shows it beside the verdict
+    known: bool  # False for a code the table does not hold
 
 
-# code -> (word, meaning), one entry per row of X1's table.
+# code -> (word, meaning), one entry per code TLC documents.
 _TABLE: dict[int, tuple[str, str]] = {
     0: ("success", "TLC checked the spec and found nothing wrong."),
     1: (
@@ -44,7 +42,7 @@ _TABLE: dict[int, tuple[str, str]] = {
     153: ("system error", "TLC stopped on a system error."),
     255: ("error", "TLC stopped on an error it does not classify; its output above says what went wrong."),
 }
-# X1's last two rows: nobody can say of an undocumented code that something was checked and found wrong.
+# A code the table does not hold: nobody can say of an undocumented code that something was checked and found wrong.
 _UNKNOWN_WORD = "error"
 _UNKNOWN_MEANING = "TLC ended with a code tlaup does not know."
 _MAX_CODE = 255  # a larger code (a Windows crash code such as 3221225477) is no signal
@@ -60,7 +58,7 @@ def _signal_meaning(number: int) -> str:
 
 
 def describe_exit_status(code: int) -> ExitStatus:
-    """The word and meaning X1 gives TLC's exit code ``code``; never raises.
+    """The word and meaning of TLC's exit code ``code``; never raises.
 
     A code from 129 to 255 that the table does not hold means Java was stopped by signal ``code - 128``; the name comes
     from the platform's ``signal.Signals`` (numbers differ between systems, such as 7 and 10 for SIGBUS).

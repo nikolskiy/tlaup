@@ -1,8 +1,8 @@
-"""``parse_value`` on each form, the roadmap's two defects, the golden value and the raw cases (design 10 P7).
+"""``parse_value`` on each form, 0.8's two defects, the golden value and the raw cases.
 
-The values here are single TLA+ values given to ``parse_value``, which 01 T12 rule 3 lets a test type. The one
-multi-line value TLC wrapped, ``log`` in ``violation``, is read from the captures on both builds. Together these
-are the test of preserved-behaviour row R28.
+The values here are single TLA+ values given to ``parse_value``, which a test may type (only tool output must come from
+captures). The one multi-line value TLC wrapped, ``log`` in ``violation``, is read from the captures on both builds.
+Together these hold 0.8's behaviour: a value is parsed into its structure, or kept as raw text.
 """
 
 from __future__ import annotations
@@ -131,7 +131,7 @@ def test_wrapped_value_parses_as_on_one_line() -> None:
 
 
 def log_of_last_state(path: Path) -> str:
-    """The text of ``log`` in the last state of the file, cut out as package 13's trace parser would.
+    """The text of ``log`` in the last state of the file, cut out as the trace parser would.
 
     From the last line starting ``/\\ log = `` to the line before the next ``/\\ `` line or the blank line that
     ends the state, with the prefix removed and the line endings kept.

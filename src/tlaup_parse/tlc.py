@@ -1,13 +1,13 @@
-"""TLC's ``-tool`` output to events and a ``RunResult`` (design 10 P2 to P5, P8 and P9; package 13).
+"""TLC's ``-tool`` output to events and a ``RunResult``.
 
 ``TlcParser`` owns one ``Framer`` and one ``SanyParser``. Every line goes to the framer; an ``Unframed`` line
 between messages 2220 and 2219 goes to the SANY parser, and any other becomes an ``OutputLine``; a top-level
-message is interpreted, severity first (P4, rules 1 to 4). Every top-level message gives at least one event that
-carries it, and every unframed line no parser used gives one ``OutputLine`` (decision D9). The result is one
-object for the parser's life, filled as lines arrive; the verdict is decided in ``close()`` (P3, D54).
+message is interpreted, severity first. Every top-level message gives at least one event that
+carries it, and every unframed line no parser used gives one ``OutputLine``: no output is ever lost. The result is one
+object for the parser's life, filled as lines arrive; the verdict is decided in ``close()``.
 
 A state message (2217, and 2216 for ``-dfid`` on v1.7.4) whose header parses is a ``TraceState`` of the current
-error's trace; 2122 and 2218 end that trace with a loop or stuttering (P5). A state that leaves a variable out
+error's trace; 2122 and 2218 end that trace with a loop or stuttering. A state that leaves a variable out
 (``-difftrace``) has it carried forward from the state before, marked as not printed.
 """
 
@@ -65,7 +65,7 @@ if TYPE_CHECKING:
 
     from tlaup_parse.model import Event, TlcMessage
 
-# --- Patterns (P3, P5, P9 and package 13's "Shapes in the captures") ------------------------------------------------
+# --- Patterns, from the shapes in the captured output -----------------------------------------------------------------
 
 _NUMBER = r"-?[0-9][0-9,]*"
 _SPAN = r"line ([0-9]+), col ([0-9]+) to line ([0-9]+), col ([0-9]+) of module (\S+?)"
@@ -98,7 +98,7 @@ _COVERAGE_ROW = re.compile(
     r"(?:: (?P<first>[0-9]+)(?::(?P<second>[0-9]+))?)?"
 )
 _COVERAGE_EXPRESSION = re.compile(rf" *(?P<bars>\|*){_SPAN}: (?P<count>[0-9]+)")
-# Trace states (P5): the header of a state, its action and location, the -dfid header, a loop and stuttering.
+# Trace states: the header of a state, its action and location, the -dfid header, a loop and stuttering.
 _STATE_HEADER = re.compile(r"(?P<n>[0-9]+): <(?P<inner>.*)>")
 _STATE_ACTION = re.compile(
     r"(?P<action>.+?) line ([0-9]+), col ([0-9]+) to line ([0-9]+), col ([0-9]+) of module (?P<module>\S+)"
@@ -117,8 +117,8 @@ _ERROR_NAMES = {
 
 # --- Tables ----------------------------------------------------------------------------------------------------------
 
-_CONTINUATIONS = frozenset({2103, 2121, 2264})  # related messages of the current error (P5)
-_STATE_CODES = frozenset({2216, 2217})  # a state; 2216 is -dfid's on v1.7.4 (P5)
+_CONTINUATIONS = frozenset({2103, 2121, 2264})  # related messages of the current error
+_STATE_CODES = frozenset({2216, 2217})  # a state; 2216 is -dfid's on v1.7.4
 _LOOP, _STUTTER = 2122, 2218
 _MODES = {2187: "exhaustive search", 2188: "simulate", 2271: "depth-first"}
 _PHASES = {
@@ -133,7 +133,7 @@ _PHASES = {
 _COVERAGE_KINDS = {2773: "init", 2772: "action", 2774: "property", 2779: "variable"}
 _SANY_WINDOW_OPEN, _SANY_WINDOW_CLOSE = 2220, 2219
 _GENERAL = 1000
-# Kinds that are a finding about the model; ``exception`` and ``other`` count once the initial states began (P3).
+# Kinds that are a finding about the model; ``exception`` and ``other`` count once the initial states began.
 _FINDINGS = frozenset(
     {
         ErrorKind.INVARIANT,
@@ -151,7 +151,7 @@ _BOUNDED_MODES = frozenset({"simulate", "depth-first"})
 
 
 class _Class(Enum):
-    """What a top-level message is, decided by severity (P4, rule 1)."""
+    """What a top-level message is, decided by severity: the code table cannot silence an error."""
 
     ERROR = "error"
     WARNING = "warning"
@@ -208,7 +208,7 @@ def _location(match: re.Match[str], first: int) -> Location:
 
 
 def _kind_of(message: TlcMessage) -> ErrorKind:
-    """The code's kind in ``CODES``, or ``other``; a 1000 holding one message of a kind of its own takes it (P5)."""
+    """The code's kind in ``CODES``, or ``other``; a 1000 holding one message of a kind of its own takes it."""
     info = CODES.get(message.code)
     kind = ErrorKind.OTHER if info is None or info.kind is None else info.kind
     if message.code == _GENERAL and len(message.nested) == 1:
@@ -219,7 +219,7 @@ def _kind_of(message: TlcMessage) -> ErrorKind:
 
 
 def _variables(body: tuple[str, ...]) -> list[Variable]:
-    """The variables of a state's body, the header left out (P5).
+    """The variables of a state's body, the header left out.
 
     A line ``/\\ <name> = `` begins a variable; when no line starts with ``/\\ ``, the first line ``<name> = ``
     begins the only one. A variable runs to the next start or the end, trailing blank lines dropped.
@@ -244,7 +244,7 @@ def _variables(body: tuple[str, ...]) -> list[Variable]:
 
 
 def _carried(variables: list[Variable], previous: TraceState | None) -> tuple[Variable, ...]:
-    """The previous state's variables in its order, each replaced by this state's where printed (-difftrace, P5).
+    """The previous state's variables in its order, each replaced by this state's where printed (-difftrace).
 
     A variable the previous state did not have is taken as printed, after the others.
     """
@@ -258,7 +258,7 @@ def _carried(variables: list[Variable], previous: TraceState | None) -> tuple[Va
 
 
 def _state(message: TlcMessage, previous: TraceState | None) -> TraceState | None:
-    """The state a state message holds, or None when its header matches no pattern (P5)."""
+    """The state a state message holds, or None when its header matches no pattern."""
     lines = message.lines
     first = lines[0] if lines else ""
     action: str | None = None
@@ -266,8 +266,8 @@ def _state(message: TlcMessage, previous: TraceState | None) -> TraceState | Non
     match = _STATE_HEADER.fullmatch(first) or _DFID_HEADER.fullmatch(first)
     if match is None:
         return None
-    # header is the text inside the brackets (P5), or "" for a -dfid header, which has none; reporters never
-    # parse TLC text (D8).
+    # header is the text inside the brackets, or "" for a -dfid header, which has none; reporters never
+    # parse TLC text: everything they show is in the result.
     inner = match.groupdict().get("inner") or ""
     acting = _STATE_ACTION.fullmatch(inner)
     if acting is not None:
@@ -296,7 +296,7 @@ class TlcParser:
         self._result = RunResult()
         self._framer = Framer()
         self._sany = SanyParser()
-        self._sany_window = "before"  # "before", "open", then "shut" for good (P8)
+        self._sany_window = "before"  # "before", "open", then "shut" for good: later text is the spec's output
         self._current: TlcError | None = None
         self._tracing: TlcError | None = None  # the error whose trace is open: it has a state and is not closed
         self._closed: set[int] = set()  # id() of every error whose trace was closed
@@ -398,7 +398,7 @@ class TlcParser:
         self._sany_window = "shut"
         return events
 
-    # --- Interpreting a top-level message (P4, rules 1 to 4) ---------------------------------------------------
+    # --- Interpreting a top-level message: severity first, then the code ----------------------------------------------
 
     def _message(self, message: TlcMessage) -> list[Event]:
         cls = _class_of(message)
@@ -440,7 +440,7 @@ class TlcParser:
         self._current = error
         return ErrorOpened(error.message, error)
 
-    # --- Trace states (P5) -------------------------------------------------------------------------------------
+    # --- Trace states -------------------------------------------------------------------------------------------------
 
     def _trace_message(self, message: TlcMessage) -> list[Event]:
         """A state (2216, 2217), a loop (2122) or stuttering (2218); one that cannot be placed is shown as printed."""
@@ -450,7 +450,7 @@ class TlcParser:
     def _trace_state(self, message: TlcMessage) -> list[Event] | None:
         events: list[Event] = []
         error = self._current
-        if error is None:  # a state before any error (not seen) opens an error of kind other (P5)
+        if error is None:  # a state before any error (not seen) opens an error of kind other
             if _state(message, None) is None:
                 return None
             error = TlcError(kind=ErrorKind.OTHER, name=None, message=message, related=[], trace=None)
@@ -483,7 +483,7 @@ class TlcParser:
         return self._close_trace(message)
 
     def _close_trace(self, message: TlcMessage | None) -> list[Event]:
-        """``TraceClosed`` for the open trace, if any (P5)."""
+        """``TraceClosed`` for the open trace, if any."""
         error = self._tracing
         if error is None or error.trace is None:
             return []
@@ -559,7 +559,7 @@ class TlcParser:
         match = _OVERRIDE.match(_first_line(message))
         if match is None:
             return None
-        # java_class is kept as printed: a class name or a file: address (package 13, OverrideLoaded).
+        # java_class is kept as printed: a class name or a file: address.
         self._result.overrides_loaded.append(f"{match['java_class']}.{match['operator']}")
         return [OverrideLoaded(message, match["operator"], match["java_class"])]
 
@@ -682,7 +682,7 @@ class TlcParser:
         self._result.coverage.append(item)
         return [CoverageAdded(message, item)]
 
-    # --- The verdict (P3, D54) -----------------------------------------------------------------------------------
+    # --- The verdict --------------------------------------------------------------------------------------------------
 
     def _verdict(self) -> Verdict:
         result = self._result

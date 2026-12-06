@@ -1,4 +1,4 @@
-"""Every fact of ``facts.py`` on every TLC build folder whose line it holds for (design 01 T3, 10 P1; package 08).
+"""Every fact of ``facts.py`` on every TLC build folder whose line it holds for.
 
 ``test_fact`` is the one test per fact and build; the other three tests check the facts themselves.
 """

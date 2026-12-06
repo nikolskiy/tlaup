@@ -1,10 +1,10 @@
 """Hand-written facts about the TLC golden captures, read from the files before the parser existed.
 
-Design 01 T3 ("Two kinds of expectation", item 1) and 10 P1; package 08. A fact is one exact assertion on the
-``RunResult`` of one case, on the release lines it holds for; ``test_facts.py`` runs every fact on every build
-folder of those lines, and the integration tests (01 T9) run the same facts against live TLC runs.
+A fact is one exact assertion on the ``RunResult`` of one case, on the release lines it holds for; ``test_facts.py``
+runs every fact on every build folder of those lines, and the integration tests run the same facts against live TLC
+runs.
 
-Rules the facts follow (package 08, "Facts must hold for a live run too"):
+Rules the facts follow, so that they hold for a live run too:
 
 - Never a time, a duration, a date, a pid, a seed, an ``fp`` number, heap sizes, rates, intermediate progress
   counts, or a path with ``<tmp>`` or ``<repo>`` in it; a file is asserted by its name.
@@ -14,9 +14,9 @@ Rules the facts follow (package 08, "Facts must hold for a live run too"):
   ``rolling:N`` (``tlc/2026.11.15.002146/<case>.out``).
 
 This module imports nothing from ``tlaup_parse`` at run time, so that it loads while the parser does not exist,
-and nothing from pytest, so that the integration tests can use it. Names follow 10 P3 and package 09's model.
-Enums are compared by member name for ``Status``, ``Verdict`` and ``Phase`` (package 09 names the members) and
-by the dictionary value for ``ErrorKind`` (package 09 gives only the values).
+and nothing from pytest, so that the integration tests can use it. Names follow the result model.
+Enums are compared by member name for ``Status``, ``Verdict`` and ``Phase`` and by the dictionary value for
+``ErrorKind``.
 """
 
 from __future__ import annotations
@@ -35,11 +35,11 @@ if TYPE_CHECKING:
 
     Check = Callable[[RunResult], None]
     Loc = tuple[str, int, int, int | None, int | None]
-    # (variable name, expected plain value, printed): printed is False where -difftrace left it out (P5)
+    # (variable name, expected plain value, printed): printed is False where -difftrace left it out
     Var = tuple[str, object, bool]
     Row = tuple[str | None, Loc | None, Sequence[Var]]  # (action, location, variables) of one state
 
-LINES = frozenset({"stable", "rolling"})  # the two values of `line` in build.toml (01 T3)
+LINES = frozenset({"stable", "rolling"})  # the two values of `line` in build.toml
 STABLE = frozenset({"stable"})
 ROLLING = frozenset({"rolling"})
 TOPICS = ("run", "errors", "sany", "traces")
@@ -48,10 +48,10 @@ TOPICS = ("run", "errors", "sany", "traces")
 @dataclass(frozen=True)
 class Fact:
     case: str  # a case of cases.toml, e.g. "violation"
-    topic: str  # "run", "errors", "sany" or "traces" (package 08's table)
+    topic: str  # "run", "errors", "sany" or "traces"
     name: str  # short and unique within the case, e.g. "four-states"
     check: Check  # raises AssertionError with a message that names what differs
-    lines: frozenset[str] = LINES  # the release lines it holds for; never an exact build (T3)
+    lines: frozenset[str] = LINES  # the release lines it holds for; never an exact build
 
     @property
     def id(self) -> str:
@@ -103,7 +103,7 @@ def _name(member: object) -> str:
 
 
 def _kind(error: TlcError) -> str:
-    """An error's kind as its dictionary value (package 09), e.g. ``"invariant"``."""
+    """An error's kind as its dictionary value, e.g. ``"invariant"``."""
     return str(error.to_dict()["kind"])
 
 
@@ -166,7 +166,7 @@ def _no_tool(result: RunResult) -> None:
 
 def _times(started: bool, finished: bool) -> Check:
     """That the start (2185) and the finish (2186: time and duration) are set or not; never their values."""
-    # Inventory row R30: start time, finish time and duration read from TLC's messages.
+    # Kept from 0.8: start time, finish time and duration read from TLC's messages.
 
     def check(r: RunResult) -> None:
         _same("started is set", r.started is not None, started)
@@ -178,7 +178,7 @@ def _times(started: bool, finished: bool) -> Check:
 
 def _progress(read: bool) -> Check:
     """That progress (2200, 2209) was read or not; never its counts."""
-    # Inventory row R30: progress read from TLC's messages.
+    # Kept from 0.8: progress read from TLC's messages.
     return lambda r: _same("progress was read", len(r.progress) > 0, read)
 
 
@@ -258,7 +258,7 @@ def _warnings(codes: Sequence[int]) -> Check:
 def _overrides(expected: Sequence[str]) -> Check:
     """The operators of the overrides loaded (2168), by the end of each entry of ``overrides_loaded``.
 
-    An entry is ``"<java_class>.<operator>"`` (10 P3); the class can be a path, which a fact must not assert.
+    An entry is ``"<java_class>.<operator>"``; the class can be a path, which a fact must not assert.
     """
 
     def check(r: RunResult) -> None:
@@ -298,7 +298,7 @@ def basics(
     verdict: str,
     phase: str = "FINISHED",
     mode: str | None = "exhaustive search",
-    workers: int | None = 1,  # relies on package 52 pinning one worker when a case names none
+    workers: int | None = 1,  # relies on the live tests passing one worker when a case names none
     resumed: bool = False,
     tool: bool = True,
     started: bool = True,
@@ -315,7 +315,7 @@ def basics(
     coverage: bool = False,
     stats: tuple[int, int, int, int] | None = None,
 ) -> None:
-    """Register the facts every case gets (package 08): run, errors, SANY and trace shape, plus the version.
+    """Register the facts every case gets: run, errors, SANY and trace shape, plus the version.
 
     ``suffix`` keeps the names unique when a case is registered once per line. ``coverage`` true leaves the
     coverage rows to the case's own fact; ``stats`` None asserts no final counts (not a complete search).
@@ -394,7 +394,7 @@ ANY = ...
 
 
 def _plain(value: Value) -> tuple[object, ...]:
-    """A ``Value`` (P7) as nested tuples: ``("int", 1)``, ``("seq", (...))``, ``("record", (("a", ...), ...))``."""
+    """A ``Value`` as nested tuples: ``("int", 1)``, ``("seq", (...))``, ``("record", (("a", ...), ...))``."""
     kind = value.kind
     if kind in ("set", "seq"):
         return (kind, tuple(_plain(item) for item in value.items))
@@ -462,7 +462,7 @@ def trace_states(case: str, error: int, rows: Sequence[Row], lines: frozenset[st
 def _capture(case: str, line: str) -> list[str]:
     """The lines, without their endings, of the capture of ``case`` in the build folder of release line ``line``.
 
-    Multi-line tool text a fact expects is read from here, never typed (01 T12 rule 3).
+    Multi-line tool text a fact expects is read from here, never typed.
     """
     folder = next(f for f in build_folders("tlc") if line_of(f) == line)
     return [text.rstrip("\r\n") for text in read_lines(folder / f"{case}.out")]
@@ -474,7 +474,7 @@ def facts_for(case: str, line: str) -> tuple[Fact, ...]:
 
 
 # =================================================================================================================
-# Research 1: the twenty cases of each build (tlc/<build>/<case>.out).
+# The first twenty cases of each build (tlc/<build>/<case>.out).
 # =================================================================================================================
 
 # --- success: Success.tla, no options ---------------------------------------------------------------------------
@@ -518,12 +518,12 @@ basics(
 # --- simulate: Success.tla, -simulate num=3 -depth 20 -seed 7 --------------------------------------------------
 basics(
     "simulate",
-    status="SUCCESS",  # 2186 with no 2193 (P3): v1.7.4:29, rolling:40
+    status="SUCCESS",  # 2186 with no 2193: v1.7.4:29, rolling:40
     verdict="NO_ERROR_BOUNDED",  # 2188 "Random Simulation": v1.7.4:7, rolling:7
     mode="simulate",
-    workers=1,  # "with 1 worker" in 2188 (package 13: 2187, 2188 and 2271 all set workers)
+    workers=1,  # "with 1 worker" in 2188 (2187, 2188 and 2271 all set workers)
     progress=True,  # 2209: v1.7.4:26, rolling:30 and 33
-    info=[2269],  # "Computed 1 initial states...": v1.7.4:23, rolling:24 (P4 rule 3)
+    info=[2269],  # "Computed 1 initial states...": v1.7.4:23, rolling:24
     errors=[],
     related=[],
     traces=[],
@@ -535,7 +535,7 @@ basics(
     status="SUCCESS",  # 2186: v1.7.4:119, rolling:126
     verdict="NO_ERROR",
     progress=True,  # 2200: v1.7.4:107, rolling:114
-    info=[2201, 2202],  # the coverage frame (P3): v1.7.4:35 and 104, rolling:36 and 111
+    info=[2201, 2202],  # the coverage frame: v1.7.4:35 and 104, rolling:36 and 111
     errors=[],
     related=[],
     traces=[],
@@ -598,14 +598,14 @@ def _coverage_rows(expected: Sequence[tuple[object, ...]]) -> Check:
     return check
 
 
-# Inventory row R30: coverage read from TLC's messages, on both lines.
+# Kept from 0.8: coverage read from TLC's messages, on both lines.
 add("coverage", "run", "rows-stable", _coverage_rows(_COVERAGE_COMMON), STABLE)
 add("coverage", "run", "rows-rolling", _coverage_rows(_COVERAGE_VARIABLES + _COVERAGE_COMMON), ROLLING)
 
 
 @fact("coverage", "run", "next-rows-differ-in-sub-location")
 def _coverage_next_rows(r: RunResult) -> None:
-    # The three 2772 rows of Next: v1.7.4:45, 60, 75; rolling:52, 67, 82 (P3: what tells them apart).
+    # The three 2772 rows of Next: v1.7.4:45, 60, 75; rolling:52, 67, 82 (what tells them apart).
     rows = [item for item in r.coverage if item.kind == "action" and item.name == "Next"]
     _same("number of Next rows", len(rows), 3)
     subs = {_loc(item.sub_location) for item in rows}
@@ -707,7 +707,7 @@ basics(
         (2114, "deadlock", None),  # v1.7.4:81-82, rolling:82-83
     ],
     related=[[2121], [2121], [2121]],  # v1.7.4:32, 53, 84; rolling:33, 54, 85
-    traces=[(3, None, False), (5, None, False), (7, None, False)],  # each error its own trace (P5)
+    traces=[(3, None, False), (5, None, False), (7, None, False)],  # each error its own trace
 )
 _MULTI = ("MultiError", 5, 9, 5, 27)
 states("multi-error-continue", 0, "x", _counting("Next", _MULTI, range(3)))  # v1.7.4:35-48, rolling:36-49
@@ -725,7 +725,7 @@ for _lines, _suffix, _name_ in ((STABLE, "-stable", None), (ROLLING, "-rolling",
         status="FAILURE",  # 2116: v1.7.4:38, rolling:39
         verdict="ERRORS",
         progress=True,  # 2200: v1.7.4:32, rolling:33
-        info=[2212],  # v1.7.4:23, rolling:24 (P4: 2212 in info)
+        info=[2212],  # v1.7.4:23, rolling:24 (2212 in info)
         errors=[(2116, "property", _name_)],
         related=[[2264]],  # v1.7.4:42, rolling:43
         traces=[(3, 1, False)],  # three 2217 and 2122 "1: Back to state": v1.7.4:61, rolling:62
@@ -751,8 +751,8 @@ for _lines, _suffix, _name_ in ((STABLE, "-stable", None), (ROLLING, "-rolling",
 states("liveness-stuttering", 0, "x", _counting("Next", ("LiveStutter", 5, 9, 5, 24), [0, 1]))
 
 # --- print-marker: PrintMarker.tla, a spec that prints marker text inside quotes --------------------------------
-# The marker text is put together here so that no test file holds it literally (01 T12 rule 3 and its hook);
-# these are lines the spec prints (PrintT), not framed TLC output.
+# The marker text is put together here so that no test file holds it literally (the testing rule against typed tool
+# output, and its hook); these are lines the spec prints (PrintT), not framed TLC output.
 _AT = "@!@!@"
 _BEFORE = f'"before {_AT}STARTMSG 2185:0 {_AT} after"'
 _FAKE = f'"{_AT}STARTMSG 9999:1 {_AT}"'
@@ -786,7 +786,7 @@ states("print-marker", 0, "x", _counting("Next", ("PrintMarker", 5, 9, 5, 67), [
 
 @fact("print-marker", "run", "two-quoted-lines-and-no-message-9999")
 def _print_marker_no_9999(r: RunResult) -> None:
-    # P4: the quoted Print lines are output (v1.7.4:32 ..., rolling:33 ...), and no message 9999 exists.
+    # The quoted Print lines are output (v1.7.4:32 ..., rolling:33 ...), and no message 9999 exists.
     _same("distinct output lines", set(r.output), {_BEFORE, _FAKE})
     messages = [e.message for e in r.errors] + list(r.warnings) + list(r.info) + list(r.unknown_messages)
     _same("messages with code 9999", [m.code for m in messages if m.code == 9999], [])
@@ -812,7 +812,7 @@ for _lines, _suffix, _out in (
         output=_out,
         errors=[(2110, "invariant", "Bad"), (2114, "deadlock", None)],  # v1.7.4:41-42, 71-72; rolling:42-43, 72-73
         related=[[2121], [2121]],  # v1.7.4:46, 77; rolling:47, 78
-        traces=[(4, None, False), (4, None, False)],  # printed lines between states are not states (P5)
+        traces=[(4, None, False), (4, None, False)],  # printed lines between states are not states
     )
 _PRINT = ("Print", 5, 9, 5, 52)
 states("print-output", 0, "x", _counting("Next", _PRINT, range(4)))  # v1.7.4:50-68, rolling:51-69
@@ -827,7 +827,7 @@ basics(
     verdict="NOT_CHECKED",  # a cfg error before SANY ran
     started=False,  # no 2185
     progress=False,
-    errors=[(1000, "config", None)],  # a 1000 holding one 5006 (v1.7.4:15) takes its kind (P5)
+    errors=[(1000, "config", None)],  # a 1000 holding one 5006 (v1.7.4:15) takes its kind
     related=[[]],
     traces=[None],
 )
@@ -905,7 +905,7 @@ states("java-override-exception", 0, "x", _counting("Next", ("Boom", 6, 9, 6, 24
 
 @fact("java-override-exception", "errors", "message-shape")
 def _java_override_exception_shape(r: RunResult) -> None:
-    # P4: the 1000 (v1.7.4:32-43, rolling:33-44) has four lines, then the 2154 nested after ": ".
+    # The 1000 (v1.7.4:32-43, rolling:33-44) has four lines, then the 2154 nested after ": ".
     message = _error(r, 0).message
     _same("message (code, severity)", (message.code, message.severity), (1000, 1))
     _same("body", _body_shape(message), ["line", "line", "line", "line", 2154])
@@ -913,8 +913,8 @@ def _java_override_exception_shape(r: RunResult) -> None:
     _same("nested 2154 (severity, before, after)", (nested.severity, nested.before, nested.after), (0, ": ", ""))
     _same("nested 2154 lines", len(nested.lines), 4)  # v1.7.4:38-41, rolling:39-42
     _same("nested 2154 last line", nested.lines[-1], "boom from Java override")
-    # P4: text_lines() equal the error's lines in plain/java-override-exception.out of every TLC build folder,
-    # read from the capture (01 T12 rule 3): the eight lines from its first "Error: " line, v1.7.4:13-20 and
+    # Text_lines() equal the error's lines in plain/java-override-exception.out of every TLC build folder,
+    # read from the capture: the eight lines from its first "Error: " line, v1.7.4:13-20 and
     # rolling:28-35. Plain mode puts "Error: " in front of the first line, which -tool mode does not print.
     for folder in build_folders("tlc"):
         lines = [line.rstrip("\r\n") for line in read_lines(folder / "plain" / "java-override-exception.out")]
@@ -954,7 +954,7 @@ basics(
     verdict="NOT_CHECKED",
     progress=False,
     diagnostics=1,  # the ***Parse Error*** block: v1.7.4:14-32, rolling:14-34
-    errors=[(3002, "parse", None)],  # 3002 is a TLC error, not a diagnostic (P8): v1.7.4:41, rolling:44
+    errors=[(3002, "parse", None)],  # 3002 is a TLC error, not a diagnostic: v1.7.4:41, rolling:44
     related=[[]],
     traces=[None],
 )
@@ -962,7 +962,7 @@ basics(
 
 @fact("parse-error", "sany", "diagnostic")
 def _parse_error_diagnostic(r: RunResult) -> None:
-    # P8: "Encountered ... at line 6, column 1" (v1.7.4:15, rolling:15); module from "Could not parse module
+    # "Encountered ... at line 6, column 1" (v1.7.4:15, rolling:15); module from "Could not parse module
     # ParseError" (v1.7.4:32, rolling:29); the file from "Parsing file .../ParseError.tla" (v1.7.4:13, rolling:13).
     _same("number of diagnostics", len(r.sany), 1)
     d = r.sany[0]
@@ -976,7 +976,7 @@ def _parse_error_diagnostic(r: RunResult) -> None:
 # --- sany-semantic-error: SanyError.tla -------------------------------------------------------------------------
 basics(
     "sany-semantic-error",
-    status="FAILURE",  # P3: FAILURE
+    status="FAILURE",  # a parse error fails the run
     verdict="NOT_CHECKED",
     progress=False,
     diagnostics=1,  # v1.7.4:17-26, rolling:17-25
@@ -988,7 +988,7 @@ basics(
 
 @fact("sany-semantic-error", "sany", "diagnostic")
 def _sany_semantic_error_diagnostic(r: RunResult) -> None:
-    # P8: v1.7.4:21 and 23, rolling:21 and 23; the file from "Parsing file" v1.7.4:13, rolling:13.
+    # v1.7.4:21 and 23, rolling:21 and 23; the file from "Parsing file" v1.7.4:13, rolling:13.
     _same("number of diagnostics", len(r.sany), 1)
     d = r.sany[0]
     _same("(tool, severity, module)", (d.tool, d.severity, d.module), ("sany", "error", "SanyError"))
@@ -1014,7 +1014,7 @@ basics(
 )
 
 # =================================================================================================================
-# Research 2: liveness traces; json-live and json-stut on v1.7.4, dump-trace-live on rolling.
+# Liveness traces; json-live and json-stut on v1.7.4, dump-trace-live on rolling.
 # =================================================================================================================
 
 basics(
@@ -1055,16 +1055,16 @@ basics(
     workers=4,  # rolling:5
     progress=True,  # 2200: rolling:47
     info=[2212],  # rolling:38
-    output=['"CounterExample written: LiveW.json"'],  # unframed, rolling:80 (P6: kept as output)
+    output=['"CounterExample written: LiveW.json"'],  # unframed, rolling:80 (kept as output)
     errors=[(2116, "property", "Bad")],  # "Temporal property Bad was violated.": rolling:54
     related=[[2264]],  # rolling:57
-    traces=[(3, 1, False)],  # still parsed from the text (P6); 2122: rolling:76
+    traces=[(3, 1, False)],  # still parsed from the text; 2122: rolling:76
 )
 # Headers rolling:62, 67, 72.
 states("dump-trace-live", 0, "x", _counting("Next", ("Live", 5, 9, 5, 22), [0, 1, 2]), ROLLING)
 
 # =================================================================================================================
-# Research 13: override loading (tlc/<build>/override-<case>.out). The spec prints <<"Inv sees", a, b>>: 3 and 30
+# Override loading (tlc/<build>/override-<case>.out). The spec prints <<"Inv sees", a, b>>: 3 and 30
 # when the override was used, 1003 and 1030 when TLC evaluated the TLA+ definition instead.
 # =================================================================================================================
 
@@ -1179,7 +1179,7 @@ basics(
     status="FAILURE",  # 1000:1: v1.7.4:28, rolling:30
     verdict="NOT_CHECKED",  # no 2189
     progress=False,
-    errors=[(1000, "exception", None)],  # one error, not two (P4): the inner 1000 is nested
+    errors=[(1000, "exception", None)],  # one error, not two: the inner 1000 is nested
     related=[[]],
     traces=[None],
 )
@@ -1187,7 +1187,7 @@ basics(
 
 @fact("override-ctor_private", "errors", "message-shape")
 def _ctor_private_shape(r: RunResult) -> None:
-    # P4: 1000 nested in 1000. v1.7.4:28-36 (inner 33-35), rolling:30-38 (inner 35-37).
+    # 1000 nested in 1000. v1.7.4:28-36 (inner 33-35), rolling:30-38 (inner 35-37).
     message = _error(r, 0).message
     _same("message (code, severity)", (message.code, message.severity), (1000, 1))
     _same("body", _body_shape(message), ["line", "line", "line", "line", 1000])
@@ -1202,7 +1202,7 @@ basics(
     verdict="ERRORS",  # after 2189 (v1.7.4:31, rolling:33): the initial states were being computed
     progress=True,  # 2200: v1.7.4:50, rolling:52
     overrides=["tlc2.overrides.TLCOverrides.Add2"],  # 2168: v1.7.4:29, rolling:31
-    errors=[(1000, "exception", None)],  # its one nested 2154 has kind exception, so the kind stays (P5)
+    errors=[(1000, "exception", None)],  # its one nested 2154 has kind exception, so the kind stays
     related=[[2103]],  # v1.7.4:42, rolling:44
     traces=[None],
 )
@@ -1223,7 +1223,7 @@ basics(
     status="FAILURE",  # 2154:1: v1.7.4:28, rolling:30
     verdict="NOT_CHECKED",  # no 2189
     progress=False,
-    finished=True,  # P4: the finish time from the 2186 after the nested messages, v1.7.4:39, rolling:41
+    finished=True,  # The finish time from the 2186 after the nested messages, v1.7.4:39, rolling:41
     errors=[(2154, "exception", None)],
     related=[[]],
     traces=[None],
@@ -1232,7 +1232,7 @@ basics(
 
 @fact("override-method_not_public", "errors", "message-shape")
 def _method_not_public_shape(r: RunResult) -> None:
-    # P4: v1.7.4:28-38, rolling:30-40. One line, the nested 2154 ended by "ENDMSG 2154" with "," after it
+    # v1.7.4:28-38, rolling:30-40. One line, the nested 2154 ended by "ENDMSG 2154" with "," after it
     # (v1.7.4:35, rolling:37), then two more lines.
     message = _error(r, 0).message
     _same("message (code, severity, truncated)", (message.code, message.severity, message.truncated), (2154, 1, False))
@@ -1248,7 +1248,7 @@ def _method_not_public_shape(r: RunResult) -> None:
 
 
 # =================================================================================================================
-# Research 28: override classes too new for Java 11 (tlc/<build>/override-class-too-new-*.out).
+# Override classes too new for Java 11 (tlc/<build>/override-class-too-new-*.out).
 # =================================================================================================================
 
 basics(
@@ -1281,7 +1281,7 @@ def _class_too_new_listed_shape(r: RunResult) -> None:
 
 
 # =================================================================================================================
-# Research 22: the top-up captures (tlc/<build>/<case>.out), 58 cases on each build.
+# The second round of captures (tlc/<build>/<case>.out), 58 cases on each build.
 # =================================================================================================================
 
 
@@ -1323,7 +1323,7 @@ def _output_is_capture(case: str, line: str) -> Check:
 
 
 # The states of Violation.tla's breadth-first counterexample, the same in every exhaustive capture of it
-# (research 1's violation and research 22's -difftrace, -generateSpecTE and -noGenerateSpecTE runs).
+# (violation, and the -difftrace, -generateSpecTE and -noGenerateSpecTE runs).
 _V_NEXT = ("Violation", 10, 59, 10, 76)
 _V_INIT = ("Violation", 4, 9, 6, 16)  # the Init header of -simulate and -generate on rolling
 _NOTE = ("string", ANY)  # the spec's long note, a string the facts do not spell
@@ -1389,7 +1389,7 @@ basics(
     related=[[2121]],  # rolling:33
     traces=[(4, None, False)],  # rolling:36-63
 )
-# The alias record's fields are the variables (P5). Headers rolling:37, 44, 51, 58.
+# The alias record's fields are the variables. Headers rolling:37, 44, 51, 58.
 trace_states(
     "alias-violation",
     0,
@@ -1439,7 +1439,7 @@ basics(
 )
 
 # --- checkpoint-recover: Slow.tla, -recover from checkpoint-run's folder -----------------------------------------
-# A resumed run: no final counts (D54). Rolling warns that the seed and fp differ from the checkpoint's (2285).
+# A resumed run: no final counts. Rolling warns that the seed and fp differ from the checkpoint's (2285).
 for _lines, _suffix, _warns in ((STABLE, "-stable", []), (ROLLING, "-rolling", [2285])):
     basics(
         "checkpoint-recover",
@@ -1490,11 +1490,11 @@ basics(
     stats=(3, 3, 0, 3),  # 2199 v1.7.4:38 rolling:39; 2194 v1.7.4:41 rolling:42
 )
 
-# --- deadlock-flag-multierror: MultiError.tla, -deadlock -continue: exit 0 with two errors (D54) -----------------
+# --- deadlock-flag-multierror: MultiError.tla, -deadlock -continue: exit 0 with two errors ----------------------------
 basics(
     "deadlock-flag-multierror",
     status="FAILURE",
-    verdict="ERRORS",  # two invariant errors although TLC exits 0 (P3)
+    verdict="ERRORS",  # two invariant errors although TLC exits 0
     progress=True,  # 2200: v1.7.4:87, rolling:88
     errors=[
         (2110, "invariant", "InvA"),  # v1.7.4:29-30, rolling:30-31
@@ -1508,18 +1508,18 @@ states("deadlock-flag-multierror", 0, "x", _counting("Next", _MULTI, range(3))) 
 states("deadlock-flag-multierror", 1, "x", _counting("Next", _MULTI, range(5)))  # v1.7.4:56-80, rolling:57-81
 
 # --- dfid-*: -dfid N, a depth-first run: 2271 sets the mode (v1.7.4:7, rolling:7) -------------------------------
-# 2208, 2205 (one per level) and 2206 are information (P5), 2204 the statistics; there is no 2200 progress.
+# 2208, 2205 (one per level) and 2206 are information, 2204 the statistics; there is no 2200 progress.
 for _case, _levels in (
     ("dfid-deadlock", 1),  # 2208 v1.7.4:23 rolling:24; 2206 v1.7.4:29 rolling:30; 2186 v1.7.4:35 rolling:36
     ("dfid-success", 4),  # 2208 v1.7.4:23 rolling:24; 2205 v1.7.4:26-35 rolling:27-36; 2186 v1.7.4:44 rolling:45
     ("dfid-success-deep", 7),  # 2205 v1.7.4:26-44 rolling:27-45; 2206 v1.7.4:54 rolling:55; 2186 v1.7.4:60 rolling:61
-    # -dfid 2 stops before the violation that exists (D54): no error, exit 0.
+    # -dfid 2 stops before the violation that exists: no error, exit 0.
     ("dfid-violation", 1),  # 2208 v1.7.4:27 rolling:28; 2206 v1.7.4:33 rolling:34; 2186 v1.7.4:39 rolling:40
 ):
     basics(
         _case,
         status="SUCCESS",  # 2186 and no error
-        verdict="NO_ERROR_BOUNDED",  # depth-first (P3)
+        verdict="NO_ERROR_BOUNDED",  # depth-first
         mode="depth-first",
         progress=False,
         info=[2208, *[2205] * _levels, 2206],
@@ -1540,7 +1540,7 @@ basics(
     related=[[2121]],  # v1.7.4:42, rolling:43
     traces=[(4, None, False)],  # 2216 v1.7.4:45-99; 2217 rolling:46-100
 )
-# The -dfid states have no action and no location (P5). Which keys and values the search took differs between
+# The -dfid states have no action and no location. Which keys and values the search took differs between
 # the two captures (v1.7.4:46 and 53, rolling:47 and 54), so only n is asserted.
 trace_states("dfid-violation-deep", 0, _violation_unknown_rows((None, None), (None, None)))
 
@@ -1553,8 +1553,8 @@ for _lines, _suffix, _end in ((STABLE, "-stable", ":"), (ROLLING, "-rolling", ":
 
     add("dfid-violation-deep", "traces", "header-lines" + _suffix, _dfid_headers, _lines)
 
-# --- -difftrace and its twins (P5): a state leaves out what did not change, the parser carries it forward --------
-# verify-difftrace.txt of research 22 pairs each -difftrace capture with its plain twin; the facts of a pair
+# --- -difftrace and its twins: a state leaves out what did not change, the parser carries it forward ------------------
+# When captured, each -difftrace capture was paired with its plain twin; the facts of a pair
 # assert the same variables and values, with printed false exactly where TLC left a variable out.
 
 # difftrace-deadlock: Deadlock.tla; x changes in every step, so every state prints it (as in deadlock).
@@ -1570,7 +1570,7 @@ basics(
 # Headers v1.7.4:36, 41, 46; rolling:37, 42, 47.
 states("difftrace-deadlock", 0, "x", _counting("Next", ("Deadlock", 5, 9, 5, 27), [0, 1, 2]))
 
-# difftrace-liveness-q1-back-to-state and -stuttering: research 1's two liveness specs with -difftrace.
+# difftrace-liveness-q1-back-to-state and -stuttering: the two liveness specs with -difftrace.
 for _lines, _suffix, _name_ in ((STABLE, "-stable", None), (ROLLING, "-rolling", "Reach")):
     basics(
         "difftrace-liveness-q1-back-to-state",
@@ -1601,7 +1601,7 @@ states("difftrace-liveness-q1-back-to-state", 0, "x", _counting("Next", ("LiveBa
 # Headers v1.7.4:47, 52; rolling:48, 53.
 states("difftrace-liveness-q1-stuttering", 0, "x", _counting("Next", ("LiveStutter", 5, 9, 5, 24), [0, 1]))
 
-# difftrace-q1-violation: Violation.tla with -difftrace, the twin of research 1's violation.
+# difftrace-q1-violation: Violation.tla with -difftrace, the twin of violation.
 basics(
     "difftrace-q1-violation",
     status="FAILURE",  # 2110: v1.7.4:33, rolling:34
@@ -1765,7 +1765,7 @@ for _case, _action, _location, _diff in (
     )
 
 # Step(i) under the existential of Pick: v1.7.4 names the action "Step" (v1.7.4:45, 52), rolling with its
-# argument, "Step(1)" and "Step(2)" (rolling:47, 54; P5). x goes 0, 1, 3; with -difftrace state 2 prints only x.
+# argument, "Step(1)" and "Step(2)" (rolling:47, 54). x goes 0, 1, 3; with -difftrace state 2 prints only x.
 _ONLY_X = (True, False, False)
 for _case, _diff in (("params-step-violation", False), ("params-step-violation-difftrace", True)):
     for _lines, _suffix, _first, _second in (
@@ -1796,7 +1796,7 @@ for _case in (
     _refused(_case, lines=STABLE, suffix="-stable")
 
 # On rolling -generate is a simulation (2188 "Running Random Simulation", rolling:7) with a random seed: the
-# facts assert no value that depends on it. The first state names Init with a location (P5).
+# facts assert no value that depends on it. The first state names Init with a location.
 basics(
     "generate-deadlock",
     lines=ROLLING,
@@ -1842,7 +1842,7 @@ basics(
     lines=ROLLING,
     suffix="-rolling",
     status="SUCCESS",  # 2186: rolling:40
-    verdict="NO_ERROR_BOUNDED",  # a simulation (P3)
+    verdict="NO_ERROR_BOUNDED",  # a simulation
     mode="simulate",
     progress=True,  # 2209: rolling:30
     info=[2269],  # rolling:24
@@ -1870,7 +1870,7 @@ for _case in ("generate-violation", "generate-violation-num"):
 
 # --- generateSpecTE-violation: Violation.tla, -generateSpecTE --------------------------------------------------
 # v1.7.4 prints four 1000:0 messages about the SpecTE files (v1.7.4:1, 109, 112, 115): severity 0, so
-# information (P4 rule 1); rolling prints 2501, the path of the trace spec, after 2186 (rolling:117).
+# information; rolling prints 2501, the path of the trace spec, after 2186 (rolling:117).
 for _lines, _suffix, _info_codes in ((STABLE, "-stable", [1000, 1000, 1000, 1000]), (ROLLING, "-rolling", [2501])):
     basics(
         "generateSpecTE-violation",
@@ -1905,7 +1905,7 @@ trace_states("noGenerateSpecTE-violation", 0, _violation_rows(), ROLLING)
 
 # --- simulate-*: -simulate num=N -depth 20 -seed 7 ---------------------------------------------------------------
 # 2188 with 1 worker (v1.7.4:7, rolling:7); 2269 is information. v1.7.4 prints no 2190 in a simulation; rolling
-# does, and names Init with a location in the first state (P5). The seed is fixed, and both builds took the same
+# does, and names Init with a location in the first state. The seed is fixed, and both builds took the same
 # behaviours, so the values are asserted.
 basics(
     "simulate-deadlock",
@@ -2015,7 +2015,7 @@ def _simulate_diff_rows(first: tuple[str | None, Loc | None]) -> list[Row]:
 trace_states("simulate-violation-diff", 0, _simulate_diff_rows((None, None)), STABLE, "-stable")
 trace_states("simulate-violation-diff", 0, _simulate_diff_rows(("Init", ("Diff", 4, 9, 4, 48))), ROLLING, "-rolling")
 
-# --- stale-*-tool: a PlusCal spec changed since its translation (research 22, P8) --------------------------------
+# --- stale-*-tool: a PlusCal spec changed since its translation -------------------------------------------------------
 # One SANY warning, and the model is checked: no error, exit 0. v1.7.4 prints "!! WARNING: <text>" under the
 # Parsing line (v1.7.4:14); rolling a warning block, "In module M" and the text (rolling:15-20).
 for _case, _module in (
@@ -2025,7 +2025,7 @@ for _case, _module in (
 ):
     basics(
         _case,
-        status="SUCCESS",  # a SANY warning is not a failure (P3); 2186: v1.7.4:48, rolling:57
+        status="SUCCESS",  # a SANY warning is not a failure; 2186: v1.7.4:48, rolling:57
         verdict="NO_ERROR",
         progress=True,  # 2200: v1.7.4:36, rolling:45
         diagnostics=1,
@@ -2060,7 +2060,7 @@ basics(
     status="FAILURE",  # 2112: v1.7.4:29, rolling:30
     verdict="ERRORS",
     progress=True,  # 2200: v1.7.4:45, rolling:46
-    errors=[(2112, "property", None)],  # "Action property Dec is violated.": P5 reads names of 2110, 2116, 2404 only
+    errors=[(2112, "property", None)],  # "Action property Dec is violated.": names are read for 2110, 2116, 2404 only
     related=[[2121]],  # v1.7.4:32, rolling:33
     traces=[(2, None, False)],  # no loop line: v1.7.4:35-44, rolling:36-45
 )
@@ -2084,7 +2084,7 @@ states("tool-asrt", 0, "x", _counting("Next", ("Asrt", 5, 9, 5, 52), [0, 1]))
 basics(
     "tool-assum",
     status="FAILURE",  # 2104: v1.7.4:23, rolling:24
-    verdict="ERRORS",  # an assumption is a finding about the model (P3)
+    verdict="ERRORS",  # an assumption is a finding about the model
     progress=False,
     errors=[(2104, "assumption", None)],
     related=[[]],
@@ -2103,7 +2103,7 @@ basics(
 )
 
 # --- tool-cfg-missing, tool-nocfg, tool-nospecfile (5001) and tool-cfgsyn (5003): cfg errors -----------------------
-# v1.7.4: a 1000 holding the 5001 or 5003 at severity 0 (v1.7.4:10-19), which gives it the kind config (P5), then
+# v1.7.4: a 1000 holding the 5001 or 5003 at severity 0 (v1.7.4:10-19), which gives it the kind config, then
 # 2186 (v1.7.4:20). Rolling: the 5001 or 5003 at the top level (rolling:10-13); after a 5001 the output ends with
 # no 2186, after the 5003 a 2186 follows (rolling:14). No 2185 in any of them.
 for _case, _code, _rolling_finished in (
@@ -2160,7 +2160,7 @@ basics(
     status="FAILURE",  # 1000: v1.7.4:26, rolling:27
     verdict="ERRORS",
     progress=True,  # 2200: v1.7.4:40, rolling:41
-    errors=[(1000, "evaluation", None)],  # it holds one 2179 (v1.7.4:27-29, rolling:28-30), whose kind it takes (P5)
+    errors=[(1000, "evaluation", None)],  # it holds one 2179 (v1.7.4:27-29, rolling:28-30), whose kind it takes
     related=[[2103]],  # v1.7.4:31, rolling:32
     traces=[None],
 )
@@ -2196,17 +2196,17 @@ basics(
     related=[],
     traces=[],
 )
-# Every line is output, as printed (D9), ANSI codes included; the text is read from the capture.
+# Every line is output, as printed, ANSI codes included; the text is read from the capture.
 add("tool-help", "run", "output-stable", _output_is_capture("tool-help", "stable"), STABLE)
 add("tool-help", "run", "output-rolling", _output_is_capture("tool-help", "rolling"), ROLLING)
 
-# --- tool-missing-module, tool-name-mismatch: SANY abort blocks inside TLC (P8) ----------------------------------
+# --- tool-missing-module, tool-name-mismatch: SANY abort blocks inside TLC --------------------------------------------
 basics(
     "tool-missing-module",
     status="FAILURE",  # 3002: v1.7.4:32, rolling:35
     verdict="NOT_CHECKED",
     progress=False,
-    diagnostics=1,  # the abort block: v1.7.4:16-23, rolling:16-25 (its second copy dropped, P8)
+    diagnostics=1,  # the abort block: v1.7.4:16-23, rolling:16-25 (its second copy dropped)
     errors=[(3002, "parse", None)],
     related=[[]],
     traces=[None],
@@ -2260,7 +2260,7 @@ basics(
     status="FAILURE",  # 2179: v1.7.4:29, rolling:30
     verdict="ERRORS",
     progress=True,  # 2200: v1.7.4:48, rolling:49
-    errors=[(2179, "evaluation", None)],  # at the top level, with a trace (P5)
+    errors=[(2179, "evaluation", None)],  # at the top level, with a trace
     related=[[2121, 2103]],  # v1.7.4:32 and 40, rolling:33 and 41
     traces=[(1, None, False)],  # v1.7.4:35-39, rolling:36-40
 )
@@ -2291,7 +2291,7 @@ def _oom_shape(r: RunResult) -> None:
     _same("1000 lines", _error(r, 0).message.lines, ("Java heap space",))
 
 
-# --- warn4802-tool, warnstutter-tool: SANY errors that TLC refuses with 3002 (D55) --------------------------------
+# --- warn4802-tool, warnstutter-tool: SANY errors that TLC refuses with 3002 ------------------------------------------
 basics(
     "warn4802-tool",
     status="FAILURE",  # 3002: v1.7.4:33, rolling:32
@@ -2306,7 +2306,7 @@ basics(
 
 @fact("warn4802-tool", "sany", "diagnostic")
 def _warn4802(r: RunResult) -> None:
-    # v1.7.4:21 and 23, rolling:21 and 23: an error, not a warning (D55).
+    # v1.7.4:21 and 23, rolling:21 and 23: an error, not a warning.
     d = _diagnostic(r, 0)
     _same("(tool, severity, module)", (d.tool, d.severity, d.module), ("sany", "error", "Warn4802"))
     _same("location", _loc(d.location), ("Warn4802", 4, 16, 4, 16))
@@ -2328,7 +2328,7 @@ basics(
 
 @fact("warnstutter-tool", "sany", "two-lints")
 def _warnstutter(r: RunResult) -> None:
-    # The two stuttering lints, v1.7.4:21 and 26, rolling:21 and 26: errors (D55).
+    # The two stuttering lints, v1.7.4:21 and 26, rolling:21 and 26: errors.
     _same("number of diagnostics", len(r.sany), 2)
     _same("(severity, module) of each", [(d.severity, d.module) for d in r.sany], [("error", "WarnStutter")] * 2)
     _same(

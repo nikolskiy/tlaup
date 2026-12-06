@@ -1,4 +1,4 @@
-"""The TLC, SANY and PlusCal output parsers and the result model (design 10 P2).
+"""The TLC, SANY and PlusCal output parsers and the result model (floor plan: docs/architecture/parser.md).
 
 Standard library only: this package imports nothing from ``tlaup``, ``rich``, ``typer`` or ``pydantic`` and
 does no file, network, clock or environment access. The names below are its public surface; everything else is

@@ -1,9 +1,9 @@
-"""Properties every TLC golden file and every synthetic file keeps through ``TlcParser`` (design 01 T3, 10 P3, P4).
+"""Properties every TLC golden file and every synthetic file keeps through ``TlcParser``.
 
 Each file is driven as the runner drives it (``tests/parse/drive.py``): read in binary, split into lines that keep
-their newline, decoded as UTF-8 with ``errors="replace"``, fed one line per call, then ``close()``. Package 13 adds
-the per-file properties; package 15 adds the comparison of every parsed case, of TLC, SANY and PlusCal, with its
-expected ``<case>.json`` beside its ``.out`` (design 01 T3, T8).
+their newline, decoded as UTF-8 with ``errors="replace"``, fed one line per call, then ``close()``. Besides the per-file
+properties, every parsed case, of TLC, SANY and PlusCal, is compared with its expected ``<case>.json`` beside its
+``.out``.
 """
 
 from __future__ import annotations
@@ -94,8 +94,7 @@ def test_the_dictionary_form_holds(path: Path) -> None:
 
 
 def _is_sany_synthetic(path: Path) -> bool:
-    # A synthetic file named sany-* holds SANY's own output, not TLC's (package 12), so it takes the SANY shape
-    # (lead's decision for 15a).
+    # A synthetic file named sany-* holds SANY's own output, not TLC's, so it takes the SANY shape.
     return path.parent.name == "synthetic" and path.stem.startswith("sany-")
 
 

@@ -1,10 +1,10 @@
-"""Lines to plain text and framed TLC messages, and back (design 10 P4).
+"""Lines to plain text and framed TLC messages, and back.
 
 ``Framer`` takes one line per call and returns the top-level items it completed: an ``Unframed`` line outside
 every message, or a ``TlcMessage`` with the messages nested in it in its ``body``. ``render_framed`` writes an
 item back as the lines it was built from, so rendering everything ``feed`` and ``close`` returned gives the
-input lines without their line endings (decision D9). Nothing here decides what a message means; that is
-interpretation (P4, rules 1 to 4).
+input lines without their line endings: no output is ever lost. Nothing here decides what a message means; that is
+the interpretation in ``tlc.py``.
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ class Framer:
 
 
 def render_framed(item: Unframed | TlcMessage) -> list[str]:
-    """The input lines the item was built from, without their line endings (P4)."""
+    """The input lines the item was built from, without their line endings."""
     if isinstance(item, Unframed):
         return [item.line]
     lines = [f"{item.before}@!@!@STARTMSG {item.code}:{item.severity} @!@!@"]

@@ -1,4 +1,4 @@
-"""The code table ``tlaup_parse.codes.CODES`` (design 10 P4 and P5; preserved-behaviour row R29, its framing half)."""
+"""The code table ``tlaup_parse.codes.CODES``: the upstream names, and the kind of each code that opens an error."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ ADDED = {
     2285: "TLC_CHECKPOINT_RECOVER_SETTINGS_MISMATCH",
 }
 
-# P5's "Kind" bullet, as package 10 lists it.
+# The kind of each code that opens an error of a kind of its own.
 KINDS = {
     2110: ErrorKind.INVARIANT,
     2114: ErrorKind.DEADLOCK,
