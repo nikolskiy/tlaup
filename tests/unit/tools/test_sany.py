@@ -1,4 +1,4 @@
-"""`sany_exit_code` (design 21 S1 step 6, decisions D29 and D55) on hand-built outcomes and results."""
+"""`sany_exit_code` : 150 when a diagnostic is an error, else SANY's own code, on hand-built outcomes and results."""
 
 from __future__ import annotations
 

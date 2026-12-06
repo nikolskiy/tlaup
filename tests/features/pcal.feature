@@ -2,10 +2,10 @@ Feature: Translating PlusCal with the translator
   "tlaup pcal SPEC [-- translator arguments]" runs the PlusCal translator in the spec's folder on the pinned build,
   prints each error on stdout in the editor form with the spec's path, each label the translator added as
   path:line:col: label NAME added, and every line it does not recognise as written, says on stderr which files it
-  wrote, and exits with the translator's own code (design 21 S2, decisions D29, D30 and D67). The fake java replays
+  wrote, and exits with the translator's own code. The fake java replays
   the PlusCal golden captures and writes no files.
 
-  # S2, step 4: a good spec gives the two notes, on stderr
+  # A good spec gives the two notes, on stderr
 
   Scenario Outline: A good spec gives exit 0, the two notes on stderr and nothing on stdout on <build>
     Given the build "<build>" is installed and pinned
@@ -23,7 +23,7 @@ Feature: Translating PlusCal with the translator
       | v1.7.4  | v1.7.4            |
       | rolling | 2026.11.15.002146 |
 
-  # S2, step 4: an error in the editor form, and the translator's code
+  # An error in the editor form, and the translator's code
 
   Scenario Outline: A syntax error gives one editor-form line and exit 255 on <build>
     Given the build "<build>" is installed and pinned
@@ -69,7 +69,7 @@ Feature: Translating PlusCal with the translator
       | v1.7.4  | v1.7.4            |
       | rolling | 2026.11.15.002146 |
 
-  # S2, step 4, decision D67: each label the translator added, on stdout, in the position form
+  # Each label the translator added, on stdout, in the position form
 
   Scenario Outline: -label -reportLabels gives the added label as one line on stdout on <build>
     Given the build "<build>" is installed and pinned
@@ -88,7 +88,7 @@ Feature: Translating PlusCal with the translator
       | v1.7.4  | v1.7.4            |
       | rolling | 2026.11.15.002146 |
 
-  # S2, step 4: passthrough after --
+  # Passthrough after --
 
   Scenario Outline: -nocfg after -- reaches the translator and only the spec is translated on <build>
     Given the build "<build>" is installed and pinned
@@ -105,7 +105,7 @@ Feature: Translating PlusCal with the translator
       | v1.7.4  | v1.7.4            |
       | rolling | 2026.11.15.002146 |
 
-  # D9: nothing that is not recognised is lost; the banner and the completion lines are not printed
+  # Nothing that is not recognised is lost; the banner and the completion lines are not printed
 
   Scenario: Nothing recognised is printed, and an unrecognised line is printed as written
     Given the build "rolling" is installed and pinned
@@ -121,7 +121,7 @@ Feature: Translating PlusCal with the translator
     And stdout contains "Could not find resource file Foo.tla."
     And stdout contains "the +cal translator is installed."
 
-  # S2, step 2: the working folder is the spec's folder, and the file name is bare
+  # The working folder is the spec's folder, and the file name is bare
 
   Scenario: The translator is started in the spec's folder with the bare file name, from another folder
     Given the build "v1.7.4" is installed and pinned
@@ -146,7 +146,7 @@ Feature: Translating PlusCal with the translator
     Then the exit code is 0
     And java was started with "-Xss8m"
 
-  # R11, the order of the preflight: the same steps as sany
+  # The order of the preflight: the same steps as sany
 
   Scenario: A missing spec is not found, and java is not started
     Given the build "v1.7.4" is installed and pinned

@@ -1,4 +1,4 @@
-"""The main class of each tool the jar runs (design 21 S4): the one place a main class is named."""
+"""The main class of each tool the jar runs: the one place a main class is named."""
 
 from __future__ import annotations
 
