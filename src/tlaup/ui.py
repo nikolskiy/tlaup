@@ -70,7 +70,7 @@ class Ui:
     stdout. Only the prefix is coloured. Text from outside is never markup.
     """
 
-    def __init__(  # noqa: PLR0913 - the signature is the design's
+    def __init__(  # noqa: PLR0913 - each argument is needed
         self,
         stdout: TextIO,
         stderr: TextIO,

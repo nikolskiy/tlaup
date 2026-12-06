@@ -32,7 +32,7 @@ SCHEMA = 1
 RECORD = "module.json"
 TMP = ".tmp"
 LOCK = ".lock"
-TMP_AGE = timedelta(days=1)  # a guess (design README): no build takes this long, the compiler has a timeout
+TMP_AGE = timedelta(days=1)  # a guess: no build takes this long, the compiler has a timeout
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 _TIME_FORMAT = "%Y%m%dT%H%M%SZ"

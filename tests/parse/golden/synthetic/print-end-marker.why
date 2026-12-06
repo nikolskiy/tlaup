@@ -1,5 +1,5 @@
-Why: the framing rule "A printed line that begins with end-marker text is plain text too unless
-a message of that code is open at that moment". Line 7 begins with the 2185 end marker and has text after it, with no
+Why: the framing rule of docs/architecture/parser.md: a printed line that begins with end-marker text is plain text too unless
+a message of that code is open at that moment. Line 7 begins with the 2185 end marker and has text after it, with no
 message open: one plain line. Line 10 is the same while a 2201 is open: a body line of that 2201. No capture shows
 this (the print-marker capture has the marker text inside quotes).
 

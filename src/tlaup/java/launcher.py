@@ -1,6 +1,5 @@
-"""Starting a Java tool: the invocation, the signals round it, and reading its output.
-
-The floor plan is docs/architecture/runner.md.
+"""Starting a Java tool: the invocation, the signals round it, and reading its output (floor plan:
+docs/architecture/runner.md).
 
 `run_streaming` reads the tool's output line by line; `run_passthrough` leaves the terminal to it. Both are loops
 over the steps of `ChildRun`, which the stateful test drives one at a time. The handlers that
@@ -180,7 +179,7 @@ class ChildRun:
     """One child under `signals_held`, a step at a time: `may_start`, `spawn`, `attach`, `turn` until it says the
     child is gone, `stop` in the `finally`, then `outcome`."""
 
-    def __init__(  # noqa: PLR0913 - the design's signature and its joints
+    def __init__(  # noqa: PLR0913 - each argument is needed, with the test's joints
         self,
         inv: JavaInvocation,
         signals: Signals,
@@ -467,7 +466,7 @@ def _drive(run: ChildRun) -> ProcessOutcome:
     return run.outcome()
 
 
-def run_streaming(  # noqa: PLR0913 - the design's signature
+def run_streaming(  # noqa: PLR0913 - each argument is needed
     inv: JavaInvocation,
     *,
     on_stdout: Callable[[str], None],
@@ -495,7 +494,7 @@ def run_streaming(  # noqa: PLR0913 - the design's signature
     return _drive(run)
 
 
-def run_passthrough(  # noqa: PLR0913 - the design's signature
+def run_passthrough(  # noqa: PLR0913 - each argument is needed
     inv: JavaInvocation,
     *,
     signals: Signals,

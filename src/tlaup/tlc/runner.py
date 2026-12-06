@@ -137,7 +137,7 @@ class _Feed:
         self.reporter.notice(waiting_line(name))
 
 
-def run_tlc(  # noqa: PLR0913 - the design's signature (11)
+def run_tlc(  # noqa: PLR0913 - each argument is needed
     inv: TlcInvocation,
     java_inv: JavaInvocation,
     reporter: Reporter,

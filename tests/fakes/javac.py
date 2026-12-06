@@ -1,7 +1,10 @@
-"""The fake ``javac`` (its script fields are in ``control.py``).
+"""The fake ``javac``.
 
 Answers ``-version``, copies prepared class files for the sources it is given into the ``-d``
 folder, or prints a recorded compiler error and exits 1. Standard library only.
+
+Its script fields: ``version``; ``classes``, the prepared class files to copy (from ``tests/fakes/classes/``);
+``fail_with``, a recorded compiler error to print instead; ``delay_ms``, a wait before it acts.
 """
 
 from __future__ import annotations

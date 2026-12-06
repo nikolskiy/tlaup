@@ -1,5 +1,5 @@
 # The jar this folder was captured with. The commit is the manifest's X-Git-Revision
-# (tests/unit/data/manifests/), the SHA-256 the digest recorded at capture.
+# (tests/unit/data/manifests/); the SHA-256 is the jar's digest, recorded at capture.
 # The rolling and v1.8.0 assets were the same bytes when captured.
 line = "rolling"
 tag = "rolling"

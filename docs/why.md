@@ -63,7 +63,7 @@ Every option of tlaup's own must be kept in step with TLC. There are three: `--c
 
 ## Why do environment variables start with `TLAUP_`?
 
-So they belong to tlaup alone: `JAVA_OPTS` is read by other Java programs, and a value meant for them used to change TLC's heap. Every setting has a `TLAUP_` variable, and `TLAUP_HOME` moves all of tlaup's folders at once, which is how the tests and CI keep away from real folders ([configuration reference](reference/configuration.md)).
+So they belong to tlaup alone: `JAVA_OPTS` is read by other Java programs, and a value meant for them used to change TLC's heap. Every setting but `java.opts` has a `TLAUP_` variable, and `TLAUP_HOME` moves all of tlaup's folders at once, which is how the tests and CI keep away from real folders ([configuration reference](reference/configuration.md)).
 
 ## Answered in a floor plan
 

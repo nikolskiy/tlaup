@@ -30,12 +30,12 @@ Maintenance  doctor | completion bash|zsh|fish
 
 ## Settings
 
-- **Layers, lowest first**: the packaged defaults (`resources/default_config.yaml`, read through `importlib.resources`), the user's `config.yaml`, the environment (`TLAUP_<SECTION>_<KEY>`), and a command's own options. Merged key by key, a list replaced whole, then validated once by a Pydantic schema. Each value remembers which layer it came from, which `config show` prints. The loader takes a list of layers, so a project file can be one more; each key is marked as settable from a project or not, and the repository address and token hosts are not, so a project cannot redirect where the token goes.
-- **Loaded on first use**, not at start (see the [overview](overview.md#the-shared-pieces)), so commands that read no setting work with a broken file.
-- **A broken file** (YAML that does not parse, or a value of the wrong type) is one error naming the file and the line, or the key, with the hint `tlaup config edit`, code 3. `config path` never reads the file and `config edit` opens it, so it can be fixed; `show`, `get` and `set` stop with the error and write nothing. The file is read with YAML's safe loader, so it cannot make tlaup run code.
-- **Unknown and removed keys are warnings**, not errors, so an old file keeps loading; a key within edit distance two of a known one gets "did you mean".
-- **No file is written until the user changes a setting.** `config set` reads the file as data, sets one key, validates, and writes the whole file again through a temporary file and a rename; comments are not kept, and the command's help says so. The value is read as YAML, so `4`, `auto`, `true` and `'["a", "b"]'` all work.
-- **`config edit`** opens `$VISUAL` or `$EDITOR` (split as a shell would), then reads the file back and reports any error, so a broken edit is seen at once.
+What each setting does, where it comes from and how `config set` and a broken file behave for a user is in the [configuration reference](../reference/configuration.md). In the code:
+
+- **Layers are merged, then validated once.** The loader (`config/loader.py`) reads the packaged defaults through `importlib.resources`, the user file and the environment, adds a command's own options, merges key by key (a list replaced whole), and validates the result with one Pydantic schema (`config/schema.py`). Each value remembers its layer, for `config show`. The loader takes a list of layers, so a project file can be one more; each key in the schema is marked as settable from a project or not, and the repository address and token hosts are not, so a project cannot redirect where the token goes.
+- **Loaded on first use**, not at start (see the [overview](overview.md#the-shared-pieces)), so commands that read no setting work with a broken file, and `config path` and `config edit` never need it.
+- **YAML's safe loader** reads every file, so a config file cannot make tlaup run code.
+- **No file is written until the user changes a setting**; `config set` writes the whole file through a temporary file and a rename.
 
 ## Completion
 

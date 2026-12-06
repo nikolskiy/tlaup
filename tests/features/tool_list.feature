@@ -3,7 +3,7 @@ Feature: Listing the releases and the installed builds
   builds of its name, then the builds upstream no longer lists; "--installed" shows the installed builds alone,
   with no request.
 
-  # The four states of the release list, and 0.8's table
+  # The four states of the release list, and the table's columns as 0.8 showed them
 
   Scenario: Online, the list is asked for and the table shows every release with a jar
     Given the build "v1.7.4" is installed and pinned

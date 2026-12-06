@@ -411,7 +411,7 @@ class TerminalReporter:
     gone. A layout-mode reporter whose stderr console is smaller than 60 by 15 at `start` runs in plain mode.
     """
 
-    def __init__(  # noqa: PLR0913 - the design's signature, and one argument for the spool test
+    def __init__(  # noqa: PLR0913 - each argument is needed, and one for the spool test
         self,
         ui: Ui,
         *,

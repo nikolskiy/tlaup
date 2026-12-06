@@ -1,7 +1,6 @@
 """The Then steps; each wraps a method of ``Scenario``.
 
 The result steps speak about the last run; the fakes' steps read the whole log of the scenario.
-Later packages add their own functions here (29, 31, 39, 40) and edit none of these.
 """
 
 from __future__ import annotations

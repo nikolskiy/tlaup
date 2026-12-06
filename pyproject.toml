@@ -86,7 +86,7 @@ addopts = "--strict-markers --strict-config --disable-socket -p no:cacheprovider
 testpaths = ["tests"]
 # ".*" keeps pytest's default for hidden folders, which a norecursedirs list replaces: Hypothesis
 # writes .hypothesis/ in the repository root and warns, an error here, when it is not excluded.
-norecursedirs = ["tests/integration", "tests/lifeline", "tests/fakes", "tests/fixtures", ".*"]
+norecursedirs = ["tests/integration", "tests/lifeline", "tests/fakes", ".*"]
 filterwarnings = ["error"]
 markers = [
     "integration: needs Java and real jars (TLAUP_TEST_JARS)",
@@ -106,7 +106,6 @@ fail_under = 95
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-# Helper scripts kept with captured investigation data, not project code.
 
 [tool.ruff.lint]
 select = [

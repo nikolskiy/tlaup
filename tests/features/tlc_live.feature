@@ -42,7 +42,7 @@ Feature: The live view of tlaup tlc on a terminal
 
   # The layout needs stdout on the terminal too
 
-  # 39's expected file holds no escape sequence, so matching it shows the file has none.
+  # The expected file of a plain run holds no escape sequence, so matching it shows the file has none.
 
   Scenario: With stdout redirected the terminal stays on the main screen with plain progress, and the file has the result
     Given a spec "Violation" from the golden specs

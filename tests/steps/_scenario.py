@@ -157,7 +157,8 @@ class Scenario:
     ) -> None:
         self.isolated = isolated
         self.fakes = fakes
-        self.env_set: dict[str, str] = {}  # what "the environment variable ..." set, for rule 10's second check
+        # what "the environment variable ..." set, for the in-process step's refusal of start-up variables
+        self.env_set: dict[str, str] = {}
         self.config_written: bytes | None = None  # what "the config file contains:" wrote
         self.java_runs: list[dict[str, Any]] = []  # the declared runs of the fake java, in order
         self.java_settings: dict[str, Any] = {}  # the rest of java's script: version, version_delay_ms
@@ -291,7 +292,8 @@ class Scenario:
         self._monkeypatch.chdir(folder)
 
     def set_env(self, name: str, value: str) -> None:
-        """Set as given, an empty value included, and remember it for rule 10."""
+        """Set as given, an empty value included, and remember it for the in-process step's refusal of start-up
+        variables."""
         expanded = self.expand(value)
         self._monkeypatch.setenv(name, expanded)
         self.env_set[name] = expanded

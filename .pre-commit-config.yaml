@@ -121,13 +121,14 @@ repos:
         exclude: ^tests/parse/test_framing_props\.py$
 
       # Comments give reasons in words (docs/contributing/conventions.md#code): no
-      # decision numbers or work package numbers in the code and the tests.
-      # Captured tool output is left alone.
-      - id: no-planning-numbers
-        name: No decision or package numbers in code and tests
+      # decision, package or question numbers, and no "the design's" in the code,
+      # the tests, the scripts, the specs and the workflows. Captured tool output
+      # is left alone.
+      - id: no-document-ids
+        name: No decision, package or question numbers in code, tests, scripts and specs
         language: pygrep
-        entry: '\bD[0-9]{1,2}\b|\b[Pp]ackages? [0-9]{2}\b'
-        files: ^(src|tests)/
+        entry: '\bD[0-9]{1,2}\b|\b[Pp]ackages? [0-9]{2}\b|\b[Qq]uestion [0-9]+\b|\b[0-4][0-9]''s (steps|hint|expected|signature|table|rule)\b|\bthe design''s\b'
+        files: ^(src|tests|scripts|specs|\.github)/
         exclude: ^tests/parse/golden/
 
       # Every message goes through tlaup.ui or a reporter. A type

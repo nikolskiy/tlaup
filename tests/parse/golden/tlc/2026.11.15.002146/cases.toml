@@ -1,5 +1,5 @@
 # The TLC golden cases of this build, one table per <case>.out.
-# Generated once from the notes made when each file was captured; never guessed.
+# Generated once when the files were captured; never guessed. A source names the capture's original file.
 
 [alias-violation]
 spec = "Alias"

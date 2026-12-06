@@ -537,7 +537,7 @@ def test_placeholders_expand_in_doc_strings(scenario: Scenario, isolated: Isolat
     assert text == f"home: {isolated.home}\nflow: {{a: 1}}"
 
 
-# Rule 10's two refusals
+# The in-process step's two refusals
 
 
 @pytest.mark.parametrize("name", ["PYTHONIOENCODING", "LC_ALL"])

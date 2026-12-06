@@ -1,4 +1,4 @@
-Why: an end whose code does not match, and the framing rule "If it matches nothing open, it is plain text". Line 4 is an end marker for 2193 with no message open: one plain line. Line 7 is the same end marker while a
+Why: an end whose code does not match, and the framing rule of docs/architecture/parser.md: an end marker that matches no open message is plain text. Line 4 is an end marker for 2193 with no message open: one plain line. Line 7 is the same end marker while a
 2185 is open: a body line of that 2185, which line 8 closes.
 
 How: Written by hand (TLC did not produce this shape when tried). The messages around it are copied from tlc/v1.7.4/success.out: 2262 (version), 2185 (start) and 2186 (finish). Lines 4 and 7 are new.

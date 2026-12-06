@@ -1,8 +1,30 @@
-"""The fake ``java`` (its script fields are in ``control.py``).
+"""The fake ``java``.
 
 Reads its script from the launcher or ``TLAUP_FAKE_JAVA``, logs ``start``, ``signal``,
 ``checkpoint`` and ``exit`` lines, answers ``-version`` and replays one declared run per start.
 Standard library only; no import of tlaup or pytest.
+
+The script is JSON: ``version`` and ``version_delay_ms`` for ``-version`` (``version`` may instead be
+``{"stdout": ..., "stderr": ..., "exit": n}``, printed as given), and ``runs``, a list of runs. Each start
+takes the first run for its main class that no earlier start took. The fields of a run:
+
+- ``main``: the main class it answers.
+- ``stdout``, ``stderr``: a golden file to replay on that stream, or literal text; bytes as in the file.
+- ``generate_lines``: instead of a replay, that many lines ``line 1``, ``line 2``, ... on stdout.
+- ``exit``: the exit code after the output.
+- ``line_delay_ms``, ``hang_after_line``: pace the output; stop after a line and wait for a signal.
+- ``on_sigint``, ``on_sigterm``: the exit code when that signal arrives, or ``"ignore"``. SIGQUIT is
+  logged and ignored, as a JVM does after its thread dump.
+- ``write_into_metadir``: file names created, before the output, in a timestamped folder under the
+  ``-metadir`` folder, as TLC does (``queue.chkpt`` and ``vars.chkpt`` make a complete checkpoint).
+- ``checkpoint``: ``{"begin_after_line": n, "commit_before_line": m, "release_file": path or null}``:
+  after line ``n`` write ``queue.tmp`` and ``vars.tmp`` and log ``checkpoint``; before line ``m`` rename
+  them to ``.chkpt``; with ``release_file``, wait after the log line until that file exists.
+- ``echo_stdin``: copy stdin to stdout line by line until it closes (the REPL).
+- ``replace``: text to substitute in the replayed output, such as ``<tmp>`` paths by real ones.
+
+The ``start`` log line holds the process id and group, the fake's path, the arguments, the working
+folder, the main class and whether stdout is a pipe. A start no run was declared for exits 127.
 """
 
 from __future__ import annotations

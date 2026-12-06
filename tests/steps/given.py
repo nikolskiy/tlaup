@@ -1,7 +1,6 @@
 """The Given steps; each wraps a method of ``Scenario``.
 
-The vocabulary is closed: a new step needs a reason in its pull request. Later packages add their own
-functions here (29, 31) and edit none of these.
+The vocabulary is closed: a new step needs a reason in its pull request.
 """
 
 from __future__ import annotations

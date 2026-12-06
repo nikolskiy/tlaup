@@ -462,7 +462,7 @@ def test_a_run_that_did_not_ask_keeps_nothing_and_says_why(make_run: Callable[..
 def make_kept(
     paths: AppPaths, clock: FakeClock, run_id: str, *, fp: int | None = None, seed: int | None = None
 ) -> Path:
-    """A kept folder, made with 35's steps; returns its timestamped folder."""
+    """A kept folder, made with the run folders' own steps; returns its timestamped folder."""
     start = RunStart(paths.runs, clock.now, run_id=run_id, info={"keep": True, "fp": fp, "seed": seed}, wait=0)
     start.create_lock_file()
     start.take_lock()

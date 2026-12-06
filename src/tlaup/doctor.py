@@ -48,7 +48,7 @@ Level = Literal["ok", "warning", "error"]
 
 TOKEN_VARIABLES = ("GH_TOKEN", "GITHUB_TOKEN")
 CHUNK = 1 << 20
-DOCTOR_SUFFIX = ", or run `tlaup doctor`"  # 20's hint for a version check that timed out; pointless here
+DOCTOR_SUFFIX = ", or run `tlaup doctor`"  # the run's hint for a version check that timed out; pointless here
 NOT_WRITABLE_HINT = "make the folder writable, or point TLAUP_HOME (or the folder's own variable) elsewhere"
 
 

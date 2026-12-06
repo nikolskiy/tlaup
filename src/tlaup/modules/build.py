@@ -218,7 +218,7 @@ def build_module(  # noqa: PLR0913 - each argument is needed
             built_against=compiled.built_against if compiled else None,
             override_classes=compiled.override_classes if compiled else (),
         )
-        write_record(folder, module)  # last: module.json marks a registered module's folder (34)
+        write_record(folder, module)  # last: module.json marks a registered module's folder
         replaced = registry.put(folder, name)
     finally:
         if folder.exists():

@@ -1,4 +1,4 @@
-Why: the framing rule "A start marker that does not match the pattern (STARTMSG -1, ...) is plain text", and 0.8's
+Why: the framing rule of docs/architecture/parser.md: a start marker that does not match the pattern (STARTMSG -1, ...) is plain text, and 0.8's
 defect: a malformed start marker such as STARTMSG -1 raised. Lines 4 to 6 are three plain lines; the
 end marker with -1 matches no open message and is plain text too.
 

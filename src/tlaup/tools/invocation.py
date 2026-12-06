@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 Tool = Literal["sany", "pcal", "repl"]
 
-# The capability a tool needs of the build (00, "What a build can do"); a tool missing here needs none.
+# The capability a tool needs of the build; a tool missing here needs none.
 REQUIRED_CAPABILITY: Mapping[Tool, str] = {"repl": "repl"}
 
 TLA_LIBRARY_PROPERTY = "TLA-Library"
@@ -86,7 +86,7 @@ def check_command_line(tool: Tool, extra_args: Sequence[str], env: Mapping[str, 
         _check_explorer(extra_args)
 
 
-def resolve_tool_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context (21)
+def resolve_tool_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context
     tool: Tool,
     spec: str | None,
     *,

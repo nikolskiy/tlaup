@@ -184,7 +184,7 @@ uv run pytest tests/stateful --no-cov
 
 ## What was not checked
 
-- The specs say what one reader understood of the design, and no second reader has compared each with the code. The store spec as first written was wrong in the design's favour, and TLC was content; the stateful test found it.
+- The specs say what one reader understood of the design, and no second reader has compared each with the code. The store spec as first written was wrong in a way that hid a flaw, and TLC was content; the stateful test found it.
 - The bounds: two processes for most results (three for configs with one run id), two run ids (three for one config with one process), two names with two versions each, one SIGKILL, three signals. A flaw that needs more is not found. Run ids are never reused, so with two run ids a behaviour has one run and one resume; `one-process-three-ids` reaches a folder resumed twice, or a resume resumed. `liveness` has one run id, so `NothingLeft` is not checked with `-recover`.
 - Liveness for the run folders in the small model only.
 - Anything inside one step: the two system calls of a rename, a folder half deleted, a handler half installed.
