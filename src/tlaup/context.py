@@ -22,7 +22,9 @@ class AppContext:
 
     @cached_property
     def settings(self) -> "Settings":
-        """The settings, loaded on first use; each warning is printed once, here (design 14 F1).
+        """The settings, loaded on first use, so commands that read none never import YAML or the schema.
+
+        Each warning is printed once, here.
 
         A broken file raises `ConfigInvalid` every time this is asked for, since nothing is cached then.
         """
@@ -48,7 +50,7 @@ def get_context() -> AppContext:
 
 
 def build_context(env: Mapping[str, str], *, debug: bool) -> AppContext:
-    """Build the context of this run of the app and make it the cached one (the root callback's, design 14 F10).
+    """Build the context of this run of the app and make it the cached one (the root callback's).
 
     `debug` is the `--debug` flag; `TLAUP_DEBUG=1` in `env` switches it on as well. Raises `ConfigInvalid` from
     `AppPaths.from_env`; the cache is then empty, not left holding an earlier run's context.

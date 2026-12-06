@@ -1,14 +1,14 @@
-"""No module under src/tlaup imports click or a private Typer module (design 14 F10).
+"""No module under src/tlaup imports click or a private Typer module, so a Typer upgrade cannot break it unseen.
 
-Typer carries its own copy of Click as `typer._click`; `click` is not installed. Package 47 adds the one
-exception, `tlaup/cmd/completion.py`.
+Typer carries its own copy of Click as `typer._click`; `click` is not installed. The one exception is
+`tlaup/cmd/completion.py`, which speaks Typer's completion protocol.
 """
 
 import ast
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "tlaup"
-EXCEPTIONS: frozenset[str] = frozenset({"tlaup/cmd/completion.py"})  # C3: the one module of the completion protocol
+EXCEPTIONS: frozenset[str] = frozenset({"tlaup/cmd/completion.py"})  # the one module of the completion protocol
 
 
 def _forbidden(module: str) -> bool:

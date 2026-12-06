@@ -1,4 +1,4 @@
-"""Startup cost (design 14 F9): what a fresh interpreter loads, read from `sys.modules`, never from a clock."""
+"""Startup cost: what a fresh interpreter loads, read from `sys.modules`, never from a clock."""
 
 import json
 import os

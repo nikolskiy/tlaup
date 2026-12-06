@@ -1,7 +1,7 @@
-"""`main()` as a real process (design 14 F10, 02 X1 rule 8): closed pipes, the null device, a full disk, SIGINT.
+"""`main()` as a real process: closed pipes (141), the null device, a full disk (5), SIGINT (130).
 
 A closed pipe is made with `os.pipe()` and its read end closed before the child starts, never `| head -1`,
-which races with short output (01 T5). Each child starts with SIGINT at its default disposition.
+which races with short output. Each child starts with SIGINT at its default disposition.
 """
 
 import os
@@ -17,7 +17,7 @@ from typing import IO, Any
 
 import pytest
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX pipes, signals and preexec_fn (D15: no Windows CI)")
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX pipes, signals and preexec_fn; CI has no Windows")
 
 APPS = Path(__file__).with_name("handler_apps.py")
 TLAUP = [sys.executable, "-m", "tlaup"]
@@ -75,7 +75,7 @@ def run(argv: Sequence[str], *, stdout: Any = PIPE, stderr: Any = PIPE) -> Done:
         stdin=subprocess.DEVNULL,
         stdout=stdout,
         stderr=stderr,
-        preexec_fn=_default_sigint,  # noqa: PLW1509 - test code: the child must see SIGINT (01 T5)
+        preexec_fn=_default_sigint,  # noqa: PLW1509 - test code: the child must see SIGINT
     ) as child:
         out, err = child.communicate(timeout=TIMEOUT)
     return Done(
@@ -191,7 +191,7 @@ def test_sigint_while_the_reader_does_not_read_is_130(both: bool) -> None:
             stdin=subprocess.DEVNULL,
             stdout=write,
             stderr=write if both else subprocess.PIPE,
-            preexec_fn=_default_sigint,  # noqa: PLW1509 - test code: the child must see SIGINT (01 T5)
+            preexec_fn=_default_sigint,  # noqa: PLW1509 - test code: the child must see SIGINT
         ) as child:
             os.close(write)
             write = -1
@@ -216,10 +216,10 @@ def test_the_second_run_app_in_a_process_is_judged_afresh(streams: Streams) -> N
     assert run(small("twice"), stdout=streams.dead()).code == 141
 
 
-# --- the installed command (preserved-behaviour row P1) ---
+# --- the installed command is `tlaup`, as it always was ---
 
 
-def test_version_is_the_same_from_python_m_and_the_console_script_row_p1() -> None:
+def test_version_is_the_same_from_python_m_and_the_console_script() -> None:
     script = Path(sys.executable).parent / ("tlaup.exe" if os.name == "nt" else "tlaup")
     assert script.is_file(), f"no console script named tlaup beside {sys.executable}"
     by_module = run([*TLAUP, "--version"])
