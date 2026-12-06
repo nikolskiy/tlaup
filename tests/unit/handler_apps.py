@@ -1,4 +1,4 @@
-"""Small apps that the real-process tests run through `run_app` (design 14 F10).
+"""Small apps that the real-process tests run through `run_app`, the root group's error mapping.
 
 Started as `python handler_apps.py <case> [arguments]`: the case is a command of the small app, built with
 `cls=TlaupGroup`, so tlaup gains no hidden command. `twice` runs `run_app` two times in one process.

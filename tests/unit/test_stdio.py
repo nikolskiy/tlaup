@@ -1,4 +1,4 @@
-"""The stream helpers (design 14 F10): pipes, the null device, the poll answer, Windows' closed pipe."""
+"""The stream helpers: pipes, the null device, the poll answer, Windows' closed pipe."""
 
 import errno
 import io

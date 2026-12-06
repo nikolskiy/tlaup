@@ -1,4 +1,4 @@
-"""tlaup never returns 1 itself (design 02 X1, rule 1), checked over the source (package 48).
+"""tlaup never returns 1 itself, so a 1 always comes from Java or the wrapped tool; checked over the source.
 
 The forms the old code used are caught; a 1 held in a variable is the reviewer's to find.
 """
@@ -12,8 +12,8 @@ import tlaup_parse
 ROOTS = (Path(tlaup.__file__).parent, Path(tlaup_parse.__file__).parent)
 EXIT_NAMES = {"Exit", "exit", "SystemExit"}
 QUESTIONS = {"prompt", "confirm", "Prompt", "Confirm"}
-# `typer.Exit(<expression>)`: a wrapped tool's code passing through (rule 2), and the tool commands' own
-# result codes (2 to 5, from D29's table; `uninstall`'s 5 for a build that could not be removed).
+# `typer.Exit(<expression>)`: a wrapped tool's code passing through unchanged, and the tool commands' own
+# result codes (2 to 5, the codes of the four error families; `uninstall`'s 5 for a build that could not be removed).
 EXPRESSION_EXITS = {
     "cmd/pcal.py": 1,
     "cmd/repl.py": 1,

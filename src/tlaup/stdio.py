@@ -1,4 +1,4 @@
-"""How the standard streams stand: closed pipes, the null device, failed writes (design 14 F10).
+"""How the standard streams stand: closed pipes, the null device, failed writes (see docs/architecture/overview.md).
 
 The launcher polls `reader_gone(1)` and must not pull in Typer, so this module imports the standard library only.
 """
@@ -82,6 +82,6 @@ def silence(stream: TextIO) -> None:
 
 
 def closed_pipe_on_windows(e: OSError, *, os_name: str = os.name, pipe: Callable[[int], bool] = is_pipe) -> bool:
-    """An `OSError(EINVAL)` with no file name while stdout or stderr is a pipe: how Windows shows a closed pipe
-    (decision D57); nowhere else is it treated so."""
+    """An `OSError(EINVAL)` with no file name while stdout or stderr is a pipe: how Windows shows a closed pipe,
+    so that a closed pipe is 141 there too; nowhere else is it treated so."""
     return os_name == "nt" and e.errno == errno.EINVAL and e.filename is None and (pipe(1) or pipe(2))

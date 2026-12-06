@@ -55,8 +55,8 @@ def test_tilde_is_expanded(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert p.data == tmp_path
 
 
-def test_fallback_is_platformdirs_row_c1(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Preserved-behaviour row C1: config.yaml in the config folder, tools and modules in the cache folder."""
+def test_fallback_is_platformdirs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """As before the variables existed: config.yaml in the config folder, tools and modules in the cache folder."""
     for var in ("TLAUP_HOME", *VARS):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xc"))
