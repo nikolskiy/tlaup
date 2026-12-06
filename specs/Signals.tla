@@ -1,15 +1,13 @@
 ------------------------------- MODULE Signals -------------------------------
 (***************************************************************************)
-(* K3 of docs/design/03-run-stages-and-specs.md: the signal handling of    *)
-(* the Java launcher (docs/design/20-groundwork.md G3) as the runner uses  *)
-(* it (docs/design/11-runner.md R2).  One tlaup process enters             *)
-(* signals_held, starts one child, waits for it, prints the summary and    *)
-(* leaves.  Signals arrive at any moment.                                  *)
+(* The signal handling of the Java launcher (src/tlaup/java/launcher.py)   *)
+(* as the runner uses it.  One tlaup process enters signals_held, starts   *)
+(* one child, waits for it, prints the summary and leaves.  Signals arrive *)
+(* at any moment.                                                          *)
 (*                                                                         *)
-(* Revised 2026-11-20 for decisions D51 and D52: tlaup can die at any      *)
-(* moment (SIGKILL, a crash), and the lifeline agent then ends the child;  *)
-(* in a parsed run a first signal that arrives while TLC writes a          *)
-(* checkpoint waits until the checkpoint is written.                       *)
+(* tlaup can die at any moment (SIGKILL, a crash), and the lifeline agent  *)
+(* then ends the child; in a parsed run a first signal that arrives while  *)
+(* TLC writes a checkpoint waits until the checkpoint is written.          *)
 (*                                                                         *)
 (* What the model is, what it leaves out, its bounds and its results are   *)
 (* in README.md beside this file.                                          *)
@@ -18,12 +16,12 @@ EXTENDS Naturals, FiniteSets
 
 CONSTANTS
     MaxSignals,      \* how many signals arrive in one behaviour
-    Defer,           \* TRUE: a first signal waits for a checkpoint being written (D52)
-    Lifeline         \* TRUE: the lifeline agent ends the child once tlaup is gone (D51)
+    Defer,           \* TRUE: a first signal waits for a checkpoint being written
+    Lifeline         \* TRUE: the lifeline agent ends the child once tlaup is gone
 
 ASSUME MaxSignals \in Nat /\ Defer \in BOOLEAN /\ Lifeline \in BOOLEAN
 
-Recorded == {"int", "term", "hup"}      \* the signals G3 records and acts on
+Recorded == {"int", "term", "hup"}      \* the signals the launcher records and acts on
 Sigs == Recorded \cup {"quit"}          \* SIGQUIT gets a handler that does nothing
 None == "none"
 
@@ -66,7 +64,7 @@ new == <<parsed, chkpt>>
 \* left      signals_held has restored the previous handlers
 \* exited    tlaup has exited with `code`
 \* died      Python's default handler ended tlaup
-\* killed    tlaup was killed with SIGKILL, or crashed, and ran no code of its own (D51)
+\* killed    tlaup was killed with SIGKILL, or crashed, and ran no code of its own
 Phases == {"before", "held", "checked", "spawning", "attached", "reaped", "summary",
            "left", "exited", "died", "killed"}
 Held == {"held", "checked", "spawning", "attached", "reaped", "summary"}
@@ -215,10 +213,10 @@ ChildExit ==
     /\ UNCHANGED <<new, phase, ignored, leave, stubborn, handlers, first, count, childIgnores,
                    termSent, killSent, failing, stoppedBy, code, arrived, firstAtCheck, diedIn>>
 
-\* The handler of G3: record, and act on the child if one is attached.  With Defer, a first
+\* The launcher's handler: record, and act on the child if one is attached.  With Defer, a first
 \* signal that arrives while the parser has seen a checkpoint start and not end is recorded
 \* and held: it reaches the child when the checkpoint is written (CheckpointEnd).  A second
-\* signal kills at once, as before (D52).
+\* signal kills at once, as without the deferral.
 Acts(s) == s \in Recorded /\ ~(s = "int" /\ leave)
 Deferring == Defer /\ chkpt
 
@@ -268,7 +266,7 @@ CheckpointEnd ==
                    firstAtCheck, diedIn>>
 
 \* SIGKILL of tlaup, or a crash, at any moment: no handler runs, nothing is printed, the
-\* child is not told (D51).
+\* child is not told.
 TlaupDies ==
     /\ phase \notin Gone
     /\ phase' = "killed"
@@ -277,7 +275,7 @@ TlaupDies ==
                    firstAtCheck, diedIn>>
 
 \* The lifeline agent in the JVM sees tlaup gone and stops the JVM, within about two
-\* seconds, whatever signals the child ignores (research 35).
+\* seconds, whatever signals the child ignores.
 LifelineEnds ==
     /\ Lifeline
     /\ phase = "killed"
@@ -300,7 +298,7 @@ FairSpec == Spec /\ WF_vars(Launcher) /\ WF_vars(ChildExit) /\ WF_vars(Checkpoin
                  /\ (Lifeline => WF_vars(LifelineEnds))
 
 -----------------------------------------------------------------------------
-(* Properties (03, K3).                                                    *)
+(* Properties.                                                             *)
 
 \* Between entering and leaving signals_held, no signal reaches Python's default handler.
 NoDefaultHandler == diedIn \notin Held
@@ -309,13 +307,13 @@ NoDefaultHandler == diedIn \notin Held
 \* ChildEndsWithTlaup.
 ChildNeverOrphaned == phase \in {"exited", "died"} => child # "running"
 
-\* When tlaup is killed, the child ends in the end: the lifeline (D51).  Before D51 the spec
+\* When tlaup is killed, the child ends in the end: the lifeline.  Without it the spec
 \* left the SIGKILL of tlaup out.
 ChildEndsWithTlaup == (phase = "killed") ~> (child # "running")
 
 \* The exit code is the first signal's if it arrived before the child exited, otherwise the
-\* run's own.  As 03 words it, it does not hold: tlaup cannot see a signal that arrives
-\* after the child has ended and before the launcher has noticed (finding K3-1).
+\* run's own.  As first worded, it does not hold: tlaup cannot see a signal that arrives
+\* after the child has ended and before the launcher has noticed.
 ExitCode ==
     phase = "exited" =>
         code = IF firstBeforeExit \/ firstAtCheck THEN first ELSE "own"
@@ -337,9 +335,8 @@ IgnoredStaysIgnored ==
 IgnoredChangesNothing ==
     [][\A s \in ignored : Signal(s) => UNCHANGED <<phase, first, count, termSent, killSent>>]_vars
 
-\* If a signal was recorded before the start, no child is started.  As 03 words it, it does
-\* not hold: a signal can land after the run function has looked and before Popen
-\* (finding K3-2).
+\* If a signal was recorded before the start, no child is started.  As first worded, it does
+\* not hold: a signal can land after the run function has looked and before Popen.
 NothingStartsAfterSignal == [][Spawn => first = None]_vars
 
 \* What does hold.  A signal seen by the look starts nothing:
@@ -350,7 +347,7 @@ SignalReachesChild ==
     (phase = "attached" /\ first # None /\ child = "running" /\ ~Deferring)
         => (termSent \/ killSent)
 
-\* A first signal does not stop the child while it writes a checkpoint (D52).  It does not
+\* A first signal does not stop the child while it writes a checkpoint.  It does not
 \* hold without the deferral (Signals-no-deferral).
 FirstSignalWaitsForCheckpoint ==
     [][\A s \in Sigs : (Signal(s) /\ phase = "attached" /\ chkpt /\ count = 0)

@@ -1,4 +1,4 @@
-"""The resume command, the note and the reminder of a kept run folder (design 11 R6; package 35).
+"""The resume command, the note and the reminder of a kept run folder.
 
 Hand-built ``TlcInvocation`` and ``Kept`` values; the zone of the note's clock time is passed in.
 """

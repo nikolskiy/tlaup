@@ -1,4 +1,4 @@
-"""`JavaInvocation.argv()`: the lifeline, the encoding options and the order of the rest (design 20 G3, D51, D56)."""
+"""`JavaInvocation.argv()`: the lifeline, the encoding options and the order of the rest."""
 
 from __future__ import annotations
 

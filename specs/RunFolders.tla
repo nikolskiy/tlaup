@@ -1,18 +1,18 @@
 ----------------------------- MODULE RunFolders -----------------------------
 (***************************************************************************)
-(* K1 of docs/design/03-run-stages-and-specs.md: the run folders under     *)
-(* <cache>/runs/ and their lock files, as docs/design/11-runner.md R6      *)
-(* designs them.  Several tlaup processes start runs, sweep, clean the     *)
-(* cache, resume into another run's folder with -recover, and are killed.  *)
+(* The run folders under <cache>/runs/ and their lock files, as            *)
+(* src/tlaup/tlc/rundirs.py keeps them.  Several tlaup processes start     *)
+(* runs, sweep, clean the cache, resume into another run's folder with     *)
+(* -recover, and are killed.                                               *)
 (*                                                                         *)
 (* A lock belongs to a file, not to its name.  The spec therefore keeps    *)
 (* names (lockFile) and files (Inodes) apart: removing a lock file and     *)
 (* creating one under the same name gives a second lock.                   *)
 (*                                                                         *)
-(* Revised 2026-11-20 for decisions D51 to D53: a killed tlaup's TLC       *)
-(* inherits the run's locks where the system allows it (LockFollowsTLC)    *)
-(* and always ends in the end (the lifeline agent); keeping a run folder   *)
-(* is asked for per run (keep); a checkpoint can be left half written.     *)
+(* A killed tlaup's TLC inherits the run's locks where the system allows   *)
+(* it (LockFollowsTLC) and always ends in the end (the lifeline agent);    *)
+(* keeping a run folder is asked for per run (keep); a checkpoint can be   *)
+(* left half written.                                                      *)
 (*                                                                         *)
 (* What the model is, what it leaves out, its bounds and its results are   *)
 (* in README.md beside this file.                                          *)
@@ -27,25 +27,25 @@ CONSTANTS
     Inodes,                \* lock files that can exist at once, a set of numbers from 1
     MaxKills,              \* how many times a tlaup is killed with SIGKILL
     Recheck,               \* TRUE: after it gets the lock, the lock library checks that the
-                           \* file it locked is still linked (filelock 4.2.10 does; question 30)
+                           \* file it locked is still linked (filelock 4.2.10 does)
     HourRule,              \* TRUE: a lock file with no folder is removed only when over an hour old
     Stall,                 \* TRUE: an hour can pass while a process is in the middle of a start
                            \* or of a visit (a suspended machine)
-    DeleteMayFail,         \* TRUE: deleting a folder can fail and leave it (R6, "Errors while
-                           \* deleting are ignored")
+    DeleteMayFail,         \* TRUE: deleting a folder can fail and leave it (errors while
+                           \* deleting are ignored)
     CleanSparesCheckpoint, \* TRUE: `cache clean` without --all leaves an unsettled folder
-                           \* that holds a resumable checkpoint, as the sweep does (finding
-                           \* K1-4; decision D49 chose TRUE)
+                           \* that holds a resumable checkpoint, as the sweep does; TRUE as
+                           \* built
     LockFollowsTLC,        \* TRUE: the JVM holds a duplicate of the run's lock descriptors, so
                            \* a SIGKILL of tlaup leaves the locks held until its TLC ends
-                           \* (Linux and macOS, decision D51); FALSE: Windows, network file
+                           \* (Linux and macOS); FALSE: Windows, network file
                            \* systems, where only the lifeline ends the orphan TLC
     UnlinkOnRelease,       \* TRUE: the lock library deletes the file at the name when it
-                           \* releases (filelock 3.20.4 to 3.29.4, question 30); ruled out by
+                           \* releases (filelock 3.20.4 to 3.29.4); ruled out by
                            \* the lower bound filelock>=4.2.1
     KeptMeansKeep          \* TRUE: settle writes "keep": true when it keeps a folder, and a
-                           \* resume of a folder that says keep or kept is a kept run (R6, the
-                           \* fix of finding FC1 of the 2026-11-20 review); FALSE: the rule before
+                           \* resume of a folder that says keep or kept is a kept run, as
+                           \* built; FALSE: the rule before
 
 ASSUME /\ Runners \subseteq Procs /\ Cleaners \subseteq Procs
        /\ Recheck \in BOOLEAN /\ HourRule \in BOOLEAN /\ Stall \in BOOLEAN
@@ -81,7 +81,7 @@ vars == <<pc, cur, mode, snap, vis, keptD, used, target, keep, tlc, folder,
 
 NoRun == "none"
 Roles == {"own", "rec", "vis"}      \* a process's lock objects: its run, the recovered run, a visit
-\* The duplicates a run's TLC inherited (D51): of the run's own lock and of the recovered one.
+\* The duplicates a run's TLC inherited: of the run's own lock and of the recovered one.
 \* They count only once the run's tlaup has been killed; until then the JVM's copy and tlaup's
 \* are one lock, held by tlaup's object.
 TLCRoles == {"tlc", "tlcrec"}
@@ -99,10 +99,10 @@ NoFolder == [ex |-> FALSE, json |-> "none", chk |-> "no"]
 \*              "kept" settled with "kept": true and a fresh "ended".
 \* folder.chk:  "no" no checkpoint; "tmp" TLC is writing one, or was stopped while writing
 \*              one (".tmp" files are there); "ok" a complete checkpoint (queue.chkpt and
-\*              vars.chkpt, no ".tmp" file; decision D52).
+\*              vars.chkpt, no ".tmp" file).
 \* A folder's age is not kept as state.  The sweep is the only reader of it, and each visit
-\* chooses what it finds: 0 young, 1 older than a day, 2 older than 30 days.  Since D53 only a
-\* folder with no run.json is removed by age.
+\* chooses what it finds: 0 young, 1 older than a day, 2 older than 30 days.  Only a folder
+\* with no run.json is removed by age.
 
 PCs == {"idle", "lock", "lock2", "rlock", "rlock2", "mkdir", "json",
         "visit", "visit2", "visit3", "visit4", "tlc", "settle",
@@ -186,8 +186,8 @@ FlockFail(h) ==
     /\ UNCHANGED <<lockFile, lockOld, holder>>
 
 \* With UnlinkOnRelease the library also unlinks the name as it releases, whatever file is at
-\* the name by then (filelock 3.20.4 to 3.29.4, research 30).  Only a visit's lock is a
-\* filelock FileLock; a run's own and recovered locks are tlaup's own descriptors (D51), whose
+\* the name by then (filelock 3.20.4 to 3.29.4).  Only a visit's lock is a
+\* filelock FileLock; a run's own and recovered locks are tlaup's own descriptors, whose
 \* release never unlinks.
 Release(h) ==
     /\ hnd[h].st \in {"held", "gone"}
@@ -219,11 +219,11 @@ Never == [b \in BOOLEAN |-> FALSE]
 IfGone == [b \in BOOLEAN |-> b]
 
 -----------------------------------------------------------------------------
-(* Start (R6, "Start"): create the lock file, take its lock, take the      *)
+(* Start: create the lock file, take its lock, take the                    *)
 (* recovered folder's lock, make the folder, write run.json, sweep.        *)
 
 \* k: the run was started with --keep.  A run that resumes from a folder whose run asked to
-\* be kept is a kept run too (D53: a kept folder goes only when a resume from it finishes),
+\* be kept is a kept run too (a kept folder goes only when a resume from it finishes),
 \* and so, with KeptMeansKeep, is one that resumes from a folder that was kept.
 CreateLockFile(p, r, t, k) ==
     /\ pc[p] = "idle"
@@ -309,7 +309,7 @@ WriteRunJson(p) ==
     /\ UNCHANGED <<cur, mode, vis, keptD, runVars, lockVars, kills>>
 
 \* An error or a signal between taking the locks and starting TLC: nothing is started, the
-\* folders are settled and the run ends (R2, "A signal before the child exists").
+\* folders are settled and the run ends (a signal before the child exists).
 AbortStart(p) ==
     /\ \/ pc[p] \in {"mkdir", "json"}
        \/ pc[p] = "visit" /\ mode[p] = "run" /\ snap[p] = {}
@@ -359,10 +359,10 @@ VisitLockFail(p) ==                   \* a held lock: the entry is never touched
     /\ UNCHANGED <<cur, mode, snap, keptD, runVars, folder, kills>>
 
 \* An unsettled folder that can be resumed: its run asked to be kept and its checkpoint is
-\* complete (D52, D53).
+\* complete.
 Resumable(n) == keep[n] /\ folder[n].chk = "ok"
 
-\* R6, "sweep" (D53): a kept folder never; an unsettled one at once, unless it is resumable;
+\* The sweep: a kept folder never; an unsettled one at once, unless it is resumable;
 \* one without run.json after 30 days.
 SweepRemoves(n, age) ==
     LET f == folder[n] IN
@@ -371,8 +371,8 @@ SweepRemoves(n, age) ==
          [] f.json = "started" -> ~Resumable(n)
          [] OTHER -> age = 2
 
-\* R6, `cache clean`: every folder with a run.json that is not kept and, with
-\* CleanSparesCheckpoint (decision D49), that is not unsettled and resumable; with --all
+\* `cache clean`: every folder with a run.json that is not kept and, with
+\* CleanSparesCheckpoint, that is not unsettled and resumable; with --all
 \* every folder.  `cache clean <run-id>` is --all for one entry.
 CleanRemoves(n, all) ==
     LET f == folder[n] IN
@@ -426,11 +426,10 @@ StartTLC(p) ==                        \* after the sweep
     /\ pc' = [pc EXCEPT ![p] = "tlc"]
     /\ UNCHANGED <<cur, mode, snap, vis, keptD, used, target, keep, folder, lockVars, kills>>
 
-\* TLC writes a checkpoint, at any moment or never (research 25: every 30 minutes by
-\* default).  It writes ".tmp" files first and then commits them one by one; a TLC stopped in
-\* between leaves "tmp", whatever stopped it (research 35).  A new checkpoint replaces a
-\* complete one the same way.  A TLC whose folder was deleted writes nothing: it crashes
-\* (research 17).
+\* TLC writes a checkpoint, at any moment or never (by default every 30 minutes
+\* from the JVM's start).  It writes ".tmp" files first and then commits them one by one; a TLC stopped in
+\* between leaves "tmp", whatever stopped it.  A new checkpoint replaces a
+\* complete one the same way.  A TLC whose folder was deleted writes nothing: it crashes.
 CheckpointBegin(r) ==
     /\ tlc[r] \in {"live", "orphan"}
     /\ folder[CheckpointFolder(r)].ex
@@ -451,7 +450,7 @@ TLCExit(p) ==                         \* finished, violated, crashed or stopped 
     /\ pc' = [pc EXCEPT ![p] = "settle"]
     /\ UNCHANGED <<cur, mode, snap, vis, keptD, used, target, keep, folder, lockVars, kills>>
 
-\* The TLC of a killed tlaup ends: the lifeline agent stops the JVM (D51).  The operating
+\* The TLC of a killed tlaup ends: the lifeline agent stops the JVM.  The operating
 \* system then releases the lock descriptors the JVM inherited; nothing is unlinked.
 OrphanExit(r) ==
     /\ tlc[r] = "orphan"
@@ -461,7 +460,7 @@ OrphanExit(r) ==
                     IF holder[i] \in {TLCOwn(r), TLCRec(r)} THEN NoHandle ELSE holder[i]]
     /\ UNCHANGED <<procVars, used, target, keep, folder, lockFile, lockOld, kills>>
 
-\* R6, "Settle" (D52, D53): kept when the run did not finish, it asked to be kept, and a
+\* Settle: kept when the run did not finish, it asked to be kept, and a
 \* complete checkpoint is there.  After -recover the checkpoint is looked for in the
 \* recovered folder.
 SettledFolder(p) == IF RecHeld(p) THEN target[cur[p]] ELSE cur[p]
@@ -478,7 +477,7 @@ Settle(p) ==
     /\ pc' = [pc EXCEPT ![p] = "eOwn"]
     /\ UNCHANGED <<cur, mode, snap, vis, used, target, tlc, lockVars, kills>>
 
-\* R6, "End".  The run's own folder: kept and released, or deleted, its lock file removed
+\* The end of a run.  The run's own folder: kept and released, or deleted, its lock file removed
 \* while the lock is held, and released.  Then the same for the recovered folder.
 KeepOwn(p) == keptD[p] = "kept" /\ ~RecHeld(p)
 
@@ -518,7 +517,7 @@ EndRecoverRelease(p) ==
 
 \* SIGKILL: the operating system closes the process's descriptors; its TLC runs on until the
 \* lifeline ends it (OrphanExit).  With LockFollowsTLC the TLC holds duplicates of the run's
-\* own lock and of the recovered folder's lock (D51), so those locks stay held, now by the
+\* own lock and of the recovered folder's lock, so those locks stay held, now by the
 \* TLC; every other lock of the process is released.
 Kill(p) ==
     /\ pc[p] # "idle"
@@ -579,7 +578,7 @@ Spec == Init /\ [][Next]_vars
 
 \* For NothingLeft: every step of a command is taken in the end; a lock that keeps
 \* becoming free is taken in the end; a sweep finds every folder old enough in the end;
-\* lock files age; sweeps keep coming; and the TLC of a killed tlaup ends (the lifeline, D51).
+\* lock files age; sweeps keep coming; and the TLC of a killed tlaup ends (the lifeline).
 Fairness ==
     /\ \A p \in Procs :
         /\ WF_vars(Step(p))
@@ -592,13 +591,12 @@ Fairness ==
 FairSpec == Spec /\ Fairness
 
 -----------------------------------------------------------------------------
-(* Properties (03, K1).                                                    *)
+(* Properties.                                                             *)
 
 Deleted(f) == folder[f].ex /\ ~folder'[f].ex
 
-\* No folder is deleted while a TLC works in it, the TLC of a killed tlaup included.  Before
-\* D51 this carried the exception "unless its tlaup was killed"; with LockFollowsTLC it holds
-\* without it.
+\* No folder is deleted while a TLC works in it, the TLC of a killed tlaup included.  With
+\* LockFollowsTLC it holds without the exception "unless its tlaup was killed".
 NoDeleteUnderTLC ==
     [][\A f \in RunIds : Deleted(f) => Working(f) = {}]_vars
 
@@ -607,7 +605,7 @@ NoDeleteUnderTLC ==
 NoDeleteUnderLiveTLC ==
     [][\A f \in RunIds : Deleted(f) => \A r \in Working(f) : tlc[r] # "live"]_vars
 
-\* At most one TLC writes a run folder.  Before D51 this carried the same exception.
+\* At most one TLC writes a run folder.  With LockFollowsTLC, again without an exception.
 OneTLCPerFolder == \A f \in RunIds : Cardinality(Working(f)) <= 1
 
 \* The weaker form, for the systems where the lock does not follow the TLC.
@@ -622,20 +620,20 @@ OwnFinishedStep(f) == \E p \in Procs : EndOwn(p) /\ cur[p] = f /\ keptD[p] = "fi
 
 \* A kept folder with a complete checkpoint is removed only by `cache clean --all` (or
 \* `cache clean <run-id>`, which is the same for one entry) and by the end of a run that
-\* resumed from it and finished.  No sweep removes it, whatever its age (D53).
+\* resumed from it and finished.  No sweep removes it, whatever its age.
 KeptSurvives ==
     [][\A f \in RunIds :
         (Deleted(f) /\ folder[f].json = "kept" /\ folder[f].chk = "ok")
             => (CleanAllStep(f) \/ ResumeFinishedStep(f))]_vars
 
 \* The same for every folder of a run that asked to be kept and holds a complete checkpoint,
-\* settled or not, unless its own run finished (finding K1-4, D49, D53).
+\* settled or not, unless its own run finished.
 CheckpointSurvives ==
     [][\A f \in RunIds :
         (Deleted(f) /\ folder[f].json # "none" /\ keep[f] /\ folder[f].chk = "ok")
             => (CleanAllStep(f) \/ ResumeFinishedStep(f) \/ OwnFinishedStep(f))]_vars
 
-\* No folder is kept because of a checkpoint that is not complete (D52): settle keeps only a
+\* No folder is kept because of a checkpoint that is not complete: settle keeps only a
 \* complete one.  The sweep and `cache clean` spare an unsettled folder only by Resumable,
 \* the same test.
 KeptIsComplete ==
@@ -644,11 +642,11 @@ KeptIsComplete ==
 Holding(n, states) == {h \in Handles : hnd[h].st \in states /\ hnd[h].name = n}
 
 \* No two lock objects hold the lock of one name, counting an object until it has removed
-\* the name.  After that it does nothing but release (R6, "End").
+\* the name.  After that it does nothing but release.
 LockExclusive == \A n \in RunIds : Cardinality(Holding(n, {"held"})) <= 1
 
-\* As 03 first worded it, counting an object until it releases.  It does not hold in the
-\* instant between removing a lock file and releasing its lock (finding K1-1).
+\* As first worded, counting an object until it releases.  It does not hold in the
+\* instant between removing a lock file and releasing its lock.
 LockExclusiveUntilRelease == \A n \in RunIds : Cardinality(Holding(n, {"held", "gone"})) <= 1
 
 \* A held lock is on the file that is at the name.
@@ -672,7 +670,7 @@ PoolEnough == FreeInodes # {}
 SymAll == Permutations(Procs) \cup Permutations(RunIds)
 SymIds == Permutations(RunIds)
 
-\* A folder that stays on purpose: kept, or unsettled and resumable (D53).  Nothing removes
+\* A folder that stays on purpose: kept, or unsettled and resumable.  Nothing removes
 \* it but the user.
 StaysOnPurpose(n) ==
     folder[n].ex /\ (folder[n].json = "kept" \/ (folder[n].json = "started" /\ Resumable(n)))

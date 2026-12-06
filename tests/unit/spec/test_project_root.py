@@ -1,4 +1,4 @@
-"""find_project_root (design 11 R10; inventory rows S8, S9 and S13)."""
+"""find_project_root, with 0.8's rules: the spec's folder or, for the spec/ and tests/ layouts, its parent."""
 
 import os
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""The lock rules the run folders rest on (design 11 R6, formal check and D51; package 35a).
+"""The lock rules the run folders rest on, as the TLA+ spec of the run folders found them.
 
 The second look is reached by running the holder's removal and release inside the waiter's lock attempt, just
 before its ``flock`` (the ``before_the_next_flock`` fixture): the waiter has opened the
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-pytestmark = pytest.mark.skipif(os.name != "posix", reason="flock and pass_fds: Linux and macOS (D15)")
+pytestmark = pytest.mark.skipif(os.name != "posix", reason="flock and pass_fds: Linux and macOS")
 
 
 def probe(path: Path) -> bool:
@@ -57,7 +57,8 @@ def held_identity(lock: RunLock) -> tuple[int, int]:
 def before_the_next_flock(monkeypatch: pytest.MonkeyPatch) -> Callable[[Callable[[], None]], None]:
     """``before_the_next_flock(action)``: run ``action`` once, just before the next exclusive flock.
 
-    It wraps the standard library's ``flock``, not tlaup's code (T12 rule 2; the hook names this one exception).
+    It wraps the standard library's ``flock``, not tlaup's code (the rule against patching our own code; the hook names
+    this one exception).
     """
 
     def arm(action: Callable[[], None]) -> None:
@@ -210,7 +211,7 @@ def test_a_visit_and_a_run_lock_exclude_each_other(tmp_path: Path) -> None:
     visit.release()
 
 
-# ---------------------------------------------------------------------- the inherited lock (D51)
+# ---------------------------------------------------------------------- the inherited lock
 
 PARENT = """
 import os, subprocess, sys

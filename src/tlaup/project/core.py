@@ -1,4 +1,4 @@
-"""Project root discovery (design 11 R10) and the folder names it uses."""
+"""Project root discovery and the folder names it uses."""
 
 from pathlib import Path
 

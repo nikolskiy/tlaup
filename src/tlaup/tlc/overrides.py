@@ -1,8 +1,8 @@
-"""Which Java override classes are passed to TLC, and the check before a run (design 11 R7).
+"""Which Java override classes are passed to TLC, and the check before a run.
 
 Nothing here raises for a bad class or a bad jar and nothing prints: ``check_overrides`` returns texts, and the
-preflight and ``build_module`` hand them on (decision D35, warn and run). The two hint functions are pure functions
-of text, called by the terminal reporter.
+preflight and ``build_module`` hand them on: tlaup warns and runs, since the TLA+ definitions may be correct fallbacks.
+The two hint functions are pure functions of text, called by the terminal reporter.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def _service_names(data: bytes) -> list[str]:
 
 
 def _module_of(entry: Path) -> str | None:
-    """The registered module's name when ``entry`` is its ``classes`` folder or a jar in its ``lib/`` (13 M2)."""
+    """The registered module's name when ``entry`` is its ``classes`` folder or a jar in its ``lib/``."""
     folder = entry.parent.parent if entry.is_file() and entry.parent.name == "lib" else entry.parent
     return folder.name if read_record(folder) is not None else None
 
@@ -166,7 +166,7 @@ def _is_override(data: bytes, readable: Sequence[_Entry]) -> bool | None:
 
 
 def check_overrides(classes: Sequence[OverrideClass], classpath: Sequence[Path], build: Build) -> list[str]:
-    """One warning text per finding (R7 part 2); empty when every class will be loaded."""
+    """One warning text per finding; empty when every class will be loaded."""
     entries = [_Entry(path) for path in classpath]
     outside_tools = [entry for entry in entries if entry.path != build.jar]
     warnings: list[str] = []

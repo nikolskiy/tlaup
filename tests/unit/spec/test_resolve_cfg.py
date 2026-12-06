@@ -1,4 +1,7 @@
-"""resolve_cfg and config_arg (design 11 R4 steps 4 and 5; research 16's rows F1 to F14, research 24's R1 to R10).
+"""resolve_cfg and config_arg on real trees.
+
+The cases F1 to F14 are layouts of spec, cfg and working folder that TLC was run with to see which file it reads;
+R1 to R10 are the same with symbolic links in the spec's path.
 
 Every cfg holds its own path under the temporary folder, so a test tells files apart by reading them.
 """
@@ -29,7 +32,7 @@ def _link(root: Path, link: str, target: str) -> None:
 
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
-    """Research 16's tree under tmp_path."""
+    """The layouts' tree under tmp_path."""
     _make(
         tmp_path,
         "proj/Spec.tla",
@@ -100,7 +103,7 @@ def test_f10_the_spec_comes_back_without_dotdot(tree: Path) -> None:
 
 @pytest.fixture
 def links(tmp_path: Path) -> Path:
-    """Research 24's link tree under tmp_path."""
+    """The link tree under tmp_path."""
     _make(
         tmp_path,
         "real/proj/Spec.tla",

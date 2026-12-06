@@ -1,6 +1,7 @@
-"""The preflight `resolve_tlc_invocation` (design 20 G1, 11 R11) and the rules it applies: the passthrough table
-(11 R8), the spec and cfg (11 R4), the path warning (11 R3), the per-run values (11 R6), the Java options (13 J1)
-and the classpath of a run (13 M2). Inventory rows S7, S10 to S12, C6 and R25's builder half.
+"""The preflight `resolve_tlc_invocation` and the rules it applies: the passthrough table
+of TLC flags, the spec and cfg, the path warning, the per-run values, the Java options
+and the classpath of a run, with the behaviour kept from 0.8: no check of the default cfg, the
+classpath and library order of the project, the config and the modules, and the default JVM options.
 
 Real files under `tmp_path`, a hand-made `Build`, the fake `java` on PATH, a fixed clock and a seeded random source.
 """
@@ -126,7 +127,7 @@ def world(isolated: Isolated, tmp_path: Path, fakes: Fakes) -> World:
     return World(isolated, tmp_path, build, settings, env)
 
 
-# --- R8: the table, row by row -------------------------------------------------------------------------------------
+# --- The passthrough table, row by row --------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -205,7 +206,7 @@ def test_other_workers_values_are_a_usage_error(world: World, text: str) -> None
     assert not isinstance(caught.value, ConflictingOptions)
 
 
-# --- the order (R11) -----------------------------------------------------------------------------------------------
+# --- the order --------------------------------------------------------------------------------------------------------
 
 
 def test_a_missing_spec_is_reported_before_the_build_is_asked_for(world: World) -> None:
@@ -246,7 +247,7 @@ def test_java_is_asked_after_the_build(world: World, fakes: Fakes) -> None:
     assert inv.java.major == 25
 
 
-# --- R4: spec, cfg, working folder ---------------------------------------------------------------------------------
+# --- Spec, cfg, working folder ----------------------------------------------------------------------------------------
 
 
 def test_the_spec_is_absolute_and_the_cwd_is_where_tlaup_started(world: World) -> None:
@@ -279,7 +280,7 @@ def test_without_cfg_nothing_is_checked_and_no_config_is_passed_row_s7(world: Wo
     assert "-config" not in build_tlc_command(inv).args
 
 
-# --- R3: the path warning ------------------------------------------------------------------------------------------
+# --- The path warning -------------------------------------------------------------------------------------------------
 
 
 def make_spec(world: World, folder: str) -> str:
@@ -340,7 +341,7 @@ def test_an_ascii_path_under_the_c_locale_gives_none(world: World) -> None:
     assert world.resolve().warnings == ()
 
 
-# --- the per-run values (R6) ---------------------------------------------------------------------------------------
+# --- the per-run values -----------------------------------------------------------------------------------------------
 
 
 def test_the_run_id_and_metadir_and_nothing_made(world: World) -> None:
@@ -507,7 +508,7 @@ def test_a_recovered_value_fills_only_the_missing_one(world: World) -> None:
     assert (inv.fp, inv.seed) == (None, 7)
 
 
-# --- suppress_te_spec (D36) ----------------------------------------------------------------------------------------
+# --- suppress_te_spec -------------------------------------------------------------------------------------------------
 
 
 def test_suppress_te_spec_on_a_build_with_the_capability(world: World) -> None:
@@ -556,7 +557,7 @@ def test_the_warnings_of_require_java_are_in_the_invocation(world: World) -> Non
     assert inv.warnings == inv.java.warnings
 
 
-# --- the classpath through the preflight (M2; rows S10 to S12, C6) -------------------------------------------------
+# --- the classpath through the preflight, in 0.8's layer order --------------------------------------------------------
 
 
 def register(registry: Registry, name: str) -> Path:
@@ -611,7 +612,8 @@ def working_folder_with_every_marker(world: World, spec_folder: str) -> Path:
 
 
 def test_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13(world: World) -> None:
-    """S13 (11 R10 rule 4): `loose` is not one of the four folder names, so the working folder is not its root."""
+    """A spec with no project root adds nothing of the working folder's: `loose` is not one of the four folder names, so
+    the working folder is not its root."""
     working_folder_with_every_marker(world, "loose")
     inv = world.resolve(spec="loose/Spec")
     assert inv.project_root is None
@@ -624,7 +626,8 @@ def test_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13
 
 
 def test_the_same_working_folder_is_taken_when_the_spec_has_a_project_root_row_s13_control(world: World) -> None:
-    """The control of S13: the tree of the test above with the spec in `spec/` has a root, so that test can fail."""
+    """The control of the test above: the tree of the test above with the spec in `spec/` has a root, so that test can
+    fail."""
     working_folder_with_every_marker(world, "spec")
     inv = world.resolve(spec="spec/Spec")
     assert inv.project_root == world.cwd
@@ -638,7 +641,7 @@ def test_the_same_working_folder_is_taken_when_the_spec_has_a_project_root_row_s
     assert dict(build_tlc_command(inv).system_properties)["TLA-Library"] == str(world.cwd / "modules")
 
 
-# --- override classes and their check (11 R7, package 34) ----------------------------------------------------------
+# --- override classes and their check ---------------------------------------------------------------------------------
 
 
 def queue_and_project_classes(world: World) -> None:

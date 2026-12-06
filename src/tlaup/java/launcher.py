@@ -1,7 +1,9 @@
-"""Starting a Java tool: the invocation, the signals round it, and reading its output (design 20 G3, 11 R1 to R3).
+"""Starting a Java tool: the invocation, the signals round it, and reading its output.
+
+The floor plan is docs/architecture/runner.md.
 
 `run_streaming` reads the tool's output line by line; `run_passthrough` leaves the terminal to it. Both are loops
-over the steps of `ChildRun` (decision D46), which the stateful test drives one at a time. The handlers that
+over the steps of `ChildRun`, which the stateful test drives one at a time. The handlers that
 `signals_held` installs record a signal on `Signals` and, when a child is attached, act on it; they never raise and
 never print. The launcher prints nothing and imports neither Typer nor `tlaup.cli`.
 """
@@ -31,17 +33,18 @@ SignalName = Literal["int", "term", "hup"]
 Stream = Literal["stdout", "stderr"]
 
 LIFELINE_JAR = Path(__file__).resolve().with_name("lifeline.jar")
-ENCODING_OPTIONS = ("-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")  # D56
+# Always UTF-8, whatever the locale
+ENCODING_OPTIONS = ("-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 CODES: dict[SignalName, int] = {"int": 130, "term": 143, "hup": 129}
 CLOSED_PIPE_CODE = 141
 QUEUE_BOUND = 10_000
 TAIL_LINES = 50
 TURN_SECONDS = 0.2  # the longest the main thread waits for a line or for the child
-DRAIN_SECONDS = 2.0  # how long the way out empties the queue; a guess (G3, Risks)
+DRAIN_SECONDS = 2.0  # how long the way out empties the queue; a guess, not measured
 GRACE_SECONDS = 10.0
 POSIX = os.name != "nt"
 
-# The signals acted on, where the platform has them (D15).
+# The signals acted on, where the platform has them.
 _ACTED_ON: tuple[tuple[str, SignalName], ...] = (("SIGINT", "int"), ("SIGTERM", "term"), ("SIGHUP", "hup"))
 NAMES: dict[int, SignalName] = {getattr(signal, attr): name for attr, name in _ACTED_ON if hasattr(signal, attr)}
 SIGQUIT: int | None = getattr(signal, "SIGQUIT", None)
@@ -56,7 +59,7 @@ class JavaInvocation:
     main_class: str
     args: tuple[str, ...]
     cwd: Path | None = None  # None: do not change folder
-    lifeline: bool = True  # D51: add the lifeline agent; False for --show-command alone
+    lifeline: bool = True  # add the agent that ends the JVM when tlaup is gone; False for --show-command alone
 
     def argv(self) -> list[str]:
         """java, the lifeline, the encoding options, the JVM options, -Dk=v ..., -cp and the classpath, the main
@@ -76,7 +79,7 @@ class JavaInvocation:
 
 @dataclass(frozen=True)
 class ProcessOutcome:
-    exit_code: int  # what tlaup should exit with (02 X1)
+    exit_code: int  # what tlaup should exit with
     tool_exit_code: int | None  # what the process returned; None if it never started
     stopped_by: SignalName | None
     stderr_tail: tuple[str, ...]  # the last 50 lines the tool wrote to stderr; empty for a passthrough run
@@ -91,8 +94,8 @@ class Signals:
         self.first_at: float | None = None  # the clock when it was sent on to the child
         self.count = 0  # signals acted on; an unforwarded SIGINT and SIGQUIT are not counted
         self.leave_interrupt = leave_interrupt  # SIGINT is the child's business (repl)
-        self.checkpointing = False  # D52: the parser has seen 2195 and not yet 2196
-        self.held = False  # D52: a first signal is recorded and waits for the checkpoint
+        self.checkpointing = False  # the parser has seen 2195 and not yet 2196
+        self.held = False  # a first signal is recorded and waits for the checkpoint
         self.clock = clock
         self._run: ChildRun | None = None
 
@@ -119,7 +122,7 @@ class Signals:
         run = self._run
         alive = run is not None and run.alive()
         if run is not None and run.closed_pipe_first:
-            # The closed pipe was the first stop and is not a signal (FC9): this one is a second stop.
+            # The closed pipe was the first stop and is not a signal: this one is a second stop.
             if alive:
                 run._send_kill()
             return
@@ -137,7 +140,7 @@ class Signals:
             run._send_terminate(self.first_at)
 
     def _handle_quit(self, _number: int, _frame: FrameType | None = None) -> None:
-        """SIGQUIT is never recorded. Only the JVM of a parsed run, in a group of its own (D60), gets it forwarded;
+        """SIGQUIT is never recorded. Only the JVM of a parsed run, in a group of its own, gets it forwarded;
         every other child already has it from the terminal."""
         run = self._run
         if SIGQUIT is not None and run is not None and run.own_group and run.alive():
@@ -177,7 +180,7 @@ class ChildRun:
     """One child under `signals_held`, a step at a time: `may_start`, `spawn`, `attach`, `turn` until it says the
     child is gone, `stop` in the `finally`, then `outcome`."""
 
-    def __init__(  # noqa: PLR0913 - the design's signature (G3) and its joints
+    def __init__(  # noqa: PLR0913 - the design's signature and its joints
         self,
         inv: JavaInvocation,
         signals: Signals,
@@ -208,7 +211,8 @@ class ChildRun:
         self.on_held = on_held
         self.merge_stderr = merge_stderr and not passthrough
         self.passthrough = passthrough
-        self.own_group = POSIX and not passthrough and not merge_stderr  # D60: a parsed TLC run only
+        # A parsed TLC run only: the terminal's signals reach tlaup alone
+        self.own_group = POSIX and not passthrough and not merge_stderr
         self._pass_fds = pass_fds
         self._watch_reader = (not passthrough) if stop_when_reader_gone is None else stop_when_reader_gone
         self._reader_gone = reader_gone
@@ -323,7 +327,7 @@ class ChildRun:
             self._queue.put((stream, None))
 
     def attach(self) -> None:
-        """Attach first, look second: a signal between the two still reaches the child (finding K3-2)."""
+        """Attach first, look second: a signal between the two still reaches the child."""
         self.signals._run = self  # Signals and ChildRun are one mechanism
         if self.signals.first is not None and self._proc is not None and not self.terminate_sent:
             self.signals.first_at = self.signals.clock()
@@ -411,7 +415,7 @@ class ChildRun:
                 self.on_held(self.signals.first)
 
     def _closed_pipe(self) -> None:
-        """Nobody reads the result (D58): stop the child as for a first signal, but it is not one (FC9)."""
+        """Nobody reads the result: stop the child as for a first signal, but it is not one."""
         self.closed_pipe_seen = True
         signals = self.signals
         if signals.first is None:
@@ -425,7 +429,7 @@ class ChildRun:
         self._send_terminate(now)
 
     def _deliver(self, stream: Stream, data: bytes) -> None:
-        text = data.decode("utf-8", errors="replace")  # cannot raise (R3)
+        text = data.decode("utf-8", errors="replace")  # cannot raise
         if stream == "stdout":
             if self.on_stdout is not None:
                 self.on_stdout(text)
@@ -463,7 +467,7 @@ def _drive(run: ChildRun) -> ProcessOutcome:
     return run.outcome()
 
 
-def run_streaming(  # noqa: PLR0913 - the design's signature (G3)
+def run_streaming(  # noqa: PLR0913 - the design's signature
     inv: JavaInvocation,
     *,
     on_stdout: Callable[[str], None],
@@ -491,7 +495,7 @@ def run_streaming(  # noqa: PLR0913 - the design's signature (G3)
     return _drive(run)
 
 
-def run_passthrough(  # noqa: PLR0913 - the design's signature (G3)
+def run_passthrough(  # noqa: PLR0913 - the design's signature
     inv: JavaInvocation,
     *,
     signals: Signals,

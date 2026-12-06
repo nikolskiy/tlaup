@@ -1,4 +1,4 @@
-"""resolve_spec (design 11 R5 and R4 step 3; inventory rows S1 to S4)."""
+"""resolve_spec: `.tla` appended, the spec/ folder, links kept, and 0.8's resolution cases."""
 
 from pathlib import Path
 
@@ -33,7 +33,7 @@ FOUND = [
     ("Foo", ["Foo.tla", "spec/Foo.tla"], "Foo.tla"),
     ("Foo", ["Foo/x.txt", "Foo.tla"], "Foo.tla"),
     ("Foo/", ["Foo/x.txt", "Foo.tla"], "Foo.tla"),
-    # the seven cases of 0.8.x's test_resolution_scenarios.py (row S1 to S4)
+    # the seven cases of 0.8.x's test_resolution_scenarios.py
     ("my_model.tla", ["my_model.tla"], "my_model.tla"),
     ("my_model", ["my_model.tla"], "my_model.tla"),
     ("my_model", ["spec/my_model.tla"], "spec/my_model.tla"),

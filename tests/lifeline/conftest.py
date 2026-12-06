@@ -1,4 +1,4 @@
-"""Fixtures of the lifeline tests (design 20 G3; package 06). They need a real JDK and run only when asked for."""
+"""Fixtures of the lifeline tests . They need a real JDK and run only when asked for."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture(autouse=True)
 def isolated() -> Iterator[None]:
-    """Replaces the root fixture of the same name: these tests keep the real PATH and JAVA_HOME (01 T10)."""
+    """Replaces the root fixture of the same name: these tests keep the real PATH and JAVA_HOME."""
     yield
 
 

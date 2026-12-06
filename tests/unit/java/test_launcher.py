@@ -1,4 +1,4 @@
-"""The launcher's two run functions and their steps, with the fake `java` as a real child (design 20 G3, 11 R1-R3).
+"""The launcher's two run functions and their steps, with the fake `java` as a real child.
 
 Signals sent here go to the test process only, under `signals_held`, whose handlers are restored on the way out.
 Every child is reaped by the launcher; `no_child_left` kills by process id any that is not, and fails the test.
@@ -388,7 +388,7 @@ def test_a_child_that_ignores_sigterm_is_killed_when_the_grace_period_runs_out(j
 
 
 class Checkpoint:
-    """Stands for the runner: the first line is 2195, the second 2196 (D52)."""
+    """Stands for the runner: the first line is 2195, the second 2196."""
 
     def __init__(self, signals: Signals, *, at_first: Callable[[], None]) -> None:
         self.signals = signals
@@ -506,7 +506,7 @@ def test_sigquit_is_not_sent_on_in_a_passthrough_run(java: Java) -> None:
     assert outcome == ProcessOutcome(0, 0, None, ())
 
 
-# ---------------------------------------------------------------------- process groups (D60)
+# ---------------------------------------------------------------------- process groups
 
 
 def test_a_parsed_run_has_a_process_group_of_its_own(java: Java) -> None:
@@ -526,7 +526,7 @@ def test_a_passthrough_run_stays_in_tlaups_group(java: Java) -> None:
     assert java.start()["pgid"] == os.getpgrp()
 
 
-# ---------------------------------------------------------------------- a closed pipe (D58, FC9)
+# ---------------------------------------------------------------------- a closed pipe
 
 
 class Reader:

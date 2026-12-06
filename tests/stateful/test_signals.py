@@ -1,4 +1,4 @@
-"""Stateful property test of the launcher's signal handling (design 20 G3, 11 R2): the mirror of specs/Signals.tla.
+"""Stateful property test of the launcher's signal handling: the mirror of specs/Signals.tla.
 
 The one tlaup process of the spec is the test process itself. It enters ``signals_held``,
 runs one child a step at a time, and sends itself real signals between the steps. Each
@@ -19,16 +19,15 @@ What differs from the spec, and why:
 - ``TlaupDies`` cannot be a rule: the test process is the tlaup of the spec and cannot be
   killed and go on. The real lifeline is a Java agent, which a fake ``java`` cannot carry,
   so ``ChildEndsWithTlaup`` is not checked here. It rests on the lifeline job's test of the
-  agent with a real JVM (package 06), the unit test that ``argv()`` puts the agent first with
+  agent with a real JVM (tests/lifeline/), the unit test that ``argv()`` puts the agent first with
   tlaup's process id, and the integration test that a killed tlaup leaves no ``java``.
 - SIGQUIT is never recorded. The fake child notes it and carries on, as a JVM does after its
-  thread dump; a streaming run's attached child must note it (the launcher forwards it, D60),
-  a passthrough run's child must not (question Q5).
+  thread dump; a streaming run's attached child must note it (the launcher forwards it to a JVM in
+  a process group of its own), a passthrough run's child must not.
 
-Revised 2026-11-20 for decisions D51 and D52 (the spec's ``Defer`` and ``Lifeline`` both on).
+The spec's ``Defer`` and ``Lifeline`` are both on.
 
-The machine runs against ``tlaup.java.launcher`` (package 21). The throwaway model it ran
-against before the launcher existed, ``reference_launcher.py``, was deleted with its tests.
+The machine runs against ``tlaup.java.launcher``.
 """
 
 from __future__ import annotations
@@ -71,7 +70,7 @@ ORDER = ["before", "held", "checked", "spawning", "attached", "reaped", "summary
 
 # Stands for java: it ends with OWN_CODE when told to (SIGUSR1), and in mode "stubborn"
 # it does not end on SIGTERM but notes that it got one. A SIGQUIT it notes and carries on,
-# as a JVM does after its thread dump (question Q5).
+# as a JVM does after its thread dump.
 FAKE_CHILD = """#!{python}
 import signal, sys, time
 from pathlib import Path
@@ -356,7 +355,7 @@ class SignalsMachine(RuleBasedStateMachine):
     @precondition(lambda self: self.phase == "attached" and self.held and self.child == "running")
     @rule()
     def a_long_checkpoint(self) -> None:
-        """Finding FC7 of the 2026-11-20 review: the grace period runs from the moment the
+        """The grace period runs from the moment the
         signal is sent on, so time passing while it is held must not kill the child."""
         self.now += GRACE + 1
         self.run.turn(timeout=0.01)
@@ -367,7 +366,7 @@ class SignalsMachine(RuleBasedStateMachine):
     @precondition(lambda self: self.phase == "attached" and self.checkpointing)
     @rule()
     def checkpoint_written(self) -> None:
-        """The parser has read 2196: a first signal held meanwhile is sent on now (D52)."""
+        """The parser has read 2196: a first signal held meanwhile is sent on now."""
         self.signals.checkpoint_written()
         self.checkpointing = False
         if self.held:
@@ -398,7 +397,8 @@ class SignalsMachine(RuleBasedStateMachine):
         quits = self.quits_noted()
         os.kill(os.getpid(), number)  # the handler has run when this returns
         if name == "quit" and name not in self.ignored and self.child == "running":
-            if self.streaming and self.phase == "attached":  # D60: sent on to the JVM of a parsed run
+            # Sent on to the JVM of a parsed run, which has a group of its own
+            if self.streaming and self.phase == "attached":
                 wait_until(lambda: self.quits_noted() == quits + 1, "SIGQUIT reached the child of a streaming run")
             elif not self.streaming:  # the terminal has already sent it to a child in tlaup's group
                 time.sleep(0.05)

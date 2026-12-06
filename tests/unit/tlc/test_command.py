@@ -1,4 +1,4 @@
-"""`build_tlc_command` on hand-built invocations (design 20 G1): one expected file per combination that changes it.
+"""`build_tlc_command` on hand-built invocations: one expected file per combination that changes it.
 
 Each expected file holds `replace(java_inv, lifeline=False).argv()`, one argument per line, so that it does not
 depend on a process id. The paths are invented; nothing is read.
@@ -102,7 +102,7 @@ def argv_text(inv: TlcInvocation) -> str:
     return "\n".join(replace(build_tlc_command(inv), lifeline=False).argv()) + "\n"
 
 
-@pytest.mark.skipif(os.name == "nt", reason="the expected files are written with POSIX paths and separators (D15)")
+@pytest.mark.skipif(os.name == "nt", reason="the expected files are written with POSIX paths and separators")
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_the_command_line(name: str, request: pytest.FixtureRequest) -> None:
     assert_matches(argv_text(replace(PLAIN, **CASES[name])), EXPECTED / f"{name}.txt", request)
@@ -111,7 +111,7 @@ def test_the_command_line(name: str, request: pytest.FixtureRequest) -> None:
 def test_the_fields_the_builder_fills() -> None:
     java_inv = build_tlc_command(PLAIN)
     assert java_inv.java == JAVA.tool.path
-    assert java_inv.cwd is None  # D34: no working folder is set
+    assert java_inv.cwd is None  # TLC runs where tlaup was started: no working folder is set
     assert java_inv.lifeline is True  # left at its default; the launcher adds it
     assert java_inv.main_class == "tlc2.TLC"
     assert java_inv.classpath == PLAIN.classpath
