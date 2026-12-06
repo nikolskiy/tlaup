@@ -109,7 +109,7 @@ def _run_javac(javac: JavaRuntime, argv: list[str], classpath: str, timeout: flo
             f"javac failed with exit code {result.returncode}",
             details=f"{output}\n\nclasspath: {classpath}",
         )
-    # On success javac's output is dropped: its warnings are shown only with --verbose (milestone 4).
+    # On success javac's output is dropped: there is no --verbose yet to show its warnings.
 
 
 def _service_names(text: str) -> tuple[str, ...]:

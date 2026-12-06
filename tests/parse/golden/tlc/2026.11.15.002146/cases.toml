@@ -326,7 +326,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/annot_module_missing"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, annot_module_missing.txt"
 
 [override-annot_op_missing]
@@ -339,7 +339,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/annot_op_missing"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, annot_op_missing.txt"
 
 [override-arity_java_fewer]
@@ -352,7 +352,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/arity_java_fewer"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, arity_java_fewer.txt"
 
 [override-class-too-new-index]
@@ -385,7 +385,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/ctor_private"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, ctor_private.txt"
 
 [override-ctor_throws]
@@ -398,7 +398,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/ctor_throws"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, ctor_throws.txt"
 
 [override-eval_throws_runtime]
@@ -411,7 +411,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/eval_throws_runtime"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, eval_throws_runtime.txt"
 
 [override-legacy_ok]
@@ -424,7 +424,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/module/Ovr.java"]
 cwd = "overrides/legacy_ok"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, legacy_ok.txt"
 
 [override-method_not_public]
@@ -437,7 +437,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/method_not_public"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, method_not_public.txt"
 
 [override-ok_warn_true]
@@ -450,7 +450,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/ok_warn_true"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, ok_warn_true.txt"
 
 [override-static_init_throws]
@@ -463,7 +463,7 @@ jvm_options = ["-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseParallelGC", "-DTLA-
 classpath = ["classes", "modules"]
 java_sources = ["java/tlc2/overrides/TLCOverrides.java"]
 cwd = "overrides/static_init_throws"
-note = "Research 13 compiled the sources with javac without --release (the .javac.txt beside the capture)."
+note = "The sources were compiled with javac without --release when this was captured."
 source = "TLC rolling, static_init_throws.txt"
 
 [params-instance-exists-violation]

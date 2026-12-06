@@ -38,7 +38,7 @@ class RunOutcome:
     tool_exit_code: int | None
     stopped_by: str | None  # "int", "term", "hup"
     stderr_tail: tuple[str, ...]
-    warnings: tuple[str, ...]  # the preflight's warnings, for the JSON reporter of milestone 4
+    warnings: tuple[str, ...]  # the preflight's warnings, kept for a machine-readable output
     run_folder_kept: Path | None  # the run folder that was kept (the recovered one after -recover)
     resume_command: str | None  # set when run_folder_kept is
     dropped_checkpoint: str | None  # "not-asked", "incomplete" or "depth-first" when a checkpoint was not kept

@@ -39,7 +39,7 @@ def wants_layout(ctx: AppContext, options: ReporterOptions) -> bool:
 
 def make_reporter(ctx: AppContext, options: ReporterOptions) -> Reporter:
     """The `TerminalReporter` on ``ctx.ui`` with the real clock, in layout mode when `wants_layout` says so and in
-    plain mode otherwise; milestone 4's ``--json`` attaches here."""
+    plain mode otherwise; a machine-readable reporter would be chosen here too."""
     import time  # noqa: PLC0415 - nothing loaded at import
 
     from tlaup.reporters.terminal import TerminalReporter  # noqa: PLC0415

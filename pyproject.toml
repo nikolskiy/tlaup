@@ -90,7 +90,7 @@ norecursedirs = ["tests/integration", "tests/lifeline", "tests/fakes", "tests/fi
 filterwarnings = ["error"]
 markers = [
     "integration: needs Java and real jars (TLAUP_TEST_JARS)",
-    "lifeline: needs a real JDK; run by the lifeline job (30 I2), not the unit job",
+    "lifeline: needs a real JDK; run by the lifeline job, not the unit job",
 ]
 
 [tool.coverage.run]
@@ -107,7 +107,6 @@ fail_under = 95
 line-length = 120
 target-version = "py311"
 # Helper scripts kept with captured investigation data, not project code.
-extend-exclude = ["tests/fixtures/research"]
 
 [tool.ruff.lint]
 select = [
@@ -140,7 +139,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"unittest.mock.patch".msg = "no patching of our own code (design 01 T12 rule 2): use the fakes at the edges"
+"unittest.mock.patch".msg = "no patching of our own code (docs/architecture/testing.md): use the fakes at the edges"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
@@ -148,10 +147,10 @@ ignore = [
     "PLR0913", # Many arguments are common in tests (fixtures)
     "PLR0917", # Many positional arguments are common in tests (fixtures)
 ]
-# Design 30 I8: scripts and the fakes are programs that print.
+# Scripts and the fakes are programs that print.
 "scripts/*" = ["T20"]
 "tests/fakes/*" = ["T20"]
-# Design 14 F9 (startup cost): command modules and the root import their heavy modules inside functions.
+# Startup cost: command modules and the root import their heavy modules inside functions.
 "src/tlaup/cmd/**" = ["PLC0415"]
 "src/tlaup/cli.py" = ["PLC0415"]
 
@@ -180,9 +179,9 @@ clean = "python scripts/clean.py"
 
 twine-check = "twine check dist/*.whl dist/*.tar.gz"
 check-wheel = "python scripts/check_wheel.py"
-# uv run poe bump patch|minor|major: pyproject.toml and uv.lock together (design 30 L4).
+# uv run poe bump patch|minor|major: pyproject.toml and uv.lock together.
 bump = "python scripts/bump.py"
-# uv run poe release: start a release and follow it to PyPI (design 30 L8; docs/contributing/releasing.md).
+# uv run poe release: start a release and follow it to PyPI (docs/contributing/releasing.md).
 release = "python scripts/release.py"
 
 [tool.poe.tasks.check-release]
@@ -197,7 +196,7 @@ sequence = [
 python_version = "3.11"
 strict = true
 ignore_missing_imports = false
-# tests/ stays unchecked except tests/fakes/ (30 I8); the tests/ folder itself must not match, or mypy never descends.
+# tests/ stays unchecked except tests/fakes/, which are programs; the tests/ folder itself must not match, or mypy never descends.
 exclude = ["^build/", "^tests/(?!$|fakes/)"]
 
 # Per-module overrides for libraries without strict types

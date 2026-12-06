@@ -2,7 +2,7 @@
 
 Each command parses its arguments, calls the run-folder functions of `tlaup.tlc.rundirs` and prints through the
 context's `Ui`. No network, no Java and no settings: only `AppPaths` is read. Installed tools and modules, which
-live under the cache folder until milestone 3, are never touched.
+live under the cache folder for now, are never touched.
 """
 
 from __future__ import annotations
