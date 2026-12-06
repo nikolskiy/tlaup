@@ -28,7 +28,7 @@ Comments and docstrings give their reason in words. They cite no numbers or IDs 
 
 ## Pull requests
 
-A pull request that settles or changes how tlaup behaves states the decision in its description, in words: the question, the answer and the reason. The squash merge makes the description the commit message on `main`, so the history says why. When the change touches an area, its floor plan under `docs/architecture/` is updated in the same pull request: the shape, the rules that always hold, what was rejected and why, and the tests that prove it. A decision that cuts across areas goes into [why.md](../why.md); research a change relied on gets a line in [research.md](../research.md).
+A pull request's description is short enough to read at a glance: a line on what the change does, then the gist of what changed, one line per item. When it changes how tlaup behaves, one or two sentences say why. The squash merge makes the description the commit message on `main`, so the history keeps the gist and the reason; the detail belongs in the docs. When the change touches an area, its floor plan under `docs/architecture/` is updated in the same pull request: the shape, the rules that always hold, what was rejected and why, and the tests that prove it. A decision that cuts across areas goes into [why.md](../why.md); research a change relied on gets a line in [research.md](../research.md).
 
 ## Secrets and personal data
 
