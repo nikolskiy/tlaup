@@ -1,7 +1,7 @@
-"""The full-screen layout of the live display (design 22 O4): four panels drawn from one frozen `LayoutView`.
+"""The full-screen layout of the live display: four panels drawn from one frozen `LayoutView`.
 
 `render_layout` is pure: the reporter's refresh thread calls it with the current view and the clock, and the
-snapshot tests call it directly (O6). The view holds everything a frame needs and is replaced whole on each event,
+snapshot tests call it directly. The view holds everything a frame needs and is replaced whole on each event,
 never changed in place, so the thread needs no lock. The Output panel cuts a line wider than the panel with an
 ellipsis; the full line is in the reporter's spool. The other panels hold tlaup's own short lines and the header,
 cut the same way only on a terminal too narrow for them (the header is in the scrollback in full).
@@ -27,10 +27,10 @@ if TYPE_CHECKING:
     from tlaup.reporters.base import RunInfo
     from tlaup_parse import Progress
 
-MIN_WIDTH = 60  # the smallest terminal the layout is drawn on (O4); smaller gets plain output
+MIN_WIDTH = 60  # the smallest terminal the layout is drawn on; smaller gets plain output
 MIN_HEIGHT = 15
-PROGRESS_KEPT = 50  # the newest progress rows a view holds (O7)
-TAIL_KEPT = 200  # the newest output and stderr lines a view holds (O7)
+PROGRESS_KEPT = 50  # the newest progress rows a view holds
+TAIL_KEPT = 200  # the newest output and stderr lines a view holds
 STATUS_HEIGHT = 4  # its title and three lines
 HINT = "Ctrl-C to interrupt"
 STDERR_MARK = "stderr: "
@@ -49,7 +49,7 @@ _RULE = "─"
 _PROGRESS_COLUMNS = ("Time", "Diameter", "Generated", "Distinct", "Queue")
 _TIME_WIDTH = len("2026-11-14 22:26:59")  # TLC's progress time
 _NUMBER_WIDTH = len("1,234,567,890,123")  # 13 digits with their separators
-_MARGIN = " "  # one column at each side, as in O4's mock-up
+_MARGIN = " "  # one column at each side
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ class LayoutView:
     warnings: int
     progress: tuple[Progress, ...]  # newest 50
     tail: tuple[Text, ...]  # newest 200 lines of the result text and of TLC's stderr
-    notice: str | None = None  # the waiting line (O1), shown in place of the hint
+    notice: str | None = None  # the waiting line, shown in place of the hint
     header: tuple[Text, ...] = ()  # the header lines: two, or three with TLC's version line
     interrupted: bool = False  # finish got an outcome stopped by a signal
 
@@ -173,7 +173,7 @@ def progress_height(height: int) -> int:
 
 
 def render_layout(view: LayoutView, now: float, width: int, height: int) -> RenderableType:
-    """The four panels on Rich's `Layout`: Header, Status, State space progress, Output (O4's mock-up)."""
+    """The four panels on Rich's `Layout`: Header, Status, State space progress, Output."""
     inner = max(0, width - 2 * len(_MARGIN))
     header = Layout(Group(*(_padded(_cut(line, inner)) for line in view.header)), size=len(view.header))
     status = Layout(_status(view, now, inner), size=STATUS_HEIGHT)

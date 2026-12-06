@@ -1,7 +1,7 @@
 Feature: tlaup tlc --show-command
   --show-command prints the Java command a run would start, as one shell-quoted line on stdout, without the
   lifeline agent, and starts nothing but the Java version check: no run folder, no lock, no question, no
-  install (design 11 R9, 20 G1, decisions D45 and D51; inventory row R11).
+  install.
 
   Background:
     Given a spec "Success" from the golden specs
@@ -50,7 +50,7 @@ Feature: tlaup tlc --show-command
     Then the exit code is 0
     And stdout contains " -workers auto -coverage 1 -fp 3 -seed 7 {work}/Success.tla"
 
-  Scenario: A named cfg is passed as -config relative to the spec's folder, just before the spec (R4, R11)
+  Scenario: A named cfg is passed as -config relative to the spec's folder, just before the spec
     Given the build "v1.7.4" is installed and pinned
     When I run "tlaup tlc Success --cfg Success.cfg --show-command"
     Then the exit code is 0

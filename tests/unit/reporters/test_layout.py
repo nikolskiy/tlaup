@@ -1,11 +1,11 @@
-"""The terminal reporter in layout mode and the layout's frames (design 22 O4, O5, O6, O7; package 40a).
+"""The terminal reporter in layout mode and the layout's frames.
 
-A reporter driven directly with events is a boundary of its own (01 T12, rule 1). Every test here draws without
-a terminal (O6): a `Ui` on `StringIO` streams forced to terminal mode at a known size, colour off, and
+A reporter driven directly with events is a boundary of its own. Every test here draws without
+a terminal: a `Ui` on `StringIO` streams forced to terminal mode at a known size, colour off, and
 ``TERM=xterm-256color`` set by the test, since under the isolation fixture's ``TERM=dumb`` Rich's `Live` writes no
 frame at all. The reporter draws no frame by itself (``refresh_thread=False``). The frame files under
 ``expected/layout/`` are what a user sees on the screen at those points and are reviewed as such; they are made
-from the v1.7.4 captures, which no newer capture replaces (01 T3).
+from the v1.7.4 captures, which no newer capture replaces.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ _typecheck: Reporter = TerminalReporter(make_ui()[0], mode="layout", clock=Event
 
 @pytest.fixture(autouse=True)
 def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
-    """O6: Rich reads ``TERM`` from the process; the isolation fixture's ``dumb`` would draw nothing."""
+    """Rich reads ``TERM`` from the process; the isolation fixture's ``dumb`` would draw nothing."""
     monkeypatch.setenv("TERM", "xterm-256color")
 
 
@@ -87,7 +87,7 @@ def screens(during: str) -> list[str]:
     return [FRAME_START + piece for piece in pieces[1:]]
 
 
-# --- Layout frames (O6) ----------------------------------------------------------------------------------------
+# --- Layout frames ----------------------------------------------------------------------------------------------------
 
 
 def _frames(name: str, *, width: int = 100, height: int = 30) -> list[str]:
@@ -119,7 +119,7 @@ def test_layout_frames(name: str, request: pytest.FixtureRequest) -> None:
 
 
 def test_the_smallest_frame(request: pytest.FixtureRequest) -> None:
-    """60 by 15, the smallest size the layout accepts (O6), after the last event of ``violation``."""
+    """60 by 15, the smallest size the layout accepts, after the last event of ``violation``."""
     frame = _frames("violation", width=60, height=15)[-1]
     assert len(frame.splitlines()) == 15
     assert max(len(line) for line in frame.splitlines()) <= 60
@@ -161,7 +161,7 @@ def test_format_clock() -> None:
     ]
 
 
-# --- The two modes give one text, and the two streams (O6, D30, D40) ---------------------------------------------
+# --- The two modes give one text, and the two streams -----------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", CASES)
@@ -229,7 +229,7 @@ def test_the_tools_stderr_lines_stand_after_the_layout_in_order_and_unmarked() -
     assert "literal" not in out.getvalue()
 
 
-# --- close (O1, O6) -----------------------------------------------------------------------------------------------
+# --- close ------------------------------------------------------------------------------------------------------------
 
 
 def test_close_without_finish_leaves_the_layout_and_writes_the_text_so_far() -> None:
@@ -366,7 +366,7 @@ def test_a_closed_pipe_on_stdout_is_held_by_close() -> None:
 
 
 def test_a_tool_that_cannot_start_leaves_the_layout_before_the_error(isolated: Isolated, tmp_path: Path) -> None:
-    """Through `run_tlc` (37): the leave sequence is written when the start error leaves it, so the application's
+    """Through `run_tlc`: the leave sequence is written when the start error leaves it, so the application's
     ``error:`` line lands on the ordinary screen."""
     runtime = JavaRuntime(JavaTool(tmp_path / "no-such-java", "PATH"), "25.0.5", 25, ())
     inv = make_invocation(isolated.work, isolated.paths.runs, java=runtime)
@@ -380,7 +380,7 @@ def test_a_tool_that_cannot_start_leaves_the_layout_before_the_error(isolated: I
     assert out.getvalue() == ""
 
 
-# --- Markup (10 P11), the interval (O5), the clock -----------------------------------------------------------------
+# --- Markup, the interval, the clock ----------------------------------------------------------------------------------
 
 MARKUP = ["[a |-> 1]", "[/]", "[bold]x[/bold]", "\\["]
 
@@ -399,7 +399,7 @@ def test_tlc_text_is_never_markup_in_the_output_panel_p11() -> None:
 
 @pytest.mark.parametrize(("interval", "per_second"), [(0.5, 2), (2, 0.5)])
 def test_the_interval_reaches_live(interval: float, per_second: float) -> None:
-    """O5's one look at a Rich object: the value the constructor of `Live` was given."""
+    """The one look at a Rich object: the value the constructor of `Live` was given."""
     reporter, _, _ = started(interval=interval)
     assert reporter.live is not None
     assert reporter.live.refresh_per_second == per_second
@@ -420,7 +420,7 @@ def test_two_refreshes_one_second_apart_show_elapsed_one_second_apart() -> None:
     assert elapsed[-2:] == ["00:00:41", "00:00:42"]
 
 
-# --- O7, layout mode ----------------------------------------------------------------------------------------------
+# --- Rendering cost and memory, layout mode ---------------------------------------------------------------------------
 
 
 def test_a_long_output_keeps_the_view_and_the_frames_bounded() -> None:
@@ -444,7 +444,7 @@ def test_a_long_output_keeps_the_view_and_the_frames_bounded() -> None:
     assert lines[count].startswith("Result: ")
 
 
-# --- The size, read at start (O4) ---------------------------------------------------------------------------------
+# --- The size, read at start ------------------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("width", "height"), [(59, 15), (60, 14)])
@@ -460,7 +460,7 @@ def test_the_smallest_terminal_gets_the_layout() -> None:
     assert run.stderr.count(ENTER) == 1
 
 
-# --- The phase words, the waiting line (O4, O6, Q12) ------------------------------------------------------------
+# --- The phase words, the waiting line --------------------------------------------------------------------------------
 
 
 def test_the_phase_before_tlc_reports_one_is_starting() -> None:
@@ -509,7 +509,8 @@ sys.stderr.write("started\\n")
 
 
 def test_the_atexit_hook_leaves_the_layout_when_close_is_forgotten() -> None:
-    """O4's second line of defence, in a process of its own that exits without `close`."""
+    """The second line of defence (restoring the terminal at exit), in a process of its own that exits without
+    `close`."""
     root = Path(__file__).resolve().parents[3]
     env = {**os.environ, "TERM": "xterm-256color", "PYTHONPATH": str(root)}
     done = subprocess.run(

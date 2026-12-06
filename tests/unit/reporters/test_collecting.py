@@ -1,4 +1,5 @@
-"""CollectingReporter, driven directly with hand-built events (01 T12, rule 1)."""
+"""CollectingReporter, driven directly with hand-built events: a reporter driven with events is a boundary of its
+own."""
 
 from __future__ import annotations
 

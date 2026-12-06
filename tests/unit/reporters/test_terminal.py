@@ -1,10 +1,11 @@
-"""The terminal reporter in plain mode, driven with the events of the golden cases (design 22 O3, O6, O7).
+"""The terminal reporter in plain mode, driven with the events of the golden cases.
 
-A reporter driven directly with events is a boundary of its own (01 T12, rule 1). The expected files under
+A reporter driven directly with events is a boundary of its own. The expected files under
 ``expected/terminal/<build>/`` are what a user sees after each case and are reviewed as such; they hold
-inventory rows R9 (``coverage``), R15 (``print-output``, and an unknown message in ``unknown-code`` of the
-synthetic folder through its own test below), R16 (the progress lines on stderr), R18 (``violation``), R19
-(``tool-assum``: an error with no trace) and R20 and R21 (``sany-semantic-error``, ``parse-error``).
+what 0.8 showed: coverage (``coverage``), lines outside messages (``print-output``, and an unknown message in
+``unknown-code`` of the synthetic folder through its own test below), the progress lines on stderr, a trace
+(``violation``), an error with no trace (``tool-assum``), and SANY errors with their file, line and source
+(``sany-semantic-error``, ``parse-error``).
 """
 
 from __future__ import annotations
@@ -53,7 +54,7 @@ if TYPE_CHECKING:
     from tlaup.reporters.base import Reporter
     from tlaup_parse import Event
 
-# The builds whose expected files exist: the release and the rolling build (packages 38a and 38b).
+# The builds whose expected files exist: the release and the rolling build.
 BUILDS = ("v1.7.4", "2026.11.15.002146")
 EXPECTED = Path(__file__).resolve().parent / "expected" / "terminal"
 CASES = [(build, name) for build in BUILDS for name in case_names(build)]
@@ -81,7 +82,7 @@ def test_every_expected_file_has_its_case() -> None:
 
 
 def test_an_unknown_message_is_shown_with_its_code() -> None:
-    """R15's second half: a code that is not in the table, from the synthetic capture."""
+    """A code that is not in the table, from the synthetic capture."""
     ui, out, _ = make_ui()
     reporter = TerminalReporter(ui, clock=SecondClock())
     reporter.start(make_run(load_case("v1.7.4", "success")))
@@ -157,7 +158,7 @@ def test_a_message_that_already_says_error_gets_no_second_prefix() -> None:
     assert lines[:2] == ["Error: unrecognized option: -generate", "  Usage: java tlc2.TLC [-option] inputfile"]
 
 
-# --- P10, streams, P11 -------------------------------------------------------------------------------------------
+# --- The error text with the trace, the streams, no markup ------------------------------------------------------------
 
 
 def test_the_invariant_text_stands_above_the_trace_p10() -> None:
@@ -222,7 +223,7 @@ def test_values_in_a_trace_are_never_markup_p11(monkeypatch: pytest.MonkeyPatch)
 
 @pytest.mark.parametrize("color", [False, True], ids=["plain", "colour"])
 def test_a_tab_tlc_printed_stays_a_tab(color: bool, monkeypatch: pytest.MonkeyPatch) -> None:
-    """O3: an output line exactly as TLC printed it, and a stack frame of an error with its tab after the indent."""
+    """An output line exactly as TLC printed it, and a stack frame of an error with its tab after the indent."""
     if color:
         reporter, out = _color_ui(monkeypatch)
     else:
@@ -257,7 +258,7 @@ def test_violation_at_width_40_is_not_wrapped(request: pytest.FixtureRequest) ->
     assert_matches(run.stdout, EXPECTED / "v1.7.4" / "violation.w40.stdout.txt", request)
 
 
-# --- The source excerpt (D66, R21) --------------------------------------------------------------------------------
+# --- The source excerpt -----------------------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("build", BUILDS)
@@ -301,7 +302,7 @@ def test_with_the_folder_not_mapped_there_is_no_excerpt(build: str, name: str) -
     ]
 
 
-# --- The waiting line (O1, Q12) -----------------------------------------------------------------------------------
+# --- The waiting line -------------------------------------------------------------------------------------------------
 
 
 def test_the_waiting_line_is_on_stderr_at_once() -> None:
@@ -335,7 +336,7 @@ def test_stderr_lines_are_written_unchanged_and_at_once() -> None:
     assert "File does not exist" not in run.stdout
 
 
-# --- The override hint (11 R7, part 4) ----------------------------------------------------------------------------
+# --- The override hint ------------------------------------------------------------------------------------------------
 
 CLASSES = ("tlc2.overrides.TLCOverrides",)
 GENERAL = "hint: TLC failed while loading the spec. If the error comes from a Java override"
@@ -475,7 +476,7 @@ def test_a_closed_pipe_passes_out_of_handle_and_close_holds_nothing() -> None:
     assert reporter.write_error is None
 
 
-# --- O7, plain mode -----------------------------------------------------------------------------------------------
+# --- Rendering cost and memory, plain mode ----------------------------------------------------------------------------
 
 
 class _Null(io.TextIOBase):

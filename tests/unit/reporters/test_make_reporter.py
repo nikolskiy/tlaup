@@ -1,4 +1,4 @@
-"""`make_reporter`'s rule between the layout and plain output (design 22 O4, "When it is on"; 02 X2; package 40a).
+"""`make_reporter`'s rule between the layout and plain output.
 
 The context is built in the test, with a `Ui` on `StringIO` streams forced to terminal mode or not; the mode is
 read from what the reporter writes when it starts: the layout writes the enter sequence of the alternate screen,
@@ -27,7 +27,7 @@ ENTER = "\x1b[?1049h"
 
 @pytest.fixture(autouse=True)
 def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Rich reads ``TERM`` from the process to draw (O6); the rule reads it from the context's environment."""
+    """Rich reads ``TERM`` from the process to draw; the rule reads it from the context's environment."""
     monkeypatch.setenv("TERM", "xterm-256color")
 
 
@@ -102,7 +102,7 @@ def _rate(context: AppContext, options: ReporterOptions) -> float:
 
 def test_the_interval_is_the_settings_by_default(tmp_path: Path) -> None:
     context, _ = make_context(tmp_path)
-    assert _rate(context, ReporterOptions()) == 1  # tlc.refresh_interval, 1.0 (R13's in-process half)
+    assert _rate(context, ReporterOptions()) == 1  # tlc.refresh_interval, 1.0, as in 0.8
 
 
 def test_the_interval_comes_from_the_setting_and_the_option_wins(tmp_path: Path) -> None:

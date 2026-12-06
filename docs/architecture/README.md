@@ -11,5 +11,6 @@ Floor plans of what is built, one per area. Each gives the shape that is hard to
 | [modules-and-java.md](modules-and-java.md) | How a module is checked, compiled and registered, the classpath of a run and its order, finding Java, the JVM options, and the one Java start per run. | You change `src/tlaup/modules/`, `classpath.py`, `locate.py` or `opts.py`. |
 | [configuration-and-commands.md](configuration-and-commands.md) | The command tree, how a command is written (thin, lazy imports, messages through `ui`), how settings are layered, loaded and written, completion, and `doctor`. | You add or change a command, a setting, completion or `doctor`. |
 | [other-tools.md](other-tools.md) | `sany`, `pcal` and `repl`: the one table of entry points, the shared preflight, why `sany` and `pcal` run in the spec's folder, the editor form and the exit codes, and the REPL's passthrough. | You change `src/tlaup/tools/` or one of these three commands. |
+| [reporters.md](reporters.md) | The reporter interface and its order of calls, the one renderer of the result text, plain output and the live layout, the spools, and the cost per line. | You change `src/tlaup/reporters/`, `ui.py`, or how a run's output looks. |
 
-Still to come, one per area: the reporters; testing; CI and release.
+Still to come, one per area: testing; CI and release.

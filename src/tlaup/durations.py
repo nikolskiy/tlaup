@@ -1,4 +1,4 @@
-"""The one way tlaup writes a duration (design 22 O2): the result line and the "Checkpoint kept" note (11 R6)."""
+"""The one way tlaup writes a duration: the result line and the "Checkpoint kept" note."""
 
 from __future__ import annotations
 

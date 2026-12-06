@@ -1,4 +1,4 @@
-"""The messages helper (design 14 F6): every `Ui` is built on in-memory streams through its constructor."""
+"""The messages helper: every `Ui` is built on in-memory streams through its constructor."""
 
 import io
 import sys
