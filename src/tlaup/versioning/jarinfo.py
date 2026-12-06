@@ -1,4 +1,4 @@
-"""What a TLA+ tools jar says about itself, from its manifest and entries (design 12 V5). No network, no JVM."""
+"""What a TLA+ tools jar says about itself, from its manifest and entries. No network, no JVM."""
 
 from __future__ import annotations
 

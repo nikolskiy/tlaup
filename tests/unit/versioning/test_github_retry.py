@@ -1,4 +1,4 @@
-"""The GitHub client's retries, rate limit, paging, bad answers and downloads (design 12 V7, 01 T6).
+"""The GitHub client's retries, rate limit, paging, bad answers and downloads.
 
 Against the real client with ``responses``; the error type and the requests made, never the message.
 """
@@ -60,7 +60,7 @@ def test_the_recorded_rate_limit_is_raised_at_once(github: GitHub, make_client: 
 
 
 def test_a_429_with_retry_after_is_raised_at_once(github: GitHub, make_client: MakeClient, clock: FakeClock) -> None:
-    # Synthetic: a real 429 was never obtained (research 29); Retry-After is read against the answer's Date.
+    # Synthetic: a real 429 was never obtained from GitHub; Retry-After is read against the answer's Date.
     fake = github("releases")
     ahead(
         fake,

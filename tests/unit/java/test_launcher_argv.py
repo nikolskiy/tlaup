@@ -1,4 +1,4 @@
-"""`JavaInvocation.argv()`: the lifeline, the encoding options and the order of the rest (design 20 G3, D51, D56)."""
+"""`JavaInvocation.argv()`: the lifeline, the encoding options and the order of the rest."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def test_the_lifeline_names_the_absolute_jar_and_this_process() -> None:
     jar, _, pid = agent.removeprefix("-javaagent:").rpartition("=pid=")
     assert Path(jar).is_absolute()
     assert Path(jar).name == "lifeline.jar"
-    assert Path(jar).is_file()  # package data beside the launcher (06)
+    assert Path(jar).is_file()  # package data beside the launcher
     assert pid == str(os.getpid())
 
 

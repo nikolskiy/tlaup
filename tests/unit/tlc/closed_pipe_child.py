@@ -1,4 +1,4 @@
-"""A child Python process for the closed-pipe tests of ``test_runner.py`` (package 37, D58).
+"""A child Python process for the closed-pipe tests of ``test_runner.py``: a closed stdout stops TLC.
 
 The test starts it with its stdout on a pipe whose read end is already closed, which the test process's own stdout
 under pytest's capture is not. It runs ``run_tlc`` (with a ``CollectingReporter``) or ``run_tlc_raw`` with the fake

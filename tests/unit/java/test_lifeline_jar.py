@@ -1,4 +1,4 @@
-"""The lifeline jar needs no Java to check: a broken one would stop every Java start (20 G3)."""
+"""The lifeline jar needs no Java to check: a broken one would stop every Java start."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 # Releasing
 
-A release is a pull request. When its tests pass it merges by itself, the merge publishes the version to PyPI, and the commit gets its `v*` tag only after the upload succeeded, so every tag names a commit whose build is on PyPI ([design 30 L8](../design/30-ci-and-release.md#l8-release-by-pull-request)).
+A release is a pull request. When its tests pass it merges by itself, the merge publishes the version to PyPI, and the commit gets its `v*` tag only after the upload succeeded, so every tag names a commit whose build is on PyPI ([CI and release](../architecture/ci-and-release.md#releases) says why).
 
 ## Making a release
 
@@ -60,4 +60,3 @@ Once the maintainer has set them:
 - Actions' workflow permissions are read-only by default, with "Allow GitHub Actions to create and approve pull requests" on, so the draft pull request workflow can open its pull requests.
 - The `pypi` environment deploys only from the branch `main` and has no required reviewer: the go-ahead is the release script's question and the green `Test` that the merge needs.
 
-These are the maintainer actions of [design 30 I7](../design/30-ci-and-release.md#i7-ruleset-on-main), [L5](../design/30-ci-and-release.md#l5-pypi-environment) and [L8](../design/30-ci-and-release.md#l8-release-by-pull-request).

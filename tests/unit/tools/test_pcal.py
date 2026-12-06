@@ -1,4 +1,4 @@
-"""`tools/pcal.py` (design 21 S2, decision D67): the pure helpers, and `run_pcal` with the fake `java` as a real child.
+"""`tools/pcal.py` : the pure helpers, and `run_pcal` with the fake `java` as a real child.
 
 The run is under `signals_held` in the test process's main thread, as the launcher's tests are; no signal is sent.
 """

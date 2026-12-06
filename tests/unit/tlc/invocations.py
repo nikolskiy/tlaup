@@ -1,4 +1,4 @@
-"""Hand-built ``TlcInvocation`` values for the run-folder tests (package 35): only the fields ``run_folder`` and
+"""Hand-built ``TlcInvocation`` values for the run-folder tests: only the fields ``run_folder`` and
 the resume command read are meaningful; the rest are placeholders."""
 
 from __future__ import annotations

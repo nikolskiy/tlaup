@@ -1,4 +1,4 @@
-"""find_project_root (design 11 R10; inventory rows S8, S9 and S13)."""
+"""find_project_root, with 0.8's rules: the spec's folder or, for the spec/ and tests/ layouts, its parent."""
 
 import os
 from pathlib import Path
@@ -35,7 +35,7 @@ def test_nothing_anywhere_is_no_root(tmp_path: Path, home: Path) -> None:
 
 
 @pytest.mark.parametrize("marker", MARKERS)
-def test_the_own_folder_marker_counts_row_s13_s8(tmp_path: Path, home: Path, marker: str) -> None:
+def test_the_own_folder_marker_counts(tmp_path: Path, home: Path, marker: str) -> None:
     spec = _spec(tmp_path / "proj" / "sub")
     (tmp_path / "proj" / "sub" / marker).mkdir()
     assert find_project_root(spec, home) == tmp_path / "proj" / "sub"
@@ -49,7 +49,7 @@ def test_the_parent_of_a_spec_folder_holds_a_marker(tmp_path: Path, home: Path, 
 
 
 @pytest.mark.parametrize("name", ["spec", "specs", "test", "tests"])
-def test_the_four_folder_names_allow_the_parent_row_s9(tmp_path: Path, home: Path, name: str) -> None:
+def test_the_four_folder_names_allow_the_parent(tmp_path: Path, home: Path, name: str) -> None:
     spec = _spec(tmp_path / "proj" / name)
     (tmp_path / "proj" / "modules").mkdir()
     assert find_project_root(spec, home) == tmp_path / "proj"

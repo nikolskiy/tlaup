@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print one version's section of CHANGELOG.md (design 30 L1, L2, L3).
+"""Print one version's section of CHANGELOG.md.
 
     scripts/changelog_section.py X.Y.Z
 
@@ -8,7 +8,7 @@ to stdout, without the heading, and exits 0. Fails with a message on stderr and 
 heading is missing or malformed, when the section is empty, or when ``## [Unreleased]`` still has
 entries. An ``## [Unreleased]`` heading with nothing under it is allowed.
 
-Used by ``scripts/release_check.py`` and ``scripts/prepare_release.py`` (design 30 L8), by the
+Used by ``scripts/release_check.py`` and ``scripts/prepare_release.py``, by the
 release workflow for the release page's text, and by hand to backfill old release pages. Standard library only.
 """
 

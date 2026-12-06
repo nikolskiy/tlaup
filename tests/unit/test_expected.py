@@ -1,4 +1,4 @@
-"""The expected-file helper of design 01 T8."""
+"""The expected-file helper."""
 
 from __future__ import annotations
 

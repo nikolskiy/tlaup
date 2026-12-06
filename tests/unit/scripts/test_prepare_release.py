@@ -1,4 +1,4 @@
-"""scripts/prepare_release.py on changelogs the test writes, with the bump replaced (design 30 L8)."""
+"""scripts/prepare_release.py on changelogs the test writes, with the bump replaced."""
 
 from __future__ import annotations
 

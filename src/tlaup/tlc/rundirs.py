@@ -1,10 +1,10 @@
-"""Run folders under ``<cache>/runs/`` and their locks (design 11 R6).
+"""Run folders under ``<cache>/runs/`` and their locks.
 
 One folder per run, ``runs/<run-id>/``, with its lock file ``runs/<run-id>.lock`` beside it. The steps are
-one call each (decision D46), so that the stateful test can interleave several tlaups in one process:
+one call each, so that the stateful test can interleave several tlaups in one process:
 ``RunStart`` is "Start", ``RunFolder`` is settle and "End", ``EntryVisit`` is one entry of the sweep or of
 ``cache clean``. A run's own lock and the lock of the folder ``-recover`` names are ``RunLock``, tlaup's own
-descriptor, which a JVM inherits on Linux and macOS (D51); the visits use ``filelock.FileLock``.
+descriptor, which a JVM inherits on Linux and macOS; the visits use ``filelock.FileLock``.
 
 ``run_folder`` is the steps in order for one ``TlcInvocation``; ``list_runs`` and ``clean_runs`` are what
 ``tlaup cache list`` and ``cache clean`` call; ``resume_command``, ``kept_note`` and ``reminder`` are the words a
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 SCHEMA = 1
 RUN_JSON = "run.json"
 LOCK_SUFFIX = ".lock"
-POLL = 0.05  # seconds between two attempts at a run's lock (R6's figure, not measured)
+POLL = 0.05  # seconds between two attempts at a run's lock (a guess, not measured)
 NO_RUN_JSON_AGE = timedelta(days=30)  # a folder with no run.json, counted from its newest change
 LOCK_FILE_AGE = timedelta(hours=1)  # a lock file whose folder is gone
 RUN_JSON_KEYS = (
@@ -60,8 +60,8 @@ RUN_JSON_KEYS = (
     "ended",
     "kept",
     "size",
-)  # R6's order
-FINISHED = frozenset({0, 10, 11, 12, 13, 14})  # TLC's clean finish and its violation codes (research 15)
+)  # run.json's order
+FINISHED = frozenset({0, 10, 11, 12, 13, 14})  # TLC's clean finish and its violation codes
 WINDOWS = os.name == "nt"
 
 Dropped = Literal["not-asked", "incomplete", "depth-first"]
@@ -120,7 +120,8 @@ def _cannot(action: str, path: Path, error: OSError) -> FileOperationError:
 
 
 def _read_run_json(folder: Path) -> dict[str, object] | None:
-    """The folder's run.json, or None when there is none or it cannot be read (R6 Risks: the 30-day rule)."""
+    """The folder's run.json, or None when there is none or it cannot be read (such a folder goes by the 30-day
+    rule)."""
     try:
         loaded = json.loads((folder / RUN_JSON).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -130,7 +131,7 @@ def _read_run_json(folder: Path) -> dict[str, object] | None:
 
 def _write_run_json(folder: Path, record: Mapping[str, object]) -> None:
     """Write beside, then move into place. The temporary name does not end in ``.tmp``, which would make the
-    folder's checkpoint look incomplete (D52)."""
+    folder's checkpoint look incomplete."""
     path = folder / RUN_JSON
     staged = folder / f".{RUN_JSON}.new"
     try:
@@ -151,7 +152,7 @@ def _broken(name: str) -> bool:
 
 
 def complete_checkpoint(folder: Path) -> Path | None:
-    """The timestamped folder that holds a complete checkpoint (D52), or None.
+    """The timestamped folder that holds a complete checkpoint, or None.
 
     Complete: ``queue.chkpt`` and ``vars.chkpt`` side by side, and nothing under ``folder`` ends in ``.tmp`` or
     is named ``settings.tmp.chkpt``.
@@ -190,7 +191,7 @@ def _size(folder: Path) -> int:
 
 
 def _newest_change(folder: Path) -> float:
-    """The newest modification time of the folder or anything under it (research 34)."""
+    """The newest modification time of the folder or anything under it."""
     newest = folder.stat().st_mtime
     with suppress(OSError):
         for path in folder.rglob("*"):
@@ -206,7 +207,7 @@ def _checkpoint_at(checkpoint_dir: Path) -> datetime:
 
 
 def _remove_tree(folder: Path) -> None:
-    """Errors are ignored; a later sweep tries again (R6)."""
+    """Errors are ignored; a later sweep tries again."""
     shutil.rmtree(folder, ignore_errors=True)
 
 
@@ -214,7 +215,7 @@ def recovered_run_id(path: Path, runs: Path) -> str | None:
     """The id of the run folder ``path`` lies under, when that folder exists, whether or not ``path`` exists.
 
     ``path`` is absolute (a relative ``-recover`` is made absolute by the caller); links are resolved as far as
-    the path exists (question Q9).
+    the path exists.
     """
     target = path.resolve()  # not strict: resolves what exists, keeps the rest
     try:
@@ -240,7 +241,7 @@ def recover_path(extra_args: Sequence[str], cwd: Path) -> Path | None:
 
 @dataclass(frozen=True)
 class RecoveredRun:
-    """The run folder a ``-recover PATH`` among TLC's arguments points into (11 R6)."""
+    """The run folder a ``-recover PATH`` among TLC's arguments points into."""
 
     run_id: str
     folder: Path  # paths.runs / run_id
@@ -258,7 +259,7 @@ def find_recovered_run(extra_args: Sequence[str], cwd: Path, runs: Path) -> Reco
 
     A relative path is read against ``cwd``, as TLC reads it, and links are resolved as far as the path exists. A
     run.json that is missing or cannot be read gives keep=False and no values; the run is still returned. Reads
-    only; takes no lock. (Package 33's, moved here with package 35.)
+    only; takes no lock.
     """
     path = recover_path(extra_args, cwd)
     if path is None:
@@ -268,7 +269,7 @@ def find_recovered_run(extra_args: Sequence[str], cwd: Path, runs: Path) -> Reco
         return None
     folder = runs / run_id
     record = _read_run_json(folder) or {}
-    keep = record.get("keep") is True or record.get("kept") is True  # review finding FC1
+    keep = record.get("keep") is True or record.get("kept") is True  # a folder kept by a resume is a kept run
     return RecoveredRun(run_id, folder, keep, _int_or_none(record.get("fp")), _int_or_none(record.get("seed")))
 
 
@@ -276,7 +277,7 @@ def find_recovered_run(extra_args: Sequence[str], cwd: Path, runs: Path) -> Reco
 
 
 class RunLock:
-    """tlaup's own lock on one ``<id>.lock`` (D51): a descriptor it owns, so that a JVM can inherit it."""
+    """tlaup's own lock on one ``<id>.lock``: a descriptor it owns, so that a JVM can inherit it."""
 
     def __init__(self, path: Path, *, wait: float) -> None:
         self.path = path
@@ -321,7 +322,7 @@ class RunLock:
                 if self._is_at_the_path(fd):
                     self._fd = fd
                     return True
-                filelock.unlock_descriptor(fd)  # the second look: the file was removed under the lock (K1-2)
+                filelock.unlock_descriptor(fd)  # the second look: the file was removed under the lock
                 os.close(fd)
                 return None
         except OSError as error:
@@ -346,9 +347,10 @@ class RunLock:
         return os.dup(self._fd)
 
     def remove_file(self) -> None:
-        """Remove the lock file while the lock is held: the last thing done under it (K1-1).
+        """Remove the lock file while the lock is held: the last thing done under it, so no one else can hold the lock
+        of a new file of that name meanwhile.
 
-        On Windows an open file cannot be removed; the file is then removed after the release (R6, "End").
+        On Windows an open file cannot be removed; the file is then removed after the release.
         """
         try:
             self.path.unlink(missing_ok=True)
@@ -385,7 +387,7 @@ class RunStart:
     """The steps of "Start", one call each, in this order: create_lock_file, take_lock, take_recover_lock,
     make_folder, write_run_json, sweep; then ``entered``."""
 
-    def __init__(  # noqa: PLR0913 (the signature of 11 R6, with tlc_args and invocation from package 35)
+    def __init__(  # noqa: PLR0913 (each argument is needed)
         self,
         runs: Path,
         now: Callable[[], datetime],
@@ -431,7 +433,7 @@ class RunStart:
 
     def take_recover_lock(self) -> None:
         """The lock of the run folder ``recover`` lies under, if that folder exists; FileOperationError after
-        ``wait``. Its run.json, read under the lock, makes this a kept run when it says keep or kept (FC1)."""
+        ``wait``. Its run.json, read under the lock, makes this a kept run when it says keep or kept."""
         if self.recover is None:
             return
         run_id = recovered_run_id(self.recover, self.runs)
@@ -454,7 +456,7 @@ class RunStart:
             raise _cannot("create", self.path, error) from error
 
     def write_run_json(self) -> None:
-        """R6's fields, in R6's order, then any other field of ``info``."""
+        """The run.json fields in their order, then any other field of ``info``."""
         record: dict[str, object] = {"schema": SCHEMA, **self.info}
         record.update(started=_utc(self.started), keep=self.keep, ended=None, kept=False, size=None)
         ordered = {key: record[key] for key in RUN_JSON_KEYS if key in record}
@@ -534,11 +536,11 @@ class RunFolder:
         self._settled: Settled | None = None
         self._invocation = invocation
         self._values = values  # the fp and seed this run passes, as its run.json records them
-        self.resumes_exactly = resumes_exactly  # resumed with the recovered run's own -fp and -seed (D54)
+        self.resumes_exactly = resumes_exactly  # resumed with the recovered run's own -fp and -seed
 
     @property
     def lock_fds(self) -> tuple[int, ...]:
-        """Fresh duplicates of the held locks for the JVM (D51), owned by the caller; empty on Windows."""
+        """Fresh duplicates of the held locks for the JVM, owned by the caller; empty on Windows."""
         if WINDOWS:
             return ()
         return tuple(lock.duplicate() for lock in (self._own, self._recovered) if lock is not None and lock.held)
@@ -629,11 +631,11 @@ class RunFolder:
 
 
 def _record_kept(kept: Kept, ended: datetime, values: tuple[int | None, int | None]) -> None:
-    """Write ended, kept, keep (FC1), size and reason into the kept folder's run.json. For fp and for seed: a value
+    """Write ended, kept, keep, size and reason into the kept folder's run.json. For fp and for seed: a value
     this run passed that differs from the recorded one, or that meets none, becomes null, since the checkpoint now
-    holds the work of two values and no later resume is exact (D54); a value this run did not record leaves the one
+    holds the work of two values and no later resume is exact; a value this run did not record leaves the one
     there. A write that fails passes on; the decision is already made, so the end steps still leave the folder the
-    user asked to keep (D53)."""
+    user asked to keep."""
     record = _read_run_json(kept.path) or {"schema": SCHEMA}
     record.update(ended=_utc(ended), kept=True, keep=True, size=kept.size, reason=kept.reason)
     for key, value in zip(("fp", "seed"), values, strict=True):
@@ -656,7 +658,7 @@ def _reason(process: ProcessOutcome | None) -> str:
     if process is None:
         return "tlaup failed"
     if process.stopped_by is not None or process.stopped_for_closed_pipe:
-        return "interrupted"  # a closed pipe is settled as an interruption (D58)
+        return "interrupted"  # a closed pipe is settled as an interruption
     code = process.tool_exit_code if process.tool_exit_code is not None else process.exit_code
     return f"TLC crashed (exit {code})"
 
@@ -678,7 +680,7 @@ class EntryVisit:
         self.lock_error: OSError | None = None  # set by take_lock when the lock file could not be opened or made
 
     def take_lock(self) -> bool:
-        """One attempt, no waiting; False: the entry is in use. Creates the lock file when there is none (K1-7).
+        """One attempt, no waiting; False: the entry is in use. Creates the lock file when there is none.
 
         filelock's RuntimeError("Deadlock ...") is not caught: it comes only from a wait with no timeout.
         """
@@ -696,7 +698,7 @@ class EntryVisit:
         return bool(record.get("keep")) and complete_checkpoint(self.path) is not None
 
     def sweep(self) -> None:
-        """A kept folder never; an unsettled one at once unless it is resumable (D49, D53); one without a
+        """A kept folder never; an unsettled one at once unless it is resumable; one without a
         readable run.json 30 days after its newest change; a lock file whose folder is gone after an hour."""
         self.kept_size = None
         if self.path.is_dir():
@@ -776,7 +778,7 @@ def _flag_int(extra_args: Sequence[str], flag: str) -> int | None:
 
 
 def _run_info(inv: TlcInvocation) -> dict[str, object]:
-    """The fields of run.json that come from the invocation (R6): the value each run uses for -fp and -seed."""
+    """The fields of run.json that come from the invocation: the value each run uses for -fp and -seed."""
     return {
         "spec": str(inv.spec),
         "cfg": None if inv.cfg is None else str(inv.cfg),
@@ -807,7 +809,7 @@ def _end(folder: RunFolder) -> None:
 def run_folder(
     inv: TlcInvocation, paths: AppPaths, now: Callable[[], datetime], *, wait: float = 5.0
 ) -> Iterator[RunFolder]:
-    """The steps of "Start" in order, then the block, then the steps of "End" (R6).
+    """The steps of "Start" in order, then the block, then the steps of "End".
 
     With the user's own ``-metadir`` (``inv.metadir`` is None) no folder and no lock of the run's own are made; the
     ``-recover`` rules and the sweep still apply. A start step that fails hands what it holds to the end steps,
@@ -846,7 +848,7 @@ def run_folder(
 # ---------------------------------------------------------------------- the words of a kept folder
 
 
-def resume_command(  # noqa: PLR0913 (R6's inputs, each needed)
+def resume_command(  # noqa: PLR0913 (each input is needed)
     inv: TlcInvocation,
     checkpoint_dir: Path,
     *,
@@ -855,7 +857,7 @@ def resume_command(  # noqa: PLR0913 (R6's inputs, each needed)
     workers_reported: int | None,
     windows: bool = WINDOWS,
 ) -> str:
-    """The command that resumes a kept run, built from the request and the resolved paths (R6)."""
+    """The command that resumes a kept run, built from the request and the resolved paths."""
     request = inv.request
     words = ["tlaup", "tlc", str(inv.cwd / inv.spec)]
     if request.cfg is not None and inv.cfg is not None:
@@ -914,7 +916,8 @@ def _clock_time(moment: datetime, ended: datetime, zone: tzinfo | None) -> str:
 
 
 def kept_note(kept: Kept, *, zone: tzinfo | None = None) -> tuple[str, str]:
-    """The two lines of R6's note. ``zone``: the zone the checkpoint's time is shown in; None is the local zone."""
+    """The two lines of the kept-folder note. ``zone``: the zone the checkpoint's time is shown in; None is the local
+    zone."""
     if kept.resume_command is None:
         message = "a kept folder settled without an invocation has no resume command"
         raise ValueError(message)
@@ -926,7 +929,7 @@ def kept_note(kept: Kept, *, zone: tzinfo | None = None) -> tuple[str, str]:
 
 
 def reminder(summary: KeptSummary) -> str:
-    """The line every ``tlaup tlc`` start prints while kept folders exist (R6)."""
+    """The line every ``tlaup tlc`` start prints while kept folders exist."""
     if summary.count == 1:
         return f"1 kept run folder holds {format_size(summary.size)} (tlaup cache list)"
     return f"{summary.count} kept run folders hold {format_size(summary.size)} (tlaup cache list)"
@@ -940,7 +943,7 @@ UNSETTLED = "unsettled after a kill"
 
 @dataclass(frozen=True)
 class RunRecord:
-    """One folder, as ``tlaup cache list`` shows it (23 C1); not the reporter's RunInfo."""
+    """One folder, as ``tlaup cache list`` shows it; not the reporter's RunInfo."""
 
     run_id: str
     path: Path
@@ -1036,7 +1039,7 @@ def list_runs(paths: AppPaths) -> list[RunRecord]:
 
 
 def clean_runs(paths: AppPaths, *, include_kept: bool, run_id: str | None = None) -> CleanReport:
-    """``tlaup cache clean``'s rule for run folders (R6, D49): by default what the sweep would remove and is not
+    """``tlaup cache clean``'s rule for run folders: by default what the sweep would remove and is not
     resumable; with ``include_kept`` every folder whose lock is free; with ``run_id`` that one folder, whatever it
     is, or PathNotFound (4) when no folder has that id and FileOperationError (5) when its lock is held."""
     runs = paths.runs
@@ -1062,7 +1065,7 @@ def clean_runs(paths: AppPaths, *, include_kept: bool, run_id: str | None = None
 
 
 def clean_lock_files(paths: AppPaths, now: Callable[[], datetime]) -> int:
-    """``cache clean``'s other half (R6): each lock file whose folder is gone and that is more than an hour old
+    """``cache clean``'s other half: each lock file whose folder is gone and that is more than an hour old
     by its modification time goes, under its own lock taken with one attempt (a held lock is left alone). This is
     the rule ``EntryVisit.sweep`` applies to such an entry, which is what runs here. Returns the number removed."""
     runs = paths.runs

@@ -1,4 +1,4 @@
-"""`tlaup tool install [VERSION] [--force]` (design 12 V12, 23 C1)."""
+"""`tlaup tool install [VERSION] [--force]`."""
 
 from __future__ import annotations
 

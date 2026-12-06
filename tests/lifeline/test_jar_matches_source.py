@@ -1,4 +1,4 @@
-"""The jar that ships holds exactly the classes its source compiles to (design 20 G3, "The jar")."""
+"""The jar that ships holds exactly the classes its source compiles to."""
 
 from __future__ import annotations
 

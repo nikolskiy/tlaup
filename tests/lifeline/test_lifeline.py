@@ -1,4 +1,4 @@
-"""The agent with a real JVM (design 20 G3, "The lifeline"). Each test starts the jar that ships."""
+"""The agent with a real JVM. Each test starts the jar that ships."""
 
 from __future__ import annotations
 
@@ -132,7 +132,7 @@ def unshare_prefix() -> list[str] | None:
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="a process-id namespace exists on Linux only")
 def test_a_reused_process_id_is_not_taken_for_the_original(java: str, test_classes: Path) -> None:
-    """The agent rests on `isAlive` comparing start times; this confirms the JDK's behaviour (G3), not tlaup's."""
+    """The agent rests on `isAlive` comparing start times; this confirms the JDK's behaviour, not tlaup's."""
     prefix = unshare_prefix()
     if prefix is None:
         reason = "no process-id namespace here (needs `unshare` with root, or user namespaces)"

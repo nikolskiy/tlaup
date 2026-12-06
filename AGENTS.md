@@ -4,7 +4,7 @@
 
 ## Where to find more
 
-Read [`docs/README.md`](docs/README.md) next. It lists every part of the documentation with when to read it; open only what the task needs. Before any planned work, read the roadmap's "How the work is done": it says which stage the work is in and what that stage may do.
+Read [`docs/README.md`](docs/README.md) next. It lists every part of the documentation with when to read it; open only what the task needs. Before changing code, read the [overview](docs/architecture/overview.md) and the floor plan of the area you touch; when the change alters the area, update its floor plan in the same pull request.
 
 ## Always
 

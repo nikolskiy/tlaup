@@ -1,9 +1,9 @@
-"""The exact rebuild over generated line sequences (design 01 T7, last paragraph; 10 P4).
+"""The exact rebuild over generated line sequences.
 
-The strategy writes the marker text literally: 01 T12 rule 3 exempts Hypothesis strategies, and this file is
-excluded from the ``no-typed-tool-output`` hook by its exact path. Codes are small so that ends often match an
-open start. ``event`` labels the shapes, so ``--hypothesis-show-statistics`` shows how often a sequence nests,
-closes a message by its end marker or leaves one truncated.
+The strategy writes the marker text literally: the testing rule that tool output is read from captures, never typed,
+exempts Hypothesis strategies, and this file is excluded from the ``no-typed-tool-output`` hook by its exact path. Codes
+are small so that ends often match an open start. ``event`` labels the shapes, so ``--hypothesis-show-statistics`` shows
+how often a sequence nests, closes a message by its end marker or leaves one truncated.
 """
 
 from __future__ import annotations

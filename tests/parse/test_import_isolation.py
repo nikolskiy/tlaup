@@ -1,4 +1,4 @@
-"""``tlaup_parse`` and every module in it import with ``tlaup`` and the heavy libraries refused (design 10 P2)."""
+"""``tlaup_parse`` and every module in it import with ``tlaup`` and the heavy libraries refused."""
 
 from __future__ import annotations
 

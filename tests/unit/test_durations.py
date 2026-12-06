@@ -1,4 +1,4 @@
-"""``format_elapsed``, the one duration form (design 22 O2, 11 R6; package 35)."""
+"""``format_elapsed``, the one duration form."""
 
 from __future__ import annotations
 

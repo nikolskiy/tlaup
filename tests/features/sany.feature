@@ -1,10 +1,10 @@
 Feature: Parsing a spec with SANY
   "tlaup sany SPEC [-- SANY arguments]" runs SANY in the spec's folder on the pinned build, prints each diagnostic once
   on stdout as path:line:col: severity: message with the lines of the spec around it, SANY's banner and progress on
-  stderr, and exits 150 when the spec has an error (design 21 S1, decisions D29, D30, D55 and D66). The fake java
+  stderr, and exits 150 when the spec has an error. The fake java
   replays the SANY golden captures.
 
-  # S1, step 3 and 6: a good spec, each kind of finding, and the exit code
+  # A good spec, each kind of finding, and the exit code
 
   Scenario Outline: A good spec gives no diagnostic and exit 0 on <build>
     Given the build "<build>" is installed and pinned
@@ -21,7 +21,7 @@ Feature: Parsing a spec with SANY
       | v1.7.4  | v1.7.4            |
       | rolling | 2026.11.15.002146 |
 
-  # Inventory row R20, for sany: the file, the line and the column of each error
+  # Kept from 0.8, for sany: the file, the line and the column of each error
 
   Scenario Outline: Two semantic errors give two lines in the editor form and exit 150 on <build>, whatever SANY's own code
     Given the build "<build>" is installed and pinned
@@ -74,7 +74,7 @@ Feature: Parsing a spec with SANY
     And stdout contains "MissingMod.tla: error: Cannot find source file for module NoSuchModule"
     And stdout contains "Cannot find source file for module NoSuchModule" 1 times
 
-  # D55: message 4802 is an error, as TLC refuses such a spec with 150
+  # Message 4802 is an error, as TLC refuses such a spec with 150
 
   Scenario Outline: Message 4802 is an error on <build>, whatever SANY's own code
     Given the build "<build>" is installed and pinned
@@ -122,7 +122,7 @@ Feature: Parsing a spec with SANY
       | v1.7.4  | v1.7.4            | Illegal switch |
       | rolling | 2026.11.15.002146 | Invalid option |
 
-  # S1, step 7: -d would wait for input that tlaup does not give it; nothing else is looked at
+  # -d would wait for input that tlaup does not give it; nothing else is looked at
 
   Scenario: -d is refused before anything is started
     Given the build "v1.7.4" is installed and pinned
@@ -162,7 +162,7 @@ Feature: Parsing a spec with SANY
     Then the exit code is 0
     And java was started with "-error-codes"
 
-  # D30 and D9: banner and progress on stderr, nothing of SANY's lost
+  # Banner and progress on stderr, nothing of SANY's lost
 
   Scenario: The banner and the progress lines of a replay are on stderr, not on stdout
     Given the build "v1.7.4" is installed and pinned
@@ -175,7 +175,7 @@ Feature: Parsing a spec with SANY
     And stdout does not contain "SANY2 Version"
     And stdout does not contain "Semantic processing of module"
 
-  # S1, step 2: the working folder is the spec's folder, and the file name is bare
+  # The working folder is the spec's folder, and the file name is bare
 
   Scenario: SANY is started in the spec's folder with the bare file name, from another folder
     Given the build "v1.7.4" is installed and pinned
@@ -200,7 +200,7 @@ Feature: Parsing a spec with SANY
     Then the exit code is 0
     And java was started with "-Xss8m"
 
-  # D66, inventory row R21: the lines of the spec around each diagnostic with a location
+  # As in 0.8: the lines of the spec around each diagnostic with a location
 
   Scenario: Each diagnostic with a location is followed by the lines around it, the marks and the columns
     Given the build "v1.7.4" is installed and pinned
@@ -230,7 +230,7 @@ Feature: Parsing a spec with SANY
     And stdout does not contain " | "
     And stderr contains "error:" 0 times
 
-  # R11, the order of the preflight: the same steps as tlc
+  # The order of the preflight: the same steps as tlc
 
   Scenario: A missing spec is not found, and java is not started
     Given the build "v1.7.4" is installed and pinned

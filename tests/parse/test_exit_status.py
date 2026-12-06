@@ -1,4 +1,4 @@
-"""``describe_exit_status`` against design 02 X1's table "The meaning of a code", copied here once (10 P2)."""
+"""``describe_exit_status`` against the table of codes, words and meanings, copied here once."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from hypothesis import strategies as st
 
 from tlaup_parse import ExitStatus, describe_exit_status
 
-# (code, word, meaning), word for word from 02 X1.
+# (code, word, meaning), word for word as published; a change to either copy fails the test.
 TABLE = [
     (0, "success", "TLC checked the spec and found nothing wrong."),
     (

@@ -1,4 +1,4 @@
-"""Override classes: which are passed, and the check before a run (design 11 R7; inventory rows M7 and R24).
+"""Override classes: which are passed, and the check before a run, with 0.8's service file and class order.
 
 Real folders and real class files from tests/fakes/classes/; jars are made here with zipfile. A class file is
 found by its path, so a copy of ``DirectOverrides.class`` stands for a class of any name.
@@ -83,7 +83,7 @@ def names(classes: list[OverrideClass]) -> list[str]:
     return [item.name for item in classes]
 
 
-# --- collect_override_classes (R7 part 1; row M7) -----------------------------------------------------------------
+# --- collect_override_classes -----------------------------------------------------------------------------------------
 
 
 def test_a_folder_with_a_service_file(tmp_path: Path) -> None:
@@ -101,7 +101,7 @@ def test_a_bare_default_class_in_a_folder(tmp_path: Path) -> None:
     assert collect_override_classes([folder]) == [OverrideClass("tlc2.overrides.TLCOverrides", folder, None)]
 
 
-def test_a_bare_default_class_in_a_jar_row_r7_fixed(tmp_path: Path) -> None:
+def test_a_bare_default_class_in_a_jar(tmp_path: Path) -> None:
     jar = make_jar(tmp_path / "lib" / "own.jar", {"tlc2/overrides/TLCOverrides.class": class_bytes()})
     assert collect_override_classes([jar]) == [OverrideClass("tlc2.overrides.TLCOverrides", jar, None)]
 
@@ -154,7 +154,7 @@ def registered(registry: Registry, name: str) -> Path:
     return folder
 
 
-def test_a_registered_modules_service_file_and_a_projects_own_default_class_both_count_row_r24(tmp_path: Path) -> None:
+def test_a_registered_modules_service_file_and_a_projects_own_default_class_both_count(tmp_path: Path) -> None:
     registry = Registry(tmp_path / "modules", now=FakeClock(START).now)
     module = registered(registry, "Queue")
     put_service(module / "classes", "tlc2.overrides.QueueOverrides\n")
@@ -181,7 +181,7 @@ def test_a_folder_without_a_record_is_not_a_module(tmp_path: Path) -> None:
     assert [item.module for item in collect_override_classes([folder])] == [None]
 
 
-# --- check_overrides (R7 part 2) ----------------------------------------------------------------------------------
+# --- check_overrides --------------------------------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -346,7 +346,7 @@ def test_a_truncated_class_file_gives_no_warning(tmp_path: Path, build: Build) -
     assert check(["tlc2.overrides.X"], [folder, build.jar], build) == []
 
 
-# --- the hints (R7 part 4), on research 28's captures --------------------------------------------------------------
+# --- the hints, on the captures of override classes too new for Java 11 -----------------------------------------------
 
 BUILDS = sorted(path.name for path in GOLDEN.iterdir())
 
@@ -388,7 +388,7 @@ def test_the_general_hint_names_the_classes() -> None:
     )
 
 
-# --- the classes of several modules (M20's property half, finding G1) ---------------------------------------------
+# --- the classes of several modules, joined in one property -----------------------------------------------------------
 
 
 def test_the_classes_of_several_modules_are_passed_first_wins_without_duplicates(tmp_path: Path) -> None:

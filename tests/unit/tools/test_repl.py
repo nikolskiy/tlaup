@@ -1,4 +1,4 @@
-"""`run_repl`: a Ctrl-C is left to the REPL and is not recorded (design 21 S3, 20 G3).
+"""`run_repl`: a Ctrl-C is left to the REPL and is not recorded.
 
 Each case runs `run_repl` in a child Python process with stdin on the null device, so that the test runner's own
 signal dispositions are not touched, as the `signals_held` tests do. A stand-in for java is the child's child; the

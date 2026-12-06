@@ -1,8 +1,8 @@
-"""The steps package 39 adds outside T5's table: the signals the fake java received and its process group.
+"""The steps for the signals the fake java received and its process group.
 
-The fake's log already holds both (design 01 T4): a ``signal`` line for each signal it handled, and the process
-group id in each ``start`` line. ``Outcome.pgid`` is tlaup's own group (package 18). The reason for each step is
-in package 39's "Steps".
+The fake's log already holds both: a ``signal`` line for each signal it handled, and the process
+group id in each ``start`` line. ``Outcome.pgid`` is tlaup's own group. Each step exists because no
+other can show that the signal reached the JVM, or which group it ran in.
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ THEN = ", then "  # between two signals in "java received SIGINT, then SIGTERM"
 
 def _posix() -> None:
     if os.name == "nt":
-        pytest.skip("signals and process groups as POSIX has them; no Windows CI (D15)")
+        pytest.skip("signals and process groups as POSIX has them; no Windows CI")
 
 
 def received(scenario: Scenario) -> list[str]:
-    """The names of the signals the fake java logged, in order, over the scenario's whole log (T5)."""
+    """The names of the signals the fake java logged, in order, over the scenario's whole log."""
     return [str(line.get("name")) for line in scenario.fakes.log("java") if line.get("event") == "signal"]
 
 
@@ -51,7 +51,7 @@ def check_no_signal(scenario: Scenario) -> None:
 
 
 def check_group(scenario: Scenario, *, own: bool) -> None:
-    """The last tool start's process group against tlaup's: different (D60, a parsed run) or the same (raw)."""
+    """The last tool start's process group against tlaup's: different (a parsed run) or the same (raw)."""
     _posix()
     tlaup_group = scenario.result().pgid
     if tlaup_group is None:

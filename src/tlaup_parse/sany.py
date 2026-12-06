@@ -1,4 +1,4 @@
-"""The SANY output parser (design 10 P8).
+"""The SANY output parser.
 
 ``SanyParser`` reads SANY's text one line at a time, gives every line a class and returns each diagnostic once,
 when it is complete. It opens no file and knows no command line.
@@ -108,7 +108,7 @@ class _Open:
 
 
 class SanyParser:
-    """Feeds on SANY's lines and keeps the result so far; see the module docstring and design 10 P8."""
+    """Feeds on SANY's lines and keeps the result so far; see the module docstring."""
 
     def __init__(self) -> None:
         self._state = "preamble"

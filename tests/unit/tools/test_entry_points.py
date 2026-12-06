@@ -1,4 +1,4 @@
-"""`ENTRY_POINTS` against the class lists of two jars (design 21 S4): the main classes exist where they should."""
+"""`ENTRY_POINTS` against the class lists of two jars: the main classes exist where they should."""
 
 from __future__ import annotations
 

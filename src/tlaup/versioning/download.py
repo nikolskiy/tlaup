@@ -1,8 +1,8 @@
-"""Download a release's jar into a temporary folder and verify it (design 12 V5). Nothing here touches the store.
+"""Download a release's jar into a temporary folder and verify it. Nothing here touches the store.
 
 The release says what the bytes should be (its ``size`` and, where GitHub gives one, its ``digest``); the jar
 says what it is (``read_jar``). A mismatch, or a 404 on the asset, is retried once in all, against the release
-object fetched again, since upstream replaces an asset by delete-then-upload (research 7).
+object fetched again, since upstream replaces an asset by delete-then-upload, a gap of a few seconds.
 """
 
 from __future__ import annotations

@@ -1,11 +1,11 @@
-"""`tlaup completion bash|zsh|fish`, the completers, and switching Typer's completion on (design 23 C3, 14 F9).
+"""`tlaup completion bash|zsh|fish`, the completers, and switching Typer's completion on.
 
-The one module under `src/` that imports Typer's private completion modules. Nothing heavy is imported at the
-top (14 F9's one exception: this module is imported by `cli.py` and by the commands that name a completer): each
-completer imports the store, the registry or the schema in its own body, inside the guard.
+The one module under `src/` that imports Typer's private completion modules. Nothing heavy is imported at the top (the
+one exception to the import rule for the command line: this module is imported by `cli.py` and by the commands that name
+a completer): each completer imports the store, the registry or the schema in its own body, inside the guard.
 
 A completer runs on every Tab press: it makes no request, starts no Java, loads no settings and, for any reason
-whatsoever, returns nothing instead of an error (C3).
+whatsoever, returns nothing instead of an error.
 """
 
 from __future__ import annotations
@@ -54,20 +54,20 @@ def completion(shell: Annotated[Shell, typer.Argument(metavar="SHELL", help=SHEL
 
 
 def init_completion() -> None:
-    """Fill Typer's registry of shells; `main()` calls it only when ``_TLAUP_COMPLETE`` is set (C3)."""
+    """Fill Typer's registry of shells; `main()` calls it only when ``_TLAUP_COMPLETE`` is set."""
     from typer._completion_classes import completion_init
 
     completion_init()
 
 
 def _guarded(completer: Callable[[str], list[str]]) -> Callable[[str], list[str]]:
-    """The one guard of every completer: whatever fails, the answer is no words (C3, 30 I8)."""
+    """The one guard of every completer: whatever fails, the answer is no words."""
 
     @functools.wraps(completer)
     def guarded(incomplete: str) -> list[str]:
         try:
             return completer(incomplete)
-        except Exception:  # noqa: BLE001 - the second blind except 30 I8 allows; C3: no error is printed
+        except Exception:  # noqa: BLE001 - a completer must never print an error into the shell
             return []
 
     return guarded
@@ -100,7 +100,7 @@ def complete_installed(incomplete: str) -> list[str]:
 
 @_guarded
 def complete_upgrade(incomplete: str) -> list[str]:
-    """The distinct names of installed builds: `upgrade` takes a name and rejects `name@commit` (12 V4)."""
+    """The distinct names of installed builds: `upgrade` takes a name and rejects `name@commit`."""
     return _starting([build.name for build in _store().builds()], incomplete)
 
 

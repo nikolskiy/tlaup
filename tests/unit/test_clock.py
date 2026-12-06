@@ -1,4 +1,4 @@
-"""The injected time of design 01 T4."""
+"""The injected time of the tests."""
 
 from datetime import UTC, datetime, timedelta, timezone
 

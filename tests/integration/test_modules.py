@@ -1,4 +1,4 @@
-"""Operator overrides with real Java: registered modules and a project's own class (01 T9; inventory R32 to R34).
+"""Operator overrides with real Java: registered modules and a project's own class, as 0.8's tests ran them.
 
 ``tlaup module add`` runs in-process (``CliRunner``) with the real ``javac``; the run is ``run_tlc``. Everything runs
 on copies in the work folder, so that what TLC writes beside a spec never lands in the repository.
@@ -28,9 +28,9 @@ if TYPE_CHECKING:
     from tests.integration.live import Live
     from tlaup.versioning.store import Build
 
-ASSERTION_FAILED = 14  # TLC's code for a failed Assert, as in the assertion-failure capture (D63)
-MODULE_BUILD_FAILED = 5  # ModuleBuildError (13 M2, 02 X1)
-OVERRIDES_PROPERTY = "overrides_property"  # a build that loads the classes the property names (00, research 13)
+ASSERTION_FAILED = 14  # TLC's code for a failed Assert, as in the assertion-failure capture
+MODULE_BUILD_FAILED = 5  # ModuleBuildError
+OVERRIDES_PROPERTY = "overrides_property"  # a build that loads the classes the property names
 
 
 def module_add(source: Path) -> None:
@@ -46,7 +46,7 @@ def run_example(isolated: Isolated, build: Build, spec_name: str, monkeypatch: p
 
 
 def test_queue_module(live_build: Build, isolated: Isolated, monkeypatch: pytest.MonkeyPatch) -> None:
-    """R32: the module's class is not TLCOverrides, so only a build that honours the property loads it (R7)."""
+    """The module's class is not TLCOverrides, so only a build that honours the property loads it."""
     module_add(copy_folder(EXAMPLES / "QueueModule", isolated.work / "QueueModule"))
     live = run_example(isolated, live_build, "queue", monkeypatch)
     result = live.outcome.result
@@ -55,16 +55,16 @@ def test_queue_module(live_build: Build, isolated: Isolated, monkeypatch: pytest
         assert live.outcome.exit_code == 0, result.errors
         assert result.verdict is Verdict.NO_ERROR, result.errors
         assert not live.outcome.warnings
-    else:  # v1.7.4: R7's warning names the class, and the TLA+ definition's Assert fails (research 13)
+    else:  # v1.7.4: the override warning names the class, and the TLA+ definition's Assert fails
         assert any("QueueOverrides" in text for text in live.outcome.warnings), live.outcome.warnings
         assert [error.kind for error in result.errors] == [ErrorKind.ASSERTION], result.errors
         assert live.outcome.exit_code == ASSERTION_FAILED
 
 
 def test_project_override_class(live_build: Build, isolated: Isolated, monkeypatch: pytest.MonkeyPatch) -> None:
-    """R33: the project's own TLCOverrides in its classes/, compiled here with the real javac, is the one TLC loads."""
+    """The project's own TLCOverrides in its classes/, compiled here with the real javac, is the one TLC loads."""
     project = copy_folder(SPECS / "naming_fixed", isolated.work / "naming_fixed")
-    javac = locate("javac", os.environ).tool  # as tlaup finds it: JAVA_HOME/bin first, then PATH (13 J2)
+    javac = locate("javac", os.environ).tool  # as tlaup finds it: JAVA_HOME/bin first, then PATH
     assert javac is not None, "javac was found neither in JAVA_HOME/bin nor on PATH"
     source = project / "modules" / "tlc2" / "overrides" / "TLCOverrides.java"
     classes = project / "classes"
@@ -85,15 +85,15 @@ def test_project_override_class(live_build: Build, isolated: Isolated, monkeypat
 def test_sequences_ext(
     live_build: Build, test_jar: TestJar, isolated: Isolated, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """R34: a module with a jar in lib/ and several TLA+ modules; the spec says when its overrides are loaded.
+    """A module with a jar in lib/ and several TLA+ modules; the spec says when its overrides are loaded.
 
     On rolling builds: success. On v1.7.4 the add itself fails (below).
     """
     source = copy_folder(EXAMPLES / "sequences-ext", isolated.work / "sequences-ext")
     if test_jar.line == "stable":
         # The module's Java sources need classes v1.7.4 lacks (tlc2.value.impl.KSubsetValue and FunctionValue,
-        # Evaluation.silent): the add fails as a compile failure does, ModuleBuildError's 5 with javac's output
-        # (13 M2), and nothing is registered. Lead's decision for 52a; the 0.8.x test ran on v1.8.0 only.
+        # Evaluation.silent): the add fails as a compile failure does, ModuleBuildError's 5 with javac's output,
+        # and nothing is registered. The 0.8.x test ran on v1.8.0 only.
         result = CliRunner().invoke(tlaup.cli.app, ["module", "add", str(source)])
         assert result.exit_code == MODULE_BUILD_FAILED, result.output
         assert "KSubsetValue" in result.stderr, result.stderr

@@ -1,4 +1,4 @@
-"""The order of builds and of names (design 12 V2, 02 X4). Nothing sorts by GitHub's order or by file times."""
+"""The order of builds and of names. Nothing sorts by GitHub's order or by file times."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ class _Descending:
 def name_key(tag: str) -> tuple[object, ...]:
     """The order of names, ascending: ``rolling``, then numbers highest first, then other names by name.
 
-    A function of the tag alone, so that releases (package 25) sort by the same rule as builds.
+    A function of the tag alone, so that releases sort by the same rule as builds.
     """
     if tag == ROLLING:
         return (0, tag)

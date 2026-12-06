@@ -1,4 +1,4 @@
-"""Move the project version in pyproject.toml and uv.lock together (design 30 L4).
+"""Move the project version in pyproject.toml and uv.lock together.
 
     uv run poe bump patch|minor|major
 

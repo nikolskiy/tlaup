@@ -1,9 +1,9 @@
-"""The TLC invocation: what the user asked for, and the preflight that decides everything else once (design 20 G1).
+"""The TLC invocation: what the user asked for, and the preflight that decides everything else once.
 
-`resolve_tlc_invocation` is the preflight of 11 R11, in the order of decision D45: the command line, the spec, the
+`resolve_tlc_invocation` is the preflight, in this order: the command line, the spec, the
 project root, the cfg, the tool build, Java, then what needs the build. It creates no run folder, starts nothing but
 `java -version` (inside `require_java`) and prints nothing: its warnings come back in `TlcInvocation.warnings`.
-`PASSTHROUGH` and the checks beside it are the table of 11 R8, the only place such rules live.
+`PASSTHROUGH` and the checks beside it are the table of TLC flags tlaup looks at, the only place such rules live.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from tlaup.paths import AppPaths
     from tlaup.versioning.store import Build
 
-# 11 R8: the flags among TLC's own arguments that tlaup looks at, by exact match, and the tlaup option each one
+# The flags among TLC's own arguments that tlaup looks at, by exact match, and the tlaup option each one
 # conflicts with (None: no tlaup option; the flag only changes what tlaup adds).
 PASSTHROUGH: dict[str, str | None] = {
     "-workers": "--workers",
@@ -52,9 +52,9 @@ PASSTHROUGH: dict[str, str | None] = {
 }
 TRACE_SPEC_FLAGS = ("-generateSpecTE", "-noGenerateSpecTE", "-teSpecOutDir")
 
-FP_MAX = 130  # -fp is an index into tlc2.util.FP64.Polys, which has 131 entries (11 R6)
+FP_MAX = 130  # -fp is an index into tlc2.util.FP64.Polys, which has 131 entries
 SEED_MAX = 2**63 - 1  # TLC reads -seed as a Java long, which is signed
-NO_GENERATE_SPEC_TE = "no_generate_spec_te"  # the build capability of decision D36
+NO_GENERATE_SPEC_TE = "no_generate_spec_te"  # the build can be told not to write trace-spec files beside the spec
 
 _WORKERS = re.compile(r"[0-9]+")
 _LOCALE_VARIABLES = ("LC_ALL", "LC_CTYPE", "LANG")
@@ -71,26 +71,26 @@ class TlcRequest:
     workers: str | None = None  # "auto" or a positive integer, as text; None = take the setting
     coverage: bool = False
     raw: bool = False
-    keep: bool | None = None  # --keep; None = take the setting tlc.keep (11 R6, D53)
+    keep: bool | None = None  # --keep; None = take the setting tlc.keep
     java_opts: tuple[str, ...] = ()
-    extra_args: tuple[str, ...] = ()  # TLC's own arguments (11 R8)
+    extra_args: tuple[str, ...] = ()  # TLC's own arguments
 
 
 @dataclass(frozen=True)
 class TlcInvocation:
     """Everything decided; no run folder created, nothing started."""
 
-    request: TlcRequest  # kept whole: the resume command is built from it (11 R6)
+    request: TlcRequest  # kept whole: the resume command is built from it
     build: Build
     java: JavaRuntime
     spec: Path  # absolute, exists, ends in .tla; symbolic links not resolved
     cfg: Path | None  # absolute, exists; None = --cfg was not given
-    config_arg: str | None  # what -config is given (11 R4, step 4)
+    config_arg: str | None  # what -config is given
     project_root: Path | None
-    cwd: Path  # where tlaup was started (D34)
+    cwd: Path  # where tlaup was started
     classpath: tuple[Path, ...]
     tla_library: tuple[Path, ...]
-    override_classes: tuple[str, ...]  # names, in the order of 11 R7 part 1; empty = no property is passed
+    override_classes: tuple[str, ...]  # names, in the order they are collected; empty = no property is passed
     warnings: tuple[str, ...]
     jvm_options: tuple[str, ...]  # settings, then TLAUP_JAVA_OPTS, then --java-opt
     workers: str | None  # None = pass no -workers
@@ -106,12 +106,12 @@ class TlcInvocation:
 
 
 def new_run_id(now: Callable[[], datetime], rng: random.Random) -> str:
-    """ "20261115T100000Z-3fa9c1d2": the UTC start time and eight random hex digits (11 R6)."""
+    """ "20261115T100000Z-3fa9c1d2": the UTC start time and eight random hex digits."""
     return f"{now().astimezone(UTC):%Y%m%dT%H%M%SZ}-{rng.getrandbits(32):08x}"
 
 
 def _check_passthrough(request: TlcRequest) -> None:
-    """Step 0, the conflicts of the R8 table: a flag among TLC's arguments that a tlaup option also gives."""
+    """Step 0, the conflicts of the passthrough table: a flag among TLC's arguments that a tlaup option also gives."""
     given = {"--workers": request.workers is not None, "--coverage": request.coverage, "--cfg": request.cfg is not None}
     for flag, option in PASSTHROUGH.items():
         if option is not None and given[option] and flag in request.extra_args:
@@ -120,7 +120,7 @@ def _check_passthrough(request: TlcRequest) -> None:
 
 
 def _check_workers(text: str) -> str:
-    """`auto` or a positive integer written in digits; TLC's own looser reading is not taken (11 R8)."""
+    """`auto` or a positive integer written in digits; TLC's own looser reading is not taken."""
     if text == "auto" or (_WORKERS.fullmatch(text) is not None and int(text) > 0):
         return text
     message = f"--workers must be auto or a positive integer, not {text!r}"
@@ -136,7 +136,7 @@ def _locale_is_utf8(env: Mapping[str, str]) -> bool:
 
 
 def _path_warnings(spec: Path, cfg: Path | None, env: Mapping[str, str], platform: str) -> tuple[str, ...]:
-    """11 R3: a spec or cfg path TLC cannot open, because it is not ASCII and the locale is not UTF-8."""
+    """A spec or cfg path TLC cannot open, because it is not ASCII and the locale is not UTF-8."""
     if platform.startswith("win") or _locale_is_utf8(env):
         return ()  # on Windows the locale variables do not say what the JVM does
     named = [("spec", spec), ("cfg", cfg)]
@@ -148,7 +148,7 @@ def _path_warnings(spec: Path, cfg: Path | None, env: Mapping[str, str], platfor
 
 
 def check_command_line(request: TlcRequest, env: Mapping[str, str]) -> str | None:
-    """Step 0 of 11 R11: what needs only the command line and the environment; reads nothing from the disk.
+    """Step 0 of the preflight: what needs only the command line and the environment; reads nothing from the disk.
 
     The command calls it before it loads the settings, so a broken config file (3) never hides a conflict typed on
     the command line (2). Returns the checked ``--workers`` text, or None.
@@ -159,7 +159,7 @@ def check_command_line(request: TlcRequest, env: Mapping[str, str]) -> str | Non
     return workers
 
 
-def resolve_tlc_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context (G1)
+def resolve_tlc_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context
     request: TlcRequest,
     *,
     paths: AppPaths,
@@ -172,7 +172,7 @@ def resolve_tlc_invocation(  # noqa: PLR0913 - the pieces the preflight needs, n
     rng: random.Random,
     platform: str = sys.platform,
 ) -> TlcInvocation:
-    """The preflight (11 R11): each step raises a TlaupError and stops; nothing after Java can fail for a reason the
+    """The preflight: each step raises a TlaupError and stops; nothing after Java can fail for a reason the
     user caused on the command line."""
     extra = request.extra_args
 
@@ -184,7 +184,7 @@ def resolve_tlc_invocation(  # noqa: PLR0913 - the pieces the preflight needs, n
     spec = resolve_spec(request.spec, cwd, platform=platform)
     project_root = find_project_root(spec, home)
 
-    # 2. The cfg, only when --cfg was given (11 R4, step 6).
+    # 2. The cfg, only when --cfg was given; without it TLC reads Spec.cfg itself.
     cfg = None if request.cfg is None else resolve_cfg(request.cfg, spec, cwd, project_root)
     cfg_text = None if cfg is None else config_arg(cfg, spec, platform=platform)
 
@@ -199,7 +199,7 @@ def resolve_tlc_invocation(  # noqa: PLR0913 - the pieces the preflight needs, n
         settings, project_root=project_root, tool_jar=build.jar, modules=paths.modules, now=now, cwd=cwd
     )
 
-    # The override classes TLC is passed, and the warnings for those the pinned build will not load (11 R7).
+    # The override classes TLC is passed, and the warnings for those the pinned build will not load.
     classes = collect_override_classes(classpath)
     override_classes = tuple(item.name for item in classes)
     override_warnings = tuple(check_overrides(classes, classpath, build))

@@ -1,4 +1,4 @@
-"""Build ``src/tlaup/java/lifeline.jar`` from the agent's source (design 20 G3, "The jar").
+"""Build ``src/tlaup/java/lifeline.jar`` from the agent's source.
 
 ``uv run poe build-lifeline [output]``. The jar is checked in; the lifeline tests compile the same source with
 ``compile_agent`` and compare the class files. Build with the JDK the lifeline job uses (Temurin 11): the bytes

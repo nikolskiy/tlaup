@@ -1,4 +1,4 @@
-"""`tlaup module add PATH` (design 13 M1 to M3, 23 C1): build the folder and register it under its name."""
+"""`tlaup module add PATH` : build the folder and register it under its name."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def add_command(
     from tlaup.modules.build import source_name
 
     source = Path(path)
-    source_name(source)  # what the user typed is checked before any setting is read (D45's spirit)
+    source_name(source)  # what the user typed is checked before any setting is read, as in the preflight
     add_module(
         open_registry(app),
         app.ui,
@@ -51,7 +51,7 @@ def add_command(
 
 
 def _pinned_build(app: AppContext) -> Build:
-    """The pinned build or the error: never a question, an install or a request (M2)."""
+    """The pinned build or the error: never a question, an install or a request."""
     from tlaup.cmd.tool._shared import open_remote, open_store
     from tlaup.versioning.first_run import ensure_tools
 

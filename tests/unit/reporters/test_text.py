@@ -1,4 +1,4 @@
-"""The pure text functions of the terminal reporter and of `tlaup sany` (design 22 O3, 21 S1), one by one."""
+"""The pure text functions of the terminal reporter and of `tlaup sany`, one by one."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def test_stats_line() -> None:
     assert stats_line(FinalStats(None, None, None, 7, None, None), approximate=False) == "depth 7"
 
 
-# --- format_diagnostic: S1's four examples ------------------------------------------------------------------------
+# --- format_diagnostic: four examples ---------------------------------------------------------------------------------
 
 
 def _diagnostic(**fields: Any) -> Diagnostic:
@@ -169,7 +169,7 @@ def test_format_diagnostic_with_the_source_gives_the_line_the_excerpt_then_the_d
     ]
 
 
-# --- source_excerpt: S1's unit test --------------------------------------------------------------------------------
+# --- source_excerpt ---------------------------------------------------------------------------------------------------
 
 
 def test_source_excerpt_on_line_4_is_s1s_example() -> None:
@@ -248,7 +248,7 @@ def test_source_excerpt_of_a_line_past_the_end_is_nothing() -> None:
     assert source_excerpt("", Location("SemErr", 1, 1, 1, 1)) == []
 
 
-# --- result_line: each row of O3's table ---------------------------------------------------------------------------
+# --- result_line: each form -------------------------------------------------------------------------------------------
 
 
 def _outcome(code: int | None = 0, **fields: Any) -> RunOutcome:

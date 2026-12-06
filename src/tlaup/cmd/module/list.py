@@ -1,4 +1,4 @@
-"""`tlaup module list` (design 13 M2, 14 F8, 23 C1): the registered modules and when each was built, in UTC."""
+"""`tlaup module list`: the registered modules and when each was built, in UTC."""
 
 from __future__ import annotations
 

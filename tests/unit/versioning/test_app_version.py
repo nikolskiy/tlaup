@@ -1,4 +1,5 @@
-"""The version string and the one case where git is started (design 14 F9; inventory row P3)."""
+"""The version string and the one case where git is started: a development install shows ``+<short commit>``, as 0.8
+did."""
 
 import importlib.metadata
 import json

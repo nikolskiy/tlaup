@@ -1,14 +1,13 @@
 Feature: The live view of tlaup tlc on a terminal
   With both streams on a terminal, tlaup tlc draws a full-screen layout on stderr while TLC runs, redrawn at
   --refresh-interval, and when the run ends the layout closes and the complete result is printed as plain output.
-  Redirected output, a terminal smaller than 60 by 15, --plain and tlc.plain give plain output (design 22 O4 and
-  O5, 02 X2, decisions D30 and D40). Real processes on a pseudo-terminal, read through a terminal emulator; no pty
-  on Windows (D15).
+  Redirected output, a terminal smaller than 60 by 15, --plain and tlc.plain give plain output. Real processes on a pseudo-terminal, read through a terminal emulator; no pty
+  on Windows.
 
   Background:
     Given the build "v1.7.4" is installed and pinned
 
-  # O4: the last frame and the scrollback
+  # The last frame and the scrollback
 
   Scenario: A run on a terminal shows the layout, and the terminal keeps the plain result after it closes
     Given a spec "Violation" from the golden specs
@@ -22,7 +21,7 @@ Feature: The live view of tlaup tlc on a terminal
     And the last layout frame contains "44 states generated, 44 distinct, 35 on queue, diameter 4"
     And the terminal ends with the expected file "tlc_live/violation.txt"
 
-  # O4 and O5, T12 rule 5: the one scenario that depends on the real clock. The fake falls silent about 0.6
+  # The one scenario that depends on the real clock. The fake falls silent about 0.6
   # seconds in (line 26 starts 2190, which sets Checking; lines 29 to 31 are the first progress message), so only
   # the refresh thread can draw a later elapsed time.
 
@@ -41,9 +40,9 @@ Feature: The live view of tlaup tlc on a terminal
     And the terminal contains "Result: incomplete, interrupted after"
     And the java process has exited
 
-  # D30: the layout needs stdout on the terminal too
+  # The layout needs stdout on the terminal too
 
-  # 39's expected file holds no escape sequence, so matching it shows the file has none.
+  # The expected file of a plain run holds no escape sequence, so matching it shows the file has none.
 
   Scenario: With stdout redirected the terminal stays on the main screen with plain progress, and the file has the result
     Given a spec "Violation" from the golden specs
@@ -56,7 +55,7 @@ Feature: The live view of tlaup tlc on a terminal
     And the terminal contains "44 states generated, 44 distinct"
     And the file "out.txt" matches the expected file "tlc_run/violation.txt"
 
-  # O4: a terminal smaller than 60 by 15
+  # A terminal smaller than 60 by 15
 
   Scenario: A terminal of 50 by 10 gets plain output
     Given a spec "Violation" from the golden specs
@@ -66,7 +65,7 @@ Feature: The live view of tlaup tlc on a terminal
     And the terminal stayed on the main screen
     And the terminal contains "44 states generated, 44 distinct"
 
-  # O4: plain output asked for
+  # Plain output asked for
 
   Scenario: With --plain the terminal stays on the main screen with plain output
     Given a spec "Violation" from the golden specs

@@ -1,10 +1,9 @@
-"""The run functions' frame: run_tlc and run_tlc_raw with the fake ``java`` and a CollectingReporter (package 37).
+"""The run functions' frame: run_tlc and run_tlc_raw with the fake ``java`` and a CollectingReporter.
 
-Design 11 (the frame, R1 to R3, R6 "Unit, the frame"), 22 O1 (the order of the reporter calls), 20 G3 (the two
-signals at an exact moment, the waiting line). The fake ``java`` is a real child of the test process; every signal is
-sent to the test process itself from a reporter callback, on the main thread, under the frame's ``signals_held``,
-which restores pytest's handlers afterwards. Every run folder has the injected clock. ``no_child_left`` kills by
-process id any fake that is still alive at the end and fails the test.
+The frame, the order of the reporter calls, two signals at an exact moment, and the waiting line. The fake ``java`` is a
+real child of the test process; every signal is sent to the test process itself from a reporter callback, on the main
+thread, under the frame's ``signals_held``, which restores pytest's handlers afterwards. Every run folder has the
+injected clock. ``no_child_left`` kills by process id any fake that is still alive at the end and fails the test.
 """
 
 from __future__ import annotations
@@ -48,7 +47,7 @@ if TYPE_CHECKING:
     from tlaup.tlc.invocation import TlcInvocation
     from tlaup_parse import Event
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX signals sent to the test process (D15)")
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX signals sent to the test process")
 
 START = datetime(2026, 11, 15, 10, 0, tzinfo=UTC)
 ROLLING = "tlc/2026.11.15.002146"
@@ -259,7 +258,7 @@ def without_stderr(calls: list[str]) -> list[str]:
     return [call for call in calls if call != "stderr_line"]
 
 
-# ---------------------------------------------------------------------- the frame and the reporter (22 O1)
+# ---------------------------------------------------------------------- the frame and the reporter
 
 
 def test_a_violation_gives_its_events_in_order_and_the_calls_in_order(make_run: Callable[..., Run], java: Java) -> None:
@@ -356,7 +355,7 @@ def test_the_error_of_the_middle_comes_out_and_not_the_write_error(make_run: Cal
     assert "finish" not in run.calls
 
 
-# ---------------------------------------------------------------------- settle on every way out, and the note (R6)
+# ---------------------------------------------------------------------- settle on every way out, and the note
 
 
 @pytest.mark.parametrize(("capture", "code"), [(SUCCESS, 0), (VIOLATION, 12)])
@@ -463,7 +462,7 @@ def test_a_run_that_did_not_ask_keeps_nothing_and_says_why(make_run: Callable[..
 def make_kept(
     paths: AppPaths, clock: FakeClock, run_id: str, *, fp: int | None = None, seed: int | None = None
 ) -> Path:
-    """A kept folder, made with 35's steps; returns its timestamped folder."""
+    """A kept folder, made with the run folders' own steps; returns its timestamped folder."""
     start = RunStart(paths.runs, clock.now, run_id=run_id, info={"keep": True, "fp": fp, "seed": seed}, wait=0)
     start.create_lock_file()
     start.take_lock()
@@ -514,7 +513,7 @@ def test_a_resumed_run_counts_exactly_only_with_the_recorded_fp_and_seed(
     assert outcome.exit_code == 0
 
 
-# ---------------------------------------------------------------------- signals at an exact moment (20 G3)
+# ---------------------------------------------------------------------- signals at an exact moment
 
 
 def test_a_sigterm_before_the_child_starts_nothing(make_run: Callable[..., Run], java: Java) -> None:
@@ -543,7 +542,7 @@ def test_a_second_sigint_during_the_summary_changes_nothing(make_run: Callable[.
     assert java.signals() == ["SIGTERM"]
 
 
-# ---------------------------------------------------------------------- the checkpoint deferral (D52, R2)
+# ---------------------------------------------------------------------- the checkpoint deferral
 
 
 @dataclasses.dataclass
@@ -637,7 +636,7 @@ def test_the_waiting_lines() -> None:
     )
 
 
-# ---------------------------------------------------------------------- closed stdout (D58) and the stderr tail
+# ---------------------------------------------------------------------- closed stdout and the stderr tail
 
 
 def test_a_broken_pipe_in_the_reporter_passes_through_and_keeps_the_checkpoint(
@@ -666,7 +665,7 @@ HELPER = Path(__file__).with_name("closed_pipe_child.py")
     "raw",
     [
         False,
-        pytest.param(True, marks=pytest.mark.skipif(not hasattr(select, "poll"), reason="D58: no poll")),
+        pytest.param(True, marks=pytest.mark.skipif(not hasattr(select, "poll"), reason="no poll on this platform")),
     ],
 )
 def test_a_reader_that_went_away_stops_tlc_with_141(isolated: Isolated, java: Java, raw: bool) -> None:
@@ -715,7 +714,7 @@ def test_the_stderr_tail_holds_the_last_50_lines(make_run: Callable[..., Run], j
     assert len(run.reporter.stderr_lines) == 80
 
 
-# ---------------------------------------------------------------------- non-UTF-8 output (R3)
+# ---------------------------------------------------------------------- non-UTF-8 output
 
 
 def test_invalid_utf8_completes_with_the_lines_intact(make_run: Callable[..., Run], java: Java) -> None:

@@ -1,4 +1,4 @@
-"""The generated command-line reference does not drift, and every command has a description (design 23 C5)."""
+"""The generated command-line reference does not drift, and every command has a description."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_reference_matches_the_app(isolated: Isolated, request: pytest.FixtureRe
 
 
 def test_every_command_has_help() -> None:
-    """Row P5: a one-line description beside every command, and each option of tlc described."""
+    """Kept from 0.8: a one-line description beside every command, and each option of tlc described."""
     root = typer.main.get_command(tlaup.cli.app)
     missing = []
     for path, command in _walk(root, ()):

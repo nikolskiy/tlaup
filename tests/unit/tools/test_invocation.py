@@ -1,4 +1,4 @@
-"""`resolve_tool_invocation` and `build_tool_command` (design 21, head and S1 step 7; 11 R11).
+"""`resolve_tool_invocation` and `build_tool_command`.
 
 Real files under `tmp_path`, a stand-in `get_build` that counts its calls and returns a `Build` made with chosen
 capabilities, the fake `java` whose log shows whether Java was started at all, and a fixed clock for the registry.
@@ -248,8 +248,9 @@ def test_repl_has_no_spec_no_folder_and_the_paths_of_a_run_with_no_project_root(
     assert inv.classpath == (alpha / "modules", alpha / "classes", world.build.jar)
 
 
-def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13(world: World) -> None:
-    """S13 (11 R10 rule 4) for SANY; pcal takes the tool jar alone whatever the folders hold, `loose` is no root."""
+def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folders(world: World) -> None:
+    """A spec with no project root adds nothing of the working folder's, for SANY; pcal takes the tool jar alone
+    whatever the folders hold, `loose` is no root."""
     (world.cwd / "classes").mkdir()
     (world.cwd / "lib").mkdir()
     (world.cwd / "lib" / "leak.jar").write_bytes(b"jar")
@@ -263,8 +264,9 @@ def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folde
         assert build_tool_command(inv).system_properties == ()
 
 
-def test_sany_with_the_spec_in_spec_takes_the_working_folders_row_s13_control(world: World) -> None:
-    """The control of S13: with the spec in `spec/` the working folder is the root, so the test above can fail."""
+def test_sany_with_the_spec_in_spec_takes_the_working_folders_control(world: World) -> None:
+    """The control of the test above: with the spec in `spec/` the working folder is the root, so the test above can
+    fail."""
     (world.cwd / "classes").mkdir()
     (world.cwd / "lib").mkdir()
     (world.cwd / "lib" / "leak.jar").write_bytes(b"jar")

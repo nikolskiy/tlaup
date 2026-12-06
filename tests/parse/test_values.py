@@ -1,8 +1,8 @@
-"""``parse_value`` on each form, the roadmap's two defects, the golden value and the raw cases (design 10 P7).
+"""``parse_value`` on each form, 0.8's two defects, the golden value and the raw cases.
 
-The values here are single TLA+ values given to ``parse_value``, which 01 T12 rule 3 lets a test type. The one
-multi-line value TLC wrapped, ``log`` in ``violation``, is read from the captures on both builds. Together these
-are the test of preserved-behaviour row R28.
+The values here are single TLA+ values given to ``parse_value``, which a test may type (only tool output must come from
+captures). The one multi-line value TLC wrapped, ``log`` in ``violation``, is read from the captures on both builds.
+Together these hold 0.8's behaviour: a value is parsed into its structure, or kept as raw text.
 """
 
 from __future__ import annotations
@@ -117,12 +117,12 @@ def test_node_text_is_its_source_span() -> None:
 
 
 def test_function_is_not_its_first_key() -> None:
-    """Roadmap defect: ``(a :> 1 @@ b :> 2)`` parsed to ``a``."""
+    """A defect of 0.8: ``(a :> 1 @@ b :> 2)`` parsed to ``a``."""
     assert parse_value("(a :> 1 @@ b :> 2)") == fun((m("a"), i(1)), (m("b"), i(2)))
 
 
 def test_wrapped_value_parses_as_on_one_line() -> None:
-    """Roadmap defect: a value TLC wraps over several lines always fell back to raw text."""
+    """A defect of 0.8: a value TLC wraps over several lines always fell back to raw text."""
     one_line = '<<[op |-> "add", key |-> "alpha"], [op |-> "del", key |-> "beta"]>>'
     wrapped = '<< [ op |-> "add",\n     key |-> "alpha" ],\n   [ op |-> "del",\n     key |->\n         "beta" ] >>'
     parsed = parse_value(wrapped)
@@ -131,7 +131,7 @@ def test_wrapped_value_parses_as_on_one_line() -> None:
 
 
 def log_of_last_state(path: Path) -> str:
-    """The text of ``log`` in the last state of the file, cut out as package 13's trace parser would.
+    """The text of ``log`` in the last state of the file, cut out as the trace parser would.
 
     From the last line starting ``/\\ log = `` to the line before the next ``/\\ `` line or the blank line that
     ends the state, with the prefix removed and the line endings kept.

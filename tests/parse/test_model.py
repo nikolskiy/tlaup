@@ -1,7 +1,7 @@
-"""The result model of ``tlaup_parse`` (design 10 P3, package 09): the dictionary form, defaults and readers.
+"""The result model of ``tlaup_parse`` : the dictionary form, defaults and readers.
 
 The messages here are built from made-up lines on purpose: real output is tested against the captures by the
-framing and parser packages (01 T12 rule 3).
+framing and parser tests, by the testing rule that tool output is read from captures, never typed.
 """
 
 from __future__ import annotations
@@ -410,7 +410,7 @@ def test_event_union_has_the_twenty_members() -> None:
     assert all(getattr(tlaup_parse, name) is member for name, member in zip(names, members, strict=True))
 
 
-# Each event's fields, in order, as package 09's code block gives them.
+# Each event's fields, in order: the events are a published shape, so a change here is deliberate.
 EVENT_FIELDS = {
     "VersionSeen": ["message", "tool"],
     "ModeSeen": ["message", "mode", "workers"],

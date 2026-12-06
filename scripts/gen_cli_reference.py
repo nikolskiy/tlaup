@@ -1,4 +1,4 @@
-"""Write docs/reference/cli.md, the command-line reference, from the Typer app (design 23 C5).
+"""Write docs/reference/cli.md, the command-line reference, from the Typer app.
 
 Run it with ``uv run poe docs-cli``. Only ``typer.main.get_command`` and the public attributes of the
 commands it returns are used, so the text depends on the help strings and nothing else: not on the terminal,

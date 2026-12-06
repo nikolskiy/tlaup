@@ -1,4 +1,4 @@
-"""The order of builds and the lookup among installed builds (design 12 V2, 02 X3, X4). No file times anywhere."""
+"""The order of builds and the lookup among installed builds. No file times anywhere."""
 
 from __future__ import annotations
 
@@ -199,7 +199,7 @@ def recorded_releases() -> list[Release]:
     return [parse_release(item, url="recording") for item in recorded_list()]
 
 
-def test_the_recorded_list_in_shuffled_order_gives_one_order_and_one_stable_row_t6() -> None:
+def test_the_recorded_list_in_shuffled_order_gives_one_order_and_one_stable() -> None:
     recorded = recorded_releases()
     assert len(recorded) == 17
     order = [r.tag for r in sorted(recorded, key=lambda r: name_key(r.tag))]
@@ -232,7 +232,7 @@ def test_a_release_candidate_is_below_its_final_release() -> None:
     assert stable_of([release("v1.5.0"), release("v1.5.0rc1")]) == release("v1.5.0")
 
 
-def test_a_list_with_only_prereleases_has_no_stable_row_t7() -> None:
+def test_a_list_with_only_prereleases_has_no_stable() -> None:
     assert stable_of([release("v1.8.0", prerelease=True), release("rolling", prerelease=True)]) is None
     assert stable_of([]) is None
 

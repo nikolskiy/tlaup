@@ -1,8 +1,8 @@
-"""Running the real tools from the integration tests: through the Python API, and tlaup as a real process (01 T9).
+"""Running the real tools from the integration tests: through the Python API, and tlaup as a real process.
 
-The API forms are the ones T9 names (``run_tlc`` with a ``CollectingReporter``, ``run_sany``, ``run_pcal``), driven
+The API forms (``run_tlc`` with a ``CollectingReporter``, ``run_sany``, ``run_pcal``), driven
 through the same preflight the commands use; the real-process form is for a command that passes the terminal through
-or a signal that must reach a process (T5's situations 1 and 3). Every function reads the environment the isolation
+or a signal that must reach a process. Every function reads the environment the isolation
 fixture built, as the commands would.
 """
 
@@ -82,7 +82,7 @@ def run_live_tlc(
 ) -> Live:
     """The preflight, the command builder and ``run_tlc`` with a ``CollectingReporter``, as ``tlaup tlc`` runs them.
 
-    The test has entered ``cwd`` already (the JVM starts in the working folder, D34).
+    The test has entered ``cwd`` already (the JVM starts in the working folder).
     """
     env = dict(os.environ)
     request = TlcRequest(
@@ -170,7 +170,7 @@ class Finished:
 
 def run_tlaup(args: Sequence[str], *, stdin: bytes = b"", timeout: float = PROCESS_SECONDS) -> Finished:
     """``python -m tlaup ARGS`` as a real process in the working folder, with the isolation fixture's environment
-    and SIGINT at its default (T5); stdin given, stdout and stderr captured. Killed by its pid after ``timeout``."""
+    and SIGINT at its default; stdin given, stdout and stderr captured. Killed by its pid after ``timeout``."""
     process = start(
         [sys.executable, "-m", "tlaup", *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
@@ -204,10 +204,10 @@ def facts_failures(case: str, line: str, result: RunResult) -> list[str]:
     return failures
 
 
-# --- tlaup as a real process that a test signals, and the JVM it started (package 52b) -------------------------
+# --- tlaup as a real process that a test signals, and the JVM it started ----------------------------------------------
 
 WAIT_SECONDS = 60.0  # a condition a test waits for (TLC's folder, the JVM, the end) that has not come by then fails it
-GONE_SECONDS = 5.0  # D51 and 11 R6: no JVM tlaup started is alive this long after tlaup has ended
+GONE_SECONDS = 5.0  # The lifeline: no JVM tlaup started is alive this long after tlaup has ended
 
 
 def alive(pid: int) -> bool:
@@ -219,7 +219,7 @@ def wait_until(
     condition: Callable[[], T | None], *, what: str, timeout: float = WAIT_SECONDS, ended: Callable[[], bool] = bool
 ) -> T:
     """Poll ``condition`` until it gives a value other than None or false; fail naming ``what`` after ``timeout``,
-    or as soon as ``ended()`` is true and the condition still does not hold (T12 rule 5: a condition, never a time)."""
+    or as soon as ``ended()`` is true and the condition still does not hold (a condition, never a time)."""
     deadline = time.monotonic() + timeout
     while True:
         stopped = ended()
@@ -253,7 +253,7 @@ def run_folders(paths: AppPaths) -> list[Path]:
 
 
 def tlc_folder(paths: AppPaths) -> Path | None:
-    """TLC's timestamped folder in the one run folder, once TLC has made it: the moment a test may signal (52)."""
+    """TLC's timestamped folder in the one run folder, once TLC has made it: the moment a test may signal."""
     for folder in run_folders(paths):
         made = sorted(entry for entry in folder.iterdir() if entry.is_dir())
         if made:
@@ -263,7 +263,7 @@ def tlc_folder(paths: AppPaths) -> Path | None:
 
 @dataclass
 class Running:
-    """tlaup started as a real process with SIGINT at its default (T5), stdout and stderr going to files."""
+    """tlaup started as a real process with SIGINT at its default, stdout and stderr going to files."""
 
     process: subprocess.Popen[bytes]
     stdout_file: Path
@@ -277,7 +277,7 @@ class Running:
         return self.process.poll() is not None
 
     def send(self, number: int) -> None:
-        """To the tlaup process alone, not its group (11 R2: the signal goes to tlaup)."""
+        """To the tlaup process alone, not its group (the signal goes to tlaup)."""
         os.kill(self.process.pid, number)
 
     def stdout(self) -> str:

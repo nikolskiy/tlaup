@@ -1,8 +1,8 @@
-"""Running SANY and routing what it prints (design 21 S1, decisions D9, D29, D30 and D55).
+"""Running SANY and routing what it prints (floor plan: docs/architecture/other-tools.md).
 
-Domain code returns values and does not print (00): the command gives the run a sink to print through, as the runner
-gives the reporter its events. The run reads SANY's two streams through one pipe, feeds each line to one
-`SanyParser` and routes it by the class the parser gave it; nothing here matches SANY's text.
+Domain code returns values and does not print: the command gives the run a sink to print through, as the runner gives
+the reporter its events. The run reads SANY's two streams through one pipe, feeds each line to one `SanyParser` and
+routes it by the class the parser gave it; nothing here matches SANY's text.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from tlaup.tools.invocation import ToolInvocation
     from tlaup_parse import Diagnostic, SanyResult, SanyStep
 
-ERROR_CODE = 150  # a spec with an error, the number tlc exits with for the same spec (D29, D55)
+ERROR_CODE = 150  # a spec with an error, the number tlc exits with for the same spec
 
 _CHATTER = frozenset({SanyLineClass.BANNER, SanyLineClass.PROGRESS})
 _NOTHING = frozenset(
@@ -37,10 +37,10 @@ _NOTHING = frozenset(
 
 class SanySink(Protocol):
     def chatter(self, line: str) -> None:
-        """BANNER and PROGRESS: stderr, as SANY wrote it (D30)."""
+        """BANNER and PROGRESS: stderr, as SANY wrote it."""
 
     def other(self, line: str) -> None:
-        """OTHER: stdout, as SANY wrote it (D9)."""
+        """OTHER: stdout, as SANY wrote it."""
 
     def diagnostic(self, diagnostic: Diagnostic) -> None:
         """One completed diagnostic, its file already filled in."""
@@ -57,7 +57,7 @@ def sany_exit_code(process: ProcessOutcome, result: SanyResult) -> int:
     """The launcher's code when a signal or a closed pipe stopped the run; else 150 for any error; else SANY's own.
 
     SANY says 0 for semantic errors and 255 for parse errors, so its code cannot tell a spec with errors from one
-    without (D29). A warning alone changes nothing. No ``-error-codes`` is added, on either build.
+    without. A warning alone changes nothing. No ``-error-codes`` is added, on either build.
     """
     if process.stopped_by is not None or process.stopped_for_closed_pipe:
         return process.exit_code
@@ -94,7 +94,7 @@ def run_sany(
         line_class = step.line_class
         if line_class in _CHATTER:
             sink.chatter(line)
-        elif line_class not in _NOTHING:  # OTHER, and any class added later (D9)
+        elif line_class not in _NOTHING:  # OTHER, and any class added later
             sink.other(line)
         give(step)
 

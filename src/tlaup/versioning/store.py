@@ -1,4 +1,4 @@
-"""The tool store: installed builds, the pin and the store lock (design 12 V1, V2, V11).
+"""The tool store: installed builds, the pin and the store lock.
 
 The only code that composes a build's folder name or reads ``build.json``. Reads never lock;
 every mutation requires the caller to hold the store lock and checks that it does. The step
@@ -40,7 +40,7 @@ TMP = ".tmp"
 LOCK = ".lock"
 STABLE = "stable"
 ID_DIGITS = 12
-LOCK_FILE_AGE = timedelta(hours=1)  # a lock file under .tmp/ with no folder is removed after this (V11)
+LOCK_FILE_AGE = timedelta(hours=1)  # a lock file under .tmp/ with no folder is removed after this
 
 _UNSAFE = re.compile(r"[^A-Za-z0-9._]")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -48,7 +48,7 @@ _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 @dataclass(frozen=True)
 class Source:
-    kind: str  # "github-release" in the first wave
+    kind: str  # "github-release", the only kind so far
     url: str  # the asset's download address as the release gave it; never a redirect's signed address
     asset_id: int | None
     asset_updated_at: str | None
@@ -198,7 +198,7 @@ def _read_build(folder: Path) -> Build | None:
 
 
 def _try_lock(lock: filelock.FileLock, timeout: float) -> bool:
-    """Never wait without a timeout (V11): a second lock object in one thread would then raise RuntimeError."""
+    """Never wait without a timeout: a second lock object in one thread would then raise RuntimeError."""
     try:
         lock.acquire(timeout=max(timeout, 0.0))
     except filelock.Timeout:
@@ -207,7 +207,7 @@ def _try_lock(lock: filelock.FileLock, timeout: float) -> bool:
 
 
 class TmpFolder:
-    """A folder under ``.tmp/`` and the lock file beside it (V11), held by the tlaup that owns the folder."""
+    """A folder under ``.tmp/`` and the lock file beside it, held by the tlaup that owns the folder."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -256,7 +256,7 @@ class ToolStore:
     # ------------------------------------------------------------------ reads: no lock
 
     def builds(self) -> list[Build]:
-        """Every folder that holds a jar and a readable ``build.json``, sorted by 02 X4."""
+        """Every folder that holds a jar and a readable ``build.json``, sorted by the version order."""
         try:
             entries = list(self._root.iterdir())
         except FileNotFoundError:
@@ -267,7 +267,7 @@ class ToolStore:
         return sorted(found, key=sort_key)
 
     def leftovers(self) -> list[Path]:
-        """Every entry directly under the tool folder that is not a build and not the store's own (V1), by name.
+        """Every entry directly under the tool folder that is not a build and not the store's own, by name.
 
         A folder tlaup cannot read as a build may belong to a newer tlaup, so it is reported and never removed.
         Reads only; no lock.
@@ -283,7 +283,7 @@ class ToolStore:
         return sorted(found, key=lambda entry: entry.name)
 
     def find(self, spec: VersionSpec) -> list[Build]:
-        """The installed builds a spec names, newest first; empty when none (V2)."""
+        """The installed builds a spec names, newest first; empty when none."""
         builds = self.builds()
         if spec.name is None:
             found = builds
@@ -323,7 +323,7 @@ class ToolStore:
         raise self._missing(pin, builds)
 
     def _missing(self, pin: str, builds: list[Build]) -> PinnedBuildMissing:
-        """11 R11 step 3: the printed form and the name when the record is still there; the bare words if not."""
+        """For the preflight: the printed form and the name when the record is still there; the bare words if not."""
         folder = self._root / pin
         record = _read_record(folder) if folder.parent == self._root and pin not in {".", "..", TMP} else None
         if record is None:
@@ -367,7 +367,7 @@ class ToolStore:
         if not self._lock.is_locked:
             raise InternalError(f"{action} needs the store lock, which this tlaup does not hold")  # noqa: TRY003
 
-    # ------------------------------------------------------------------ temporary folders (V11)
+    # ------------------------------------------------------------------ temporary folders
 
     def new_tmp(self) -> TmpFolder:
         return TmpFolder(self._tmp / uuid.uuid4().hex)
@@ -411,7 +411,7 @@ class ToolStore:
 
     # ------------------------------------------------------------------ mutations: the caller holds the lock
 
-    def add(  # noqa: PLR0913 (the design's signature, 12 V1)
+    def add(  # noqa: PLR0913 (each argument is needed)
         self, jar: Path, info: JarInfo, *, name: str, prerelease: bool, source: Source, repair: bool = False
     ) -> Build:
         """Move the temporary folder holding ``jar`` into the store, or return the build already there.
@@ -523,7 +523,7 @@ class ToolStore:
 
 
 def _stable(builds: list[Build]) -> list[Build]:
-    """The builds of the highest-numbered name recorded as not prereleases (02 X4); empty if there are none."""
+    """The builds of the highest-numbered name recorded as not prereleases; empty if there are none."""
     released = [build for build in builds if not build.prerelease and version_key(build.name) is not None]
     if not released:
         return []

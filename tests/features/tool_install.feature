@@ -1,9 +1,8 @@
 Feature: Installing TLA+ tools builds
   "tool install" looks the release up fresh, downloads and checks its jar, and adds it to the store; "already
-  there" is the same name and the same bytes, and the first build installed is pinned (design 12 V12, V5, V7,
-  02 X3, 23 C2, 13 J3, 14 F3). The request counts cover the last run, the jar's download included.
+  there" is the same name and the same bytes, and the first build installed is pinned. The request counts cover the last run, the jar's download included.
 
-  # V12's table, row by row
+  # Install, case by case
 
   Scenario: A name with no build installed is downloaded, installed and pinned
     Given GitHub answers from "releases"
@@ -279,7 +278,7 @@ Feature: Installing TLA+ tools builds
       | tlaup tool install --force 2026.11.15.002146 |
       | tlaup tool upgrade 2026.11.15.002146      |
 
-  # What is not a version (02 X3, 23 C2, 12 V6)
+  # What is not a version
 
   Scenario: latest is refused, naming the stable release of the cached list
     Given GitHub answers from "releases"
@@ -333,7 +332,7 @@ Feature: Installing TLA+ tools builds
       """
     And GitHub answers from "releases"
     And GitHub answers 403 to "https://ghe.example.org/api/v3/repos/tlaplus/tlaplus/releases/tags/v1.7.4"
-    And the environment variable "GH_TOKEN" is "token-of-the-test-29a"
+    And the environment variable "GH_TOKEN" is "token-of-the-test"
     When I run "tlaup tool install v1.7.4"
     Then the exit code is 5
     And stderr contains "https://ghe.example.org/api/v3/repos/tlaplus/tlaplus/releases/tags/v1.7.4 answered 403"
@@ -341,11 +340,11 @@ Feature: Installing TLA+ tools builds
     And no request carried a token to "ghe.example.org"
 
   Scenario: The token is never printed, under --debug either
-    Given the environment variable "GH_TOKEN" is "token-of-the-test-29a"
+    Given the environment variable "GH_TOKEN" is "token-of-the-test"
     And GitHub answers from "releases"
     And GitHub answers 401 to "/releases/tags/rolling"
     When I run "tlaup --debug tool install rolling"
     Then the exit code is 5
     And stderr contains "Traceback"
-    And stderr does not contain "token-of-the-test-29a"
-    And stdout does not contain "token-of-the-test-29a"
+    And stderr does not contain "token-of-the-test"
+    And stdout does not contain "token-of-the-test"

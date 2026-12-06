@@ -1,4 +1,4 @@
-"""The TLC command line, built from a TlcInvocation: the only place its flags are assembled (design 20 G1).
+"""The TLC command line, built from a TlcInvocation: the only place its flags are assembled.
 
     <java> [-javaagent:<lifeline jar>=pid=<tlaup's pid>] -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8
            -Dstderr.encoding=UTF-8 <jvm options> -DTLA-Library=<dirs> [-Dtlc2.overrides.TLCOverrides=<classes>]
@@ -6,7 +6,7 @@
            [-tool] [-metadir <dir>] [-noGenerateSpecTE] [-workers <w>] [-coverage 1] [-fp <n>] [-seed <n>]
            [-config <cfg>] <extra args> <absolute spec>
 
-The lifeline and the three encoding options are added by `JavaInvocation.argv()` (decisions D51 and D56), not here.
+The lifeline and the three encoding options are added by `JavaInvocation.argv()`, not here.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ OVERRIDES_PROPERTY = "tlc2.overrides.TLCOverrides"
 
 
 def build_tlc_command(inv: TlcInvocation) -> JavaInvocation:
-    """The Java command of a TLC run. Pure: reads no disk and no environment; `cwd` stays None (D34)."""
+    """The Java command of a TLC run. Pure: reads no disk and no environment; `cwd` stays None."""
     properties: list[tuple[str, str]] = []
     if inv.tla_library:
         properties.append((TLA_LIBRARY_PROPERTY, os.pathsep.join(str(folder) for folder in inv.tla_library)))

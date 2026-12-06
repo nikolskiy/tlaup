@@ -1,10 +1,10 @@
 Feature: Adding, listing and removing Java modules
   "module add" builds a folder in a temporary folder and registers it under the folder's name; "module list"
   shows the registered modules and their build times in UTC; "module remove" deletes one; "module dir" prints
-  the folder (design 13 M1 to M3, 14 F2, F8, 23 C1). The compiler is the fake javac, which copies prepared
+  the folder. The compiler is the fake javac, which copies prepared
   class files for the sources it is given.
 
-  # M1: module names
+  # Module names
 
   Scenario Outline: A name that would leave the modules folder is refused and nothing is deleted: <name>
     Given the build "v1.7.4" is installed and pinned
@@ -81,7 +81,7 @@ Feature: Adding, listing and removing Java modules
     And the registered modules are:
       | module |
 
-  # M2: the build in a temporary folder
+  # The build in a temporary folder
 
   Scenario: The first add compiles the Java sources and registers the module
     Given the build "rolling" is installed and pinned
@@ -213,7 +213,7 @@ Feature: Adding, listing and removing Java modules
     And I run "tlaup module remove Queue"
     Then the exit code is 4
 
-  # M3: the javac check and the service file
+  # The javac check and the service file
 
   Scenario: A javac older than the release is refused, and nothing is compiled
     Given the build "v1.7.4" is installed and pinned
@@ -234,7 +234,7 @@ Feature: Adding, listing and removing Java modules
     Then the exit code is 0
     And javac was started with "11"
 
-  # R7: the check before a run, at the moment the module is added
+  # The override check before a run, at the moment the module is added
 
   Scenario: A class that the pinned build will not load is warned about when the module is added
     Given the build "v1.7.4" is installed and pinned
@@ -274,7 +274,7 @@ Feature: Adding, listing and removing Java modules
     When I run "tlaup module add NoIndex"
     Then stderr matches the expected file "module_add/no-index.txt"
 
-  # C1, F8: list and dir
+  # list and dir
 
   Scenario: The registered modules are listed in name order with their build time in UTC
     Given the module "Queue" is registered

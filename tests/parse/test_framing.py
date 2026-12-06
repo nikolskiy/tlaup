@@ -1,7 +1,7 @@
-"""Framing over the golden and synthetic files: the exact rebuild and the shapes of design 10 P4 (01 T3).
+"""Framing over the golden and synthetic files: the exact rebuild and the framing shapes.
 
 Every file is read as the launcher hands it on (``drive.read_lines``) and fed one line per call to a new
-``Framer``. Nothing here types tool output (01 T12 rule 3): the lines come from the files.
+``Framer``. Nothing here types tool output: the lines come from the files.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ Item = Unframed | TlcMessage
 
 
 def without_ending(line: str) -> str:
-    """The line with a trailing ``\\r\\n`` or ``\\n`` removed, as P4 says the framer does."""
+    """The line with a trailing ``\\r\\n`` or ``\\n`` removed, as the framer does."""
     if line.endswith("\r\n"):
         return line[:-2]
     return line.removesuffix("\n")

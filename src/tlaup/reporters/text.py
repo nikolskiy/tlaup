@@ -1,8 +1,8 @@
-"""The pure text functions of the terminal reporter (design 22 O3) and of `tlaup sany` (21 S1).
+"""The pure text functions of the terminal reporter and of `tlaup sany`.
 
 Each takes values and returns strings or a Rich `Text`; none reads a file, a clock or the environment. The
 editor form of a diagnostic and the source excerpt under it are here, not in `terminal.py`, so that `tlaup sany`
-prints a diagnostic the same way without importing the reporter (S1, decision D66).
+prints a diagnostic the same way without importing the reporter.
 """
 
 from __future__ import annotations
@@ -27,13 +27,13 @@ if TYPE_CHECKING:
 
 
 def format_count(n: int, *, approximate: bool = False) -> str:
-    """``1,771,600``; ``about 1,771,600`` for a count that may be off (a resumed run, D54)."""
+    """``1,771,600``; ``about 1,771,600`` for a count that may be off (a resumed run)."""
     text = f"{n:,}"
     return f"about {text}" if approximate else text
 
 
 def format_path(path: Path | str, cwd: Path) -> str:
-    """The path relative to ``cwd`` when it is beneath it, else as given (absolute in a real run; S1)."""
+    """The path relative to ``cwd`` when it is beneath it, else as given (absolute in a real run)."""
     candidate = Path(path)
     if candidate.is_absolute() and candidate.is_relative_to(cwd):
         return str(candidate.relative_to(cwd))
@@ -41,7 +41,7 @@ def format_path(path: Path | str, cwd: Path) -> str:
 
 
 def progress_line(p: Progress) -> str:
-    """``44 states generated, 44 distinct, 35 on queue, diameter 4``; a count TLC gives as -1 is left out (P3)."""
+    """``44 states generated, 44 distinct, 35 on queue, diameter 4``; a count TLC gives as -1 is left out."""
     parts = []
     if p.generated >= 0:
         parts.append(f"{format_count(p.generated)} states generated")
@@ -72,7 +72,7 @@ def stats_line(s: FinalStats, *, approximate: bool) -> str:
 
 class AsPrinted:
     """One line as it stands: Rich's own printing of a `Text` expands each tab to spaces, which would change TLC's
-    lines (O3: "exactly as TLC printed it"); rendering the segments directly keeps a tab a tab, and the styles."""
+    lines exactly as TLC printed them; rendering the segments directly keeps a tab a tab, and the styles."""
 
     def __init__(self, line: Text) -> None:
         self.line = line
@@ -82,7 +82,7 @@ class AsPrinted:
         yield Segment.line()
 
 
-# --- Diagnostics: the editor form and the source excerpt (21 S1, D22, D66) ---------------------------------------
+# --- Diagnostics: the editor form and the source excerpt --------------------------------------------------------------
 
 _GUTTER = "  {number:>4} | "
 _EMPTY_GUTTER = "  " + " " * 4 + " | "
@@ -93,7 +93,7 @@ def _gutter(number: int) -> str:
 
 
 def source_excerpt(text: str, location: Location) -> list[str]:
-    """The lines of ``text`` around ``location``, with ``^`` marks under its columns (S1, decision D66).
+    """The lines of ``text`` around ``location``, with ``^`` marks under its columns, as 0.8 showed them.
 
     The two lines before the location's first line, that line, the marks, ``Error here: ...``, the rest of the
     location's lines, and the two lines after its last; nothing when the first line is not in ``text``.
@@ -128,7 +128,7 @@ def source_excerpt(text: str, location: Location) -> list[str]:
 
 
 def format_diagnostic(d: Diagnostic, *, cwd: Path, spec: Path, source_text: str | None) -> list[str]:
-    """The editor-form line, the source excerpt when ``source_text`` holds the location, then the details (S1).
+    """The editor-form line, the source excerpt when ``source_text`` holds the location, then the details.
 
     The path is the file SANY announced for the diagnostic's module, or the spec's own path when none was.
     """
@@ -141,7 +141,7 @@ def format_diagnostic(d: Diagnostic, *, cwd: Path, spec: Path, source_text: str 
     return lines
 
 
-# --- The result line (22 O3's table, decisions D54 and D63) -------------------------------------------------------
+# --- The result line: the verdict, then TLC's exit code and its meaning -----------------------------------------------
 
 DROPPED_CHECKPOINT = {
     "not-asked": "a checkpoint was not kept (use --keep to keep one)",
@@ -158,12 +158,12 @@ _NOT_CHECKED = {
 }
 _POSTCONDITION_CODE = 10
 _KEPT_CAPITALS = {"Java"}  # a name, not an acronym, that keeps its capital at the start of a meaning
-_HELP_CODE = 1  # what TLC exits with after `-help` (research 15)
+_HELP_CODE = 1  # what TLC exits with after `-help`
 
 
 def _meaning(code: int, result: RunResult) -> str:
-    """X1's sentence for the code, without its full stop and with a lower-case first letter unless the first word
-    is an acronym or `Java` (finding G5); code 10 after a false postcondition says so (O3)."""
+    """The exit-code table's sentence for the code, without its full stop and with a lower-case first letter unless the
+    first word is an acronym or `Java`; code 10 after a false postcondition says so."""
     if code == _POSTCONDITION_CODE and result.errors and result.errors[0].kind is ErrorKind.POSTCONDITION:
         return "a postcondition was false"
     sentence = describe_exit_status(code).meaning.removesuffix(".")
@@ -191,7 +191,7 @@ def _not_checked(result: RunResult) -> str:
 
 
 def result_line(outcome: RunOutcome, result: RunResult, elapsed: float) -> str:
-    """``Result: errors found (TLC exit code 12: an invariant was violated) in 0.7 s`` and the other rows of O3.
+    """``Result: errors found (TLC exit code 12: an invariant was violated) in 0.7 s`` and the other forms.
 
     ``elapsed`` is the reporter's own clock from ``start`` to ``finish``; TLC's own duration is used when it gave
     one, except for an interrupted run, which says how long it ran.
@@ -227,7 +227,7 @@ def result_line(outcome: RunOutcome, result: RunResult, elapsed: float) -> str:
     return f"Result: {line}"
 
 
-# --- The value diff (O2: kept, rewritten against Value) -----------------------------------------------------------
+# --- The value diff, kept from 0.8 and rewritten against Value --------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -252,7 +252,7 @@ def _find(text: str, part: str, start: int) -> int:
 def _children(value: Value) -> list[tuple[object, Value, int]]:
     """Each child with a key to match it by and its offset in ``value.text``, found in order.
 
-    ``Value`` keeps each node's text but no offsets (P7), so a child is looked for after the one before it, a
+    ``Value`` keeps each node's text but no offsets, so a child is looked for after the one before it, a
     record field after its name and ``|->``, a function's value after its key and ``:>``.
     """
     text = value.text
@@ -323,7 +323,7 @@ def _spans(old: Value, new: Value, base: int) -> list[tuple[int, int]]:
 
 
 def diff_values(old: Value | None, new: Value) -> ValueDiff:
-    """Whether ``new`` differs from ``old`` (``Value`` equality; a ``raw`` value compares as text, P7), and where.
+    """Whether ``new`` differs from ``old`` (``Value`` equality; a ``raw`` value compares as text), and where.
 
     With no value before (``None``) the whole value is new.
     """

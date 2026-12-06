@@ -1,4 +1,4 @@
-"""Running the REPL (design 21 S3, decisions D5, D29 and D60).
+"""Running the REPL (floor plan: docs/architecture/other-tools.md).
 
 The REPL is interactive: nothing is read or parsed, the child inherits tlaup's terminal and stays in tlaup's process
 group, so a Ctrl-C at the terminal reaches the REPL itself and tlaup's handler does nothing with it.

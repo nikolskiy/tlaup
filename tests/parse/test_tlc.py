@@ -1,8 +1,6 @@
-"""``TlcParser`` on synthetic files and on behaviour that is not a fact about one capture (design 10 P3, P4, P8;
-package 13).
+"""``TlcParser`` on synthetic files and on behaviour that is not a fact about one capture.
 
-Every file is driven as the runner drives it (``tests/parse/drive.py``). The tests of trace states, and the event
-orders that hold them, are package 13b's; the rest are 13a's. ``test_unknown_codes_*`` is inventory row R29's test:
+Every file is driven as the runner drives it (``tests/parse/drive.py``). ``test_unknown_codes_*`` holds 0.8's rule that
 the severity, not the code, decides whether a message is an error or a warning.
 """
 
@@ -62,7 +60,7 @@ def _outputs(events: list[Event]) -> list[str]:
     return [event.line for event in events if isinstance(event, OutputLine)]
 
 
-# --- Synthetic cases (P3, P4) ---------------------------------------------------------------------------------------
+# --- Synthetic cases --------------------------------------------------------------------------------------------------
 
 
 def test_a_cut_off_run_is_running_and_incomplete() -> None:
@@ -119,7 +117,7 @@ def test_the_leading_zero_end_marker_stays_in_the_open_message() -> None:
 
 def test_invalid_utf8_parses_with_the_replacement_character_kept() -> None:
     # Line 17 of the file (bytes FF FE) is SANY's "Semantic processing" line inside the 2220 to 2219 window, so
-    # the SANY parser uses it (class PROGRESS, design 10 P8) and it is no OutputLine; it is counted as used.
+    # the SANY parser uses it (class PROGRESS) and it is no OutputLine; it is counted as used.
     path = SYNTHETIC / "invalid-utf8.out"
     lines = read_lines(path)
     bad = lines[16].rstrip("\n")
@@ -133,7 +131,7 @@ def test_invalid_utf8_parses_with_the_replacement_character_kept() -> None:
 
 
 def test_invalid_utf8_keeps_the_replacement_character_in_the_value() -> None:
-    # Line 54 (the E9 byte) is in the note of log in trace state 2 (invalid-utf8.why); package 13b.
+    # Line 54 (the E9 byte) is in the note of log in trace state 2 (invalid-utf8.why).
     path = SYNTHETIC / "invalid-utf8.out"
     bad = read_lines(path)[53].rstrip("\n")
     assert "\ufffd" in bad
@@ -150,7 +148,7 @@ def test_invalid_utf8_keeps_the_replacement_character_in_the_value() -> None:
 
 
 def test_unknown_codes_are_kept_and_their_severity_decides_the_class() -> None:
-    # Inventory row R29. 9901 is severity 1, 9902 severity 3, 9903 severity 0 (unknown-code.why).
+    # Kept from 0.8: severity decides. 9901 is severity 1, 9902 severity 3, 9903 severity 0 (unknown-code.why).
     result, events = _drive(SYNTHETIC / "unknown-code.out")
     unknown = [(type(e).__name__, m.code) for e in events if (m := _message(e)) is not None and m.code not in CODES]
     assert sorted(unknown, key=lambda pair: pair[1]) == [
@@ -200,7 +198,7 @@ def _trace_events(events: list[Event]) -> list[tuple[str, int | None]]:
 
 @pytest.mark.parametrize("build", sorted(BUILDS))
 def test_the_assertion_trace_is_closed_before_the_related_message_after_it(build: str) -> None:
-    # Package 13b: 2132, 2121, three states, then 2103, which closes the trace (P5).
+    # 2132, 2121, three states, then 2103, which closes the trace.
     _, events = _drive(BUILDS[build] / "assertion-failure.out")
     assert _trace_events(events) == [
         ("ErrorOpened", 2132),
@@ -213,7 +211,7 @@ def test_the_assertion_trace_is_closed_before_the_related_message_after_it(build
 
 @pytest.mark.parametrize("build", sorted(BUILDS))
 def test_the_back_to_state_message_closes_the_liveness_trace(build: str) -> None:
-    # Package 13b: 2116, 2264, three states, 2122 (P5).
+    # 2116, 2264, three states, 2122.
     result, events = _drive(BUILDS[build] / "liveness-back-to-state.out")
     assert _trace_events(events) == [
         ("ErrorOpened", 2116),
@@ -228,7 +226,7 @@ def test_the_back_to_state_message_closes_the_liveness_trace(build: str) -> None
 
 @pytest.mark.parametrize("build", sorted(BUILDS))
 def test_each_trace_of_a_continued_run_is_closed_before_the_next_error(build: str) -> None:
-    # Package 13b: with -continue every error has its own 2121 and states (P5).
+    # With -continue every error has its own 2121 and states.
     result, events = _drive(BUILDS[build] / "multi-error-continue.out")
     order = _trace_events(events)
     opened = [i for i, (name, _) in enumerate(order) if name == "ErrorOpened"]
@@ -292,7 +290,7 @@ def test_recovery_gives_the_two_numbers_and_sets_resumed(build: str) -> None:
     assert result.resumed
 
 
-# --- Cases the design calls "not seen" (package 13): no raise, every message carried ------------------------------
+# --- Cases no capture shows: no raise, every message carried ----------------------------------------------------------
 
 
 def test_feeding_after_close_and_a_second_sany_window_lose_nothing() -> None:
@@ -300,7 +298,7 @@ def test_feeding_after_close_and_a_second_sany_window_lose_nothing() -> None:
     parser = TlcParser()
     _, first = _drive(path, parser)
     _, second = _drive(path, parser)
-    # The second 2220 opens no window: the SANY lines after it are the spec's output (P8, "shut for good").
+    # The second 2220 opens no window: the SANY lines after it are the spec's output (the window is shut for good).
     assert len(_outputs(second)) == parser.result.unframed_lines - parser.result.sany_lines_used
     assert _outputs(first) == []
     assert all(isinstance(e, OutputLine) or _message(e) is not None for e in second)
@@ -308,8 +306,8 @@ def test_feeding_after_close_and_a_second_sany_window_lose_nothing() -> None:
     assert not any(isinstance(e, Information) and e.message.code in (2220, 2219) for e in second)
 
 
-# Not-seen trace cases (package 13b). Their input is a capture with whole messages taken out, repeated or, for
-# one header, changed; nothing is typed (01 T12 rule 3).
+# Trace cases no capture shows. Their input is a capture with whole messages taken out, repeated or, for
+# one header, changed; nothing is typed.
 
 _START = re.compile(r"STARTMSG (?P<code>[0-9]+):")
 _END = re.compile(r"ENDMSG (?P<code>[0-9]+) ")
@@ -388,7 +386,7 @@ def test_stuttering_with_no_open_trace_is_shown_as_printed() -> None:
 
 
 def test_a_state_header_that_matches_no_pattern_is_shown_as_printed() -> None:
-    # The header of state 2 (v1.7.4:47) loses its colon, so neither header pattern of P5 matches.
+    # The header of state 2 (v1.7.4:47) loses its colon, so neither header pattern matches.
     lines = read_lines(BUILDS["v1.7.4"] / "violation.out")
     lines[46] = lines[46].replace(": <", " <", 1)
     result, events = _feed(lines)
@@ -400,7 +398,7 @@ def test_a_state_header_that_matches_no_pattern_is_shown_as_printed() -> None:
     assert result.unknown_messages == []
 
 
-# --- The header of a state (P5): the text inside the brackets, "" for -dfid --------------------------------------
+# --- The header of a state: the text inside the brackets, "" for -dfid ------------------------------------------------
 
 
 @pytest.mark.parametrize("build", sorted(BUILDS))

@@ -1,9 +1,9 @@
-"""The golden facts on live TLC runs (design 01 T3, T9; package 52).
+"""The golden facts on live TLC runs.
 
 Every case of the matched golden folder's ``cases.toml`` that a live run can reproduce runs through ``run_tlc`` with a
 ``CollectingReporter``, on a copy of ``golden/specs/`` in the work folder, and every fact of ``facts_for(case, line)``
 must hold for the live result. A fact that fails here and passes on the capture means upstream changed its output:
-the answer is a new capture, never a weaker fact or a new entry in ``LIVE_SKIP`` (T3, Risks).
+the answer is a new capture, never a weaker fact or a new entry in ``LIVE_SKIP``.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from tests.integration.conftest import Isolated
     from tests.integration.discovery import TestJar
 
-# The cases a live run cannot reproduce for a reason cases.toml does not carry, each with that reason (package 52),
+# The cases a live run cannot reproduce for a reason cases.toml does not carry, each with that reason,
 # keyed by (golden folder, case); ANY_BUILD for every build.
 ANY_BUILD = "*"
 LIVE_SKIP: dict[tuple[str, str], str] = {
@@ -35,17 +35,17 @@ LIVE_SKIP: dict[tuple[str, str], str] = {
     ),
 }
 
-# The keys of cases.toml that leave a case out of the live runs, with the reason (package 52, Context).
+# The keys of cases.toml that leave a case out of the live runs, with the reason.
 _NEEDS_JAVA = ("java_sources", "classpath")
 _NOT_REPRODUCIBLE = ("stopped", "recover_from")
 _OVERRIDE_PROPERTY = "-Dtlc2.overrides.TLCOverrides"
 
-# The roadmap's four (T9): a failing spec, a trace, a SANY error, a coverage run.
+# The four that must run live: a failing spec, a trace, a SANY error, a coverage run.
 NAMED = ("violation", "sany-semantic-error", "coverage")
 
 
 def left_out(golden: Path, name: str, table: dict[str, object]) -> str | None:
-    """Why a case does not run live, or None (package 52, "Which golden cases run live")."""
+    """Why a case does not run live, or None."""
     if "spec" not in table:
         return "no spec: run_tlc needs one"
     if table.get("plain"):
@@ -76,7 +76,7 @@ def test_case_live(live_case: tuple[TestJar, str], isolated: Isolated, monkeypat
     monkeypatch.chdir(cwd)
     metadir = isolated.work / "meta"
     args = [str(arg).replace("<metadir>", str(metadir)) for arg in table.get("args", [])]  # type: ignore[attr-defined]
-    workers = None if "-workers" in args else "1"  # the facts assume one worker where a case names none (08a)
+    workers = None if "-workers" in args else "1"  # the facts assume one worker where a case names none
     live = run_live_tlc(
         isolated.paths,
         build,

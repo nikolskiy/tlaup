@@ -1,5 +1,4 @@
-"""The REPL on a pseudo-terminal, its JVM carrying the lifeline agent (design 20 G3, last sentence of "The lifeline,
-with a real JVM"; 30 I2; package 52).
+"""The REPL on a pseudo-terminal, its JVM carrying the lifeline agent.
 
 The agent must not take stdin from the REPL: ``1+1`` typed into the terminal still shows ``2``. The jar comes from
 ``TLAUP_TEST_JARS``, found as the integration tests find theirs (``tests/integration/discovery.py``), and is copied
@@ -45,7 +44,7 @@ def test_repl_reads_the_terminal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("NO_COLOR", "1")
     monkeypatch.setenv("TLAUP_TOOL_REPOSITORY", "https://127.0.0.1:9/repos/tlaplus/tlaplus")  # no network
-    options = [f"-Duser.home={jvm / 'home'}", f"-Djava.io.tmpdir={jvm / 'tmp'}"]  # the JVM's own folders (01 T9)
+    options = [f"-Duser.home={jvm / 'home'}", f"-Djava.io.tmpdir={jvm / 'tmp'}"]  # the JVM's own folders
     monkeypatch.setenv("TLAUP_JAVA_OPTS", shlex.join(options))
     monkeypatch.chdir(tmp_path)
     install(AppPaths.from_env(os.environ), jars[0])
@@ -62,7 +61,7 @@ def test_repl_reads_the_terminal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         run.close()
         raise
     assert outcome.exit_code == 0, outcome.stdout
-    assert not any(home.iterdir()), sorted(home.rglob("*"))  # user.home is moved (01 T9)
+    assert not any(home.iterdir()), sorted(home.rglob("*"))  # user.home is moved
 
 
 def _end_input(run: TerminalRun) -> None:

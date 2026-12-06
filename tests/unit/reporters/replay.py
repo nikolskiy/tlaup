@@ -1,11 +1,10 @@
-"""Replays a golden TLC case through a real `TlcParser` into a `TerminalReporter` (design 22 O6, package 38).
+"""Replays a golden TLC case through a real `TlcParser` into a `TerminalReporter`.
 
 The case is read as the runner reads it (``tests/parse/drive.py``: binary, lines keep their newline, decoded as the
 launcher decodes). The folder SANY named in the capture's ``Parsing file`` lines is mapped to the case's folder
 under ``golden/specs/``, so the reporter reads the spec for the source excerpt and the coverage view as in a real
-run; ``map_folder=False`` leaves the lines as captured. Nothing in the output is normalised (01 T8): the fixed
-`RunInfo` and the clock, one second per call, are what keep it stable. Package 40 reuses this helper for the
-layout mode.
+run; ``map_folder=False`` leaves the lines as captured. Nothing in the output is normalised: the fixed
+`RunInfo` and the clock, one second per call, are what keep it stable. The layout mode's tests use it too.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ def specs_root() -> Path:
 
 
 class SecondClock:
-    """A clock that advances one second per call (O6)."""
+    """A clock that advances one second per call."""
 
     def __init__(self) -> None:
         self.calls = 0
@@ -57,7 +56,7 @@ class SecondClock:
 
 
 class EventClock:
-    """A clock that advances one second per event the replay hands over, whoever reads it (O6, layout mode): the
+    """A clock that advances one second per event the replay hands over, whoever reads it (layout mode): the
     frames a test draws do not move it."""
 
     def __init__(self) -> None:
@@ -79,7 +78,7 @@ def make_ui(
     stdout: Any = None,
     stderr: Any = None,
 ) -> tuple[Ui, io.StringIO, io.StringIO]:
-    """A `Ui` on two `StringIO` streams (O6); ``stdout`` and ``stderr`` replace them when given."""
+    """A `Ui` on two `StringIO` streams; ``stdout`` and ``stderr`` replace them when given."""
     out = io.StringIO() if stdout is None else stdout
     err = io.StringIO() if stderr is None else stderr
     ui = Ui(out, err, io.StringIO(), color=color, env={}, terminal=terminal, size=(width, height))
@@ -135,7 +134,7 @@ def load_case(build: str, name: str, *, map_folder: bool = True) -> Case:
     table = cases_of(folder)[name]
     lines = read_lines(folder / f"{name}.out")
     captured, file_name = _parsing_folder(lines)
-    # Research 28's captures keep no spec file; such a spec is named as SANY named it.
+    # The captures of override classes too new for Java 11 keep no spec file; such a spec is named as SANY named it.
     spec = specs_root() / (f"{table['spec']}.tla" if "spec" in table else (file_name or "spec.tla"))
     case_folder = spec.parent
     args = [str(arg) for arg in table.get("args", [])]
@@ -154,7 +153,7 @@ def load_case(build: str, name: str, *, map_folder: bool = True) -> Case:
 
 def make_run(case: Case, *, override_classes: tuple[str, ...] = ()) -> RunInfo:
     """A fixed `RunInfo`; a case whose arguments carry ``-workers`` passed them after ``--``, so tlaup does not know
-    the workers and the header leaves them out (O3)."""
+    the workers and the header leaves them out."""
     args = [str(arg) for arg in case.table.get("args", [])]
     return RunInfo(
         tool="tlc",
@@ -173,7 +172,7 @@ def make_run(case: Case, *, override_classes: tuple[str, ...] = ()) -> RunInfo:
 def make_outcome(case: Case, result: RunResult, **changes: Any) -> RunOutcome:
     """The outcome of the case's ``cases.toml``: its exit code, nothing stopped, nothing kept or dropped.
 
-    Two cases of research 2 recorded no exit code; their outcome has no TLC code (``tool_exit_code`` None), so
+    Two liveness captures recorded no exit code; their outcome has no TLC code (``tool_exit_code`` None), so
     the result line shows none rather than a guessed one.
     """
     code = None if "exit" not in case.table else int(case.table["exit"])
@@ -232,9 +231,9 @@ def replay(
     """Feed the case to a parser and its events to a reporter, then ``close()``'s events, the captured stderr,
     ``finish`` and ``close``; ``outcome`` changes fields of the `RunOutcome`.
 
-    Plain mode reads a `SecondClock`. Layout mode (package 40) draws no frame by itself (``refresh_thread=False``)
+    Plain mode reads a `SecondClock`. Layout mode draws no frame by itself (``refresh_thread=False``)
     and reads an `EventClock`, ticked after each event; a layout test also sets ``TERM`` and passes
-    ``terminal=True`` (O6, "Drawing without a terminal")."""
+    ``terminal=True``, so it draws without a terminal."""
     case = load_case(build, name, map_folder=map_folder)
     ui, out, err = make_ui(width=width, height=height, color=color, terminal=terminal, stdout=stdout)
     event_clock = EventClock() if mode == "layout" else None

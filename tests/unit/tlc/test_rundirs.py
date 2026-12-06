@@ -1,4 +1,4 @@
-"""Settle, the sweep, the visits, run_folder, list_runs and clean_runs (design 11 R6, "Unit (rundirs)"; 35a, 35b).
+"""Settle, the sweep, the visits, run_folder, list_runs and clean_runs.
 
 Real files under the test's folder, the injected clock of ``tests.clock`` and ages set with ``os.utime``.
 """
@@ -329,7 +329,7 @@ def test_a_kept_folder_records_kept_keep_ended_size_and_reason(runs: Path, clock
     assert settled.kept is not None
     data = record(start.path)
     assert data["kept"] is True
-    assert data["keep"] is True  # FC1
+    assert data["keep"] is True  # a kept folder is written as kept
     assert data["ended"] == "2026-11-15T10:01:00Z"
     assert data["reason"] == "TLC crashed (exit 255)"
     assert data["size"] == settled.kept.size
@@ -376,7 +376,7 @@ def test_an_incomplete_checkpoint_is_not_kept(runs: Path, clock: FakeClock, name
 
 def test_a_depth_first_run_cannot_be_resumed(runs: Path, clock: FakeClock) -> None:
     start = started(runs, clock, keep=True, tlc_args=["-dfid", "10"])
-    write_checkpoint(start.path, "Spec_0.fp.chkpt", "Spec.st.chkpt")  # a -dfid checkpoint has no queue (TU7)
+    write_checkpoint(start.path, "Spec_0.fp.chkpt", "Spec.st.chkpt")  # a -dfid checkpoint has no queue
     settled = start.entered().settle(outcome(130, stopped_by="int"))
     assert settled.kept is None
     assert settled.dropped == "depth-first"
@@ -516,7 +516,7 @@ def test_the_sweep_leaves_entries_whose_lock_another_process_holds(
 def test_a_sweep_visit_leaves_a_new_empty_lock_file_behind(runs: Path, clock: FakeClock) -> None:
     folder = runs / "pasted"
     folder.mkdir()
-    assert visit_sweep(runs, clock, "pasted")  # K1-7
+    assert visit_sweep(runs, clock, "pasted")  # the visit creates the lock file; the one-hour rule removes it later
     assert folder.is_dir()
     assert (runs / "pasted.lock").is_file()
 
@@ -638,7 +638,7 @@ def test_a_start_that_failed_at_its_own_lock_leaves_its_lock_file(runs: Path, cl
     assert (runs / "run0.lock").exists()
 
 
-# ---------------------------------------------------------------------- run_folder (package 35b)
+# ---------------------------------------------------------------------- run_folder
 
 
 @pytest.fixture
@@ -661,7 +661,7 @@ def everything_under(folder: Path) -> list[Path]:
 def test_run_folder_makes_its_folder_under_the_cache_and_nothing_beside_the_spec(
     project: Path, paths: AppPaths, clock: FakeClock
 ) -> None:
-    """Inventory row R7: TLC's -metadir is under tlaup's cache, so its state never lands in the project."""
+    """Kept from 0.8: TLC's -metadir is under tlaup's cache, so its state never lands in the project."""
     before = everything_under(project)
     inv = invocation_for(project, paths)
     with run_folder(inv, paths, clock.now, wait=0) as folder:
@@ -732,7 +732,7 @@ def test_recover_into_a_held_folder_is_refused_after_the_wait(
 def test_recover_into_a_held_folder_whose_states_are_missing_is_refused_too(
     project: Path, paths: AppPaths, clock: FakeClock, runs: Path
 ) -> None:
-    """Question Q9: the lock is taken whether or not the path itself exists."""
+    """The lock is taken whether or not the path itself exists."""
     old = held_old_folder(runs, clock)
     inv = invocation_for(project, paths, "-recover", str(old.path / "states"))
     with pytest.raises(FileOperationError, match="in use"), run_folder(inv, paths, clock.now, wait=0):
@@ -973,7 +973,7 @@ def test_clean_runs_with_no_runs_folder_removes_nothing(paths: AppPaths) -> None
 def test_a_folder_without_run_json_survives_a_sweep_and_a_plain_clean(
     runs: Path, clock: FakeClock, paths: AppPaths
 ) -> None:
-    """R9: a folder a pasted --show-command made has no run.json and is left by both."""
+    """A folder a pasted --show-command made has no run.json and is left by both."""
     folder = runs / "pasted"
     write_checkpoint(folder)
     sweep(paths, clock.now)
@@ -995,7 +995,8 @@ def resumed_and_kept_again(project: Path, paths: AppPaths, clock: FakeClock, run
 def test_a_resume_kept_again_with_other_values_records_none(
     project: Path, paths: AppPaths, clock: FakeClock, runs: Path
 ) -> None:
-    """D54: the checkpoint now holds the work of two -fp and -seed values, so no later resume is exact."""
+    """A resume makes counts approximate: the checkpoint now holds the work of two -fp and -seed values, so no later
+    resume is exact."""
     old = resumed_and_kept_again(project, paths, clock, runs, "-fp", "3", "-seed", "11")
     assert (record(old)["fp"], record(old)["seed"]) == (None, None)
     third = invocation_for(project, paths, "-fp", "3", "-seed", "11", "-recover", str(old / STATES), run_id="run2")

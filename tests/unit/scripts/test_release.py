@@ -1,4 +1,4 @@
-"""The questions and texts of scripts/release.py (design 30 L8). Its git, gh and uv steps are
+"""The questions and texts of scripts/release.py. Its git, gh and uv steps are
 proven by the first release; nothing here runs them."""
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
-"""The feature harness's helpers and the steps no scenario of package 18 uses (design 01 T5, T12 rule 10).
+"""The feature harness's helpers and the steps no scenario uses.
 
 Each step is called through its own step function, found by its text as pytest-bdd finds it, on a real
-``Scenario``; the fakes are started from the test as real children (no patching, T12 rule 2).
+``Scenario``; the fakes are started from the test as real children (no patching of our own code).
 """
 
 from __future__ import annotations
@@ -52,9 +52,7 @@ if TYPE_CHECKING:
     from tests.steps._scenario import Scenario
 
 TIMEOUT = 30
-POSIX_ONLY = pytest.mark.skipif(
-    os.name == "nt", reason="signals and process ids as POSIX has them; no Windows CI (D15)"
-)
+POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="signals and process ids as POSIX has them; no Windows CI")
 FAILED = pytest.fail.Exception
 UNIT_EXPECTED = Path(__file__).resolve().parent / "expected"
 
@@ -110,7 +108,7 @@ def read_lines(stream: Any, count: int) -> list[bytes]:
 
 
 def wait_for(condition: Any, what: str) -> None:
-    """Wait for a condition, never for an amount of time (T12 rule 5)."""
+    """Wait for a condition, never for an amount of time."""
     deadline = time.monotonic() + TIMEOUT
     while not condition():
         if time.monotonic() >= deadline:
@@ -130,7 +128,7 @@ def finish(proc: subprocess.Popen[bytes]) -> int:
                 stream.close()
 
 
-# The vocabulary: each form of T5 that package 18a owns finds exactly one step, the overlapping pairs included.
+# The vocabulary: each form finds exactly one step, the overlapping pairs included.
 
 GIVEN_FORMS = [
     'a spec "Violation" from the golden specs',
@@ -215,7 +213,7 @@ def test_each_then_form_finds_one_step(text: str) -> None:
     find_step("then", text)
 
 
-# Each When form of T5 that package 18 owns, with the one step function it must find.
+# Each When form, with the one step function it must find.
 WHEN_FORMS = {
     'I run "tlaup tlc Spec"': "i_run",
     'I run "tlaup tlc Spec --raw" as a process': "i_run_as_a_process",
@@ -298,7 +296,7 @@ def test_the_overlapping_pairs_choose_their_own_step() -> None:
     )
 
 
-# The store and GitHub steps of package 29: each form finds exactly one step, with its arguments.
+# The store and GitHub steps: each form finds exactly one step, with its arguments.
 
 STORE_FORMS = {
     ("given", 'the build "v1.7.4" is installed'): ("the_build_is_installed", {"spec": "v1.7.4", "pinned": None}),
@@ -363,7 +361,7 @@ def test_the_store_forms_do_not_take_each_others_text() -> None:
         assert not [c for c in contexts("given") if c.parser.is_matching(text)], text
 
 
-# The module steps of package 31, tried against the forms that share their words.
+# The module steps, tried against the forms that share their words.
 
 MODULE_FORMS = {
     ("given", 'the module "Queue" is registered'): ("the_module_is_registered", {"name": "Queue"}),
@@ -413,7 +411,7 @@ def test_steps_owned_by_later_packages_are_not_here() -> None:
         assert not [c for c in contexts(kind) if c.parser.is_matching(text)], text
 
 
-# The screen steps of package 40, tried against the terminal forms that share their words.
+# The screen steps, tried against the terminal forms that share their words.
 
 LAYOUT_FORMS = {
     ("then", "the terminal showed the layout"): ("the_terminal_showed_the_layout", {}),
@@ -539,7 +537,7 @@ def test_placeholders_expand_in_doc_strings(scenario: Scenario, isolated: Isolat
     assert text == f"home: {isolated.home}\nflow: {{a: 1}}"
 
 
-# Rule 10's two refusals
+# The in-process step's two refusals
 
 
 @pytest.mark.parametrize("name", ["PYTHONIOENCODING", "LC_ALL"])
@@ -1064,7 +1062,7 @@ def test_the_java_process_has_exited_waits_for_an_orphan(scenario: Scenario, fak
     then(scenario, "the java process has exited")
 
 
-# The real-process runner (package 18b), with small programs as argv
+# The real-process runner, with small programs as argv
 
 
 def py(code: str, *args: str | Path) -> list[str]:
@@ -1313,10 +1311,10 @@ def test_a_process_that_ends_before_java_runs_fails_the_wait(scenario: Scenario)
         start_and_signal(scenario, py("print('bye')"), "SIGTERM", "running")
 
 
-# The terminal runner (package 18b): Linux and macOS
+# The terminal runner: Linux and macOS
 
 
-PTY_ONLY = pytest.mark.skipif(os.name == "nt", reason="no pty on Windows; no Windows CI (D15)")
+PTY_ONLY = pytest.mark.skipif(os.name == "nt", reason="no pty on Windows; no Windows CI")
 
 
 @PTY_ONLY
@@ -1365,7 +1363,7 @@ def test_feed_until_fails_with_the_last_screen(scenario: Scenario) -> None:
 @PTY_ONLY
 def test_ctrl_c_once_java_has_begun_its_checkpoint(scenario: Scenario, fakes: Fakes, tmp_path: Path, reap: Any) -> None:
     release = declare_checkpoint(scenario)
-    # The fake in a group of its own, as tlaup starts a parsed run's JVM (D60): the Ctrl-C reaches the child alone.
+    # The fake in a group of its own, as tlaup starts a parsed run's JVM: the Ctrl-C reaches the child alone.
     result = ctrl_c_at_checkpoint(scenario, child(fakes, "hold", release, tmp_path / "meta"), (100, 30))
     assert result.exit_code == 130
     assert result.stdout is not None
@@ -1380,7 +1378,7 @@ def terminal_outcome(scenario: Scenario, data: bytes, size: tuple[int, int] = (4
 
 
 def test_the_terminal_ends_with_the_main_screen_around_the_alternate_screen(scenario: Scenario) -> None:
-    # Package 40: ?1049l restores the main screen, so what was written before ?1049h is still there.
+    # ?1049l restores the main screen, so what was written before ?1049h is still there.
     scenario.expected_dir = UNIT_EXPECTED
     frame = b"\x1b[H\x1b[2JLayout frame\r\nPanel"
     terminal_outcome(scenario, b"before\r\n" + ENTER_ALT + frame + LEAVE_ALT + b"Result: done\r\nbye\r\n")
@@ -1398,7 +1396,7 @@ def test_the_terminal_does_not_contain_sees_overwritten_text(scenario: Scenario)
         then(scenario, 'the terminal does not contain "secret"')
 
 
-# The screen steps of package 40
+# The screen steps
 
 FRAME_ONE = (
     b"\x1b[H\x1b[2J"
@@ -1493,7 +1491,7 @@ def test_a_terminal_step_after_a_plain_run_fails(scenario: Scenario) -> None:
         then(scenario, 'the terminal contains "x"')
 
 
-# A run killed on its timeout ends the fake java too, even in a group of its own (D60)
+# A run killed on its timeout ends the fake java too, even in a group of its own
 
 HANGING_PARENT = """
 import subprocess, sys, time
@@ -1541,7 +1539,7 @@ def test_a_text_is_found_across_a_wrap_but_not_across_two_lines(scenario: Scenar
     assert not _shows(run.screen, "ghij")
 
 
-# The module steps of package 31
+# The module steps
 
 
 def test_a_module_source_is_copied_and_the_fake_javac_is_scripted(scenario: Scenario, isolated: Isolated) -> None:
@@ -1582,7 +1580,7 @@ def test_javac_fails_with_a_recording_and_refuses_an_unknown_one(scenario: Scena
         given(scenario, 'javac fails with "nosuch"')
 
 
-# The steps package 39 adds outside T5's table: the signals java received, its process group, and Ctrl-\\.
+# The steps for the signals java received, its process group, and Ctrl-\\.
 
 SIGNAL_FORMS = {
     ("then", "java received SIGTERM"): ("java_received", {"names": "SIGTERM"}),

@@ -1,4 +1,4 @@
-"""Building a module in a temporary folder and swapping it in (design 13 M2, M3).
+"""Building a module in a temporary folder and swapping it in.
 
 ``build_module`` prints nothing and asks nothing: it raises, and the command prints what it returns.
 """
@@ -38,7 +38,7 @@ class BuiltModule:
     path: Path
     override_classes: tuple[str, ...]
     replaced: bool  # a module of this name was registered before
-    warnings: tuple[str, ...]  # 11 R7's (package 34), and those of the javac lookup (J2, M3); the command prints them
+    warnings: tuple[str, ...]  # the override check's, and those of the javac lookup; the command prints them
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ def _cannot(action: str, path: Path, error: OSError) -> FileOperationError:
 
 
 def source_name(source: Path) -> str:
-    """The module name of a source folder: its resolved folder's name, checked (M1); the command asks this first.
+    """The module name of a source folder: its resolved folder's name, checked; the command asks this first.
 
     ``PathNotFound`` for something that is not a folder, ``InvalidName`` with the hint to rename the folder.
     """
@@ -88,7 +88,7 @@ def _sources(folder: Path) -> list[Path]:
 
 
 def compile_classpath(build: Build, folder: Path) -> str:
-    """The build's jar, then the jars directly in the module's own ``lib/``, by name (D61); nothing else."""
+    """The build's jar, then the jars directly in the module's own ``lib/``, by name; nothing else."""
     lib = folder / "lib"
     jars = sorted((path for path in lib.glob("*.jar") if path.is_file()), key=lambda path: path.name)
     return os.pathsep.join([str(build.jar), *(str(jar) for jar in jars)])
@@ -109,7 +109,7 @@ def _run_javac(javac: JavaRuntime, argv: list[str], classpath: str, timeout: flo
             f"javac failed with exit code {result.returncode}",
             details=f"{output}\n\nclasspath: {classpath}",
         )
-    # On success javac's output is dropped: its warnings are shown only with --verbose (milestone 4).
+    # On success javac's output is dropped: there is no --verbose yet to show its warnings.
 
 
 def _service_names(text: str) -> tuple[str, ...]:
@@ -118,7 +118,7 @@ def _service_names(text: str) -> tuple[str, ...]:
 
 
 def _overrides(source: Path, classes: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """The override classes and the warnings; writes ``classes/META-INF/services/...`` when there are any (M3)."""
+    """The override classes and the warnings; writes ``classes/META-INF/services/...`` when there are any."""
     service = classes / SERVICE_FILE
     own = source / SERVICE_FILE
     try:
@@ -161,7 +161,7 @@ def _compile(  # noqa: PLR0913 - build_module's arguments, passed on
     argv += ["-d", str(classes), *(str(path) for path in sources)]
     _run_javac(javac, argv, classpath, timeout)
     override_classes, notes = _overrides(source, classes)
-    # 11 R7: the same check as the preflight's, on the module's own classes against the build it was compiled with.
+    # The same check as the preflight's, on the module's own classes against the build it was compiled with.
     own = [OverrideClass(item, classes, name) for item in override_classes]
     jars = sorted((path for path in (folder / "lib").glob("*.jar") if path.is_file()), key=lambda path: path.name)
     checked = check_overrides(own, [classes, *jars, build.jar], build)
@@ -169,7 +169,7 @@ def _compile(  # noqa: PLR0913 - build_module's arguments, passed on
     return _Compiled(javac.version, built_against, override_classes, (*javac.warnings, *notes, *checked))
 
 
-def build_module(  # noqa: PLR0913 - the signature of design 13 M2
+def build_module(  # noqa: PLR0913 - each argument is needed
     source: Path,
     *,
     registry: Registry,
@@ -179,7 +179,7 @@ def build_module(  # noqa: PLR0913 - the signature of design 13 M2
     now: Callable[[], datetime],
     timeout: float = 300.0,
 ) -> BuiltModule:
-    """Build the module in ``source`` under ``<root>/.tmp/`` and swap it in under the modules lock (M2).
+    """Build the module in ``source`` under ``<root>/.tmp/`` and swap it in under the modules lock.
 
     ``get_build`` and ``get_javac`` are called only when the module has Java sources. On any failure
     the temporary folder is removed and the registered module, if any, is untouched.
@@ -218,7 +218,7 @@ def build_module(  # noqa: PLR0913 - the signature of design 13 M2
             built_against=compiled.built_against if compiled else None,
             override_classes=compiled.override_classes if compiled else (),
         )
-        write_record(folder, module)  # last: module.json marks a registered module's folder (34)
+        write_record(folder, module)  # last: module.json marks a registered module's folder
         replaced = registry.put(folder, name)
     finally:
         if folder.exists():

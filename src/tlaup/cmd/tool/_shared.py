@@ -1,7 +1,7 @@
 """What the `tool` commands build the same way: the store, the client and remote, the progress bar, the version.
 
-Package 39 builds the same three for the run commands from here, so the token and the repository are read in
-one place. Nothing heavy is imported at the top (design 14 F9).
+The run commands build the same three from here, so the token and the repository are read in
+one place. Nothing heavy is imported at the top.
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ def open_remote(ctx: AppContext) -> tuple[GitHubClient, Remote]:
 
 
 def latest_tag(ctx: AppContext, store: ToolStore) -> str | None:
-    """The tag to name after `stable` in the refusal of `latest` (02 X3): never a request.
+    """The tag to name after `stable` in the refusal of `latest`: never a request.
 
     The stable release of the cached list, whatever its age, when a cache file exists; else the highest-numbered
     installed build that is not a prerelease; else None. A broken config file only hides the cached list.
@@ -94,7 +94,7 @@ def parse_spec(ctx: AppContext, store: ToolStore, text: str) -> VersionSpec:
 
 
 def printed(build: Build, every: Sequence[Build]) -> str:
-    """A build in the form that, typed back, finds exactly it among ``every``, the installed builds (02 X3)."""
+    """A build in the form that, typed back, finds exactly it among ``every``, the installed builds."""
     from tlaup.versioning.spec import format_build
 
     return format_build(build, every)
@@ -131,7 +131,7 @@ _UNLIMITED = 10_000  # columns: more than any table of rows needs
 
 def print_table(ui: Ui, table: Table) -> None:
     """The table on stdout. Not on a terminal it is laid out at its natural width, so that no row breaks over two
-    lines at the 80 columns a pipe gets (a decision of the stage 5 lead, 29b's review)."""
+    lines at the 80 columns a pipe gets."""
     if ui.out.is_terminal:
         ui.result(table)
         return
@@ -180,7 +180,7 @@ class _Bar:
         self._bar.update(self._task, completed=done, total=total)
         if total is not None and done >= total:
             # Stopped once the bytes are in, so the notes that follow print below it. A download that did not
-            # verify is made again from 0 (V5): that call starts a new bar.
+            # verify is made again from 0: that call starts a new bar.
             self.stop()
 
     def stop(self) -> None:

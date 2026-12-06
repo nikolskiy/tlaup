@@ -1,6 +1,6 @@
 """Reporters: the classes that show a run, behind one protocol (`base`).
 
-`make_reporter` is the one function in which a command chooses a reporter (22 O1). Keep this module free of
+`make_reporter` is the one function in which a command chooses a reporter. Keep this module free of
 module-level imports beyond the standard library's, so that importing the command layer does not load `rich` or
 the reporter modules.
 """
@@ -27,7 +27,7 @@ class ReporterOptions:
 
 
 def wants_layout(ctx: AppContext, options: ReporterOptions) -> bool:
-    """22 O4, "When it is on", apart from the size, which the reporter reads at `start`: both streams are
+    """When the layout is on, apart from the size, which the reporter reads at `start`: both streams are
     terminals, ``TERM`` is not ``dumb``, and plain output was not asked for by the flag or by ``tlc.plain``."""
     ui = ctx.ui
     if not (ui.out.is_terminal and ui.err.is_terminal):
@@ -39,8 +39,8 @@ def wants_layout(ctx: AppContext, options: ReporterOptions) -> bool:
 
 def make_reporter(ctx: AppContext, options: ReporterOptions) -> Reporter:
     """The `TerminalReporter` on ``ctx.ui`` with the real clock, in layout mode when `wants_layout` says so and in
-    plain mode otherwise; milestone 4's ``--json`` attaches here."""
-    import time  # noqa: PLC0415 - nothing loaded at import (14 F9)
+    plain mode otherwise; a machine-readable reporter would be chosen here too."""
+    import time  # noqa: PLC0415 - nothing loaded at import
 
     from tlaup.reporters.terminal import TerminalReporter  # noqa: PLC0415
 

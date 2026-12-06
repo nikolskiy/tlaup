@@ -1,4 +1,4 @@
-"""The checks of `tlaup doctor` on real files in a temporary `AppPaths` (design 23 C1, 13 J3; package 46)."""
+"""The checks of `tlaup doctor` on real files in a temporary `AppPaths`."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ class Asker:
 
 
 def make_binary(folder: Path, name: str) -> Path:
-    """A file that is not a `#!` script, so the check is remembered (J3)."""
+    """A file that is not a `#!` script, so the check is remembered."""
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
     path.write_bytes(b"\x7fELF not really a program\n")
@@ -95,7 +95,7 @@ def pinned(isolated: Isolated, downloads: Downloads, store: ToolStore) -> Path:
     return build.jar
 
 
-# ---------------------------------------------------------------------- the re-run (J3, Risks)
+# ---------------------------------------------------------------------- the re-run of the Java check
 
 
 @pytest.mark.skipif(not ON_POSIX, reason="a plain binary named java is a POSIX file here")
@@ -147,7 +147,7 @@ def test_leftovers_of_a_missing_folder_is_empty(store: ToolStore) -> None:
     assert store.leftovers() == []
 
 
-# ---------------------------------------------------------------------- the module folder (finding H1)
+# ---------------------------------------------------------------------- the module folder
 
 
 def module(isolated: Isolated, name: str) -> None:

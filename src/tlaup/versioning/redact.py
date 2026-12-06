@@ -1,6 +1,6 @@
-"""The debug filter (design 12 V7): no token and no query string reaches what ``--debug`` prints.
+"""The debug filter: no token and no query string reaches what ``--debug`` prints.
 
-Imports neither ``requests`` nor the GitHub client, so the root handler can call it at no cost (14 F9).
+Imports neither ``requests`` nor the GitHub client, so the root handler can call it at no cost.
 """
 
 import re

@@ -1,4 +1,4 @@
-"""The one piece of code that talks to GitHub (design 12 V7).
+"""The one piece of code that talks to GitHub.
 
 Every decision about an address is made on the address ``requests`` prepared, read with ``urlsplit``. The token
 is added per request by the session's auth object, only for ``https`` on a host in the token set; the auth
@@ -193,7 +193,7 @@ def _is_rate_limit(response: requests.Response) -> bool:
 class GitHubClient:
     """Requests to GitHub with the token scoped to its hosts, retries through ``sleep`` and checked addresses."""
 
-    def __init__(  # noqa: PLR0913  the signature of design 12 V7
+    def __init__(  # noqa: PLR0913  each argument is needed
         self,
         base_url: str,
         *,
@@ -203,7 +203,7 @@ class GitHubClient:
         sleep: Callable[[float], None] = time.sleep,
         attempts: int = 3,
     ) -> None:
-        import truststore  # noqa: PLC0415  set up where the network is used, not at import (14 F9)
+        import truststore  # noqa: PLC0415  set up where the network is used, not at import
 
         truststore.inject_into_ssl()
         token = token or None

@@ -1,4 +1,4 @@
-"""Completion in the real shells (design 23 C3; package 52): bash runs the script, zsh and fish check its syntax.
+"""Completion in the real shells : bash runs the script, zsh and fish check its syntax.
 
 Linux only (the integration job's Linux cell). No shell start-up file is read or written: bash runs with
 ``--norc --noprofile``, zsh with ``-f``, fish with ``--no-config``, and each gets the script as a variable or as a

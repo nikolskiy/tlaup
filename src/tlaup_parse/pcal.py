@@ -1,4 +1,4 @@
-"""The PlusCal translator's output parser (design 10 P2, 21 S2).
+"""The PlusCal translator's output parser (floor plan: docs/architecture/other-tools.md).
 
 ``PcalParser`` reads the translator's text one line at a time and keeps what it recognises: the version, the files
 it says it wrote, the labels it added and its errors as diagnostics. Every other line is kept, in order. It opens
@@ -60,7 +60,7 @@ _MESSAGE_PREFIX = " -- "
 
 
 class PcalParser:
-    """Feeds on the translator's lines and keeps the result so far; see the module docstring and design 21 S2."""
+    """Feeds on the translator's lines and keeps the result so far; see the module docstring."""
 
     def __init__(self) -> None:
         self._result = PcalResult()

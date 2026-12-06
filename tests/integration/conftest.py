@@ -1,4 +1,4 @@
-"""The integration tests' harness: real Java and real jars (design 01 T9, T2; package 52).
+"""The integration tests' harness: real Java and real jars.
 
 At collection, before any fixture runs: every test here is skipped with the reason when ``TLAUP_TEST_JARS`` is unset
 or names no jar, or when no ``java`` is found (``JAVA_HOME``, then ``PATH``); a jar that matches no golden folder
@@ -45,7 +45,7 @@ _REASON, JARS, _NO_MATCH = _discover()
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    """Every item here is marked ``integration``, and skipped with the reason when the tests cannot run (T9).
+    """Every item here is marked ``integration``, and skipped with the reason when the tests cannot run.
 
     ``pytest.skip(allow_module_level=True)`` at the top of this file would be the shorter form, but pytest 9 stops
     with an internal error when the conftest of a folder named on the command line raises it, so the skip is a
@@ -83,7 +83,7 @@ class Isolated:
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Isolated:
-    """The root fixture's isolation, with the real PATH and JAVA_HOME and the JVM's own folders moved (T2, T9)."""
+    """The root fixture's isolation, with the real PATH and JAVA_HOME and the JVM's own folders moved."""
     home = tmp_path / "home"
     work = tmp_path / "work"
     jvm_tmp = tmp_path / "jvm" / "tmp"
@@ -95,7 +95,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Isolated:
             monkeypatch.delenv(name)
     for name in REMOVED_VARIABLES:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("TLAUP_HOME", str(home / "tlaup"))  # moves config, cache and data (D25)
+    monkeypatch.setenv("TLAUP_HOME", str(home / "tlaup"))  # moves config, cache and data
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("TZ", "UTC")
@@ -105,11 +105,11 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Isolated:
     monkeypatch.setenv("TERM", "dumb")
     monkeypatch.setenv("COLUMNS", "100")
     monkeypatch.setenv("LINES", "40")
-    # The JVM takes user.home from the system, not from HOME; TLC and SANY write into java.io.tmpdir (T9, 13 J1).
+    # The JVM takes user.home from the system, not from HOME; TLC and SANY write into java.io.tmpdir.
     options = [f"-Duser.home={user_home}", f"-Djava.io.tmpdir={jvm_tmp}"]
     monkeypatch.setenv("TLAUP_JAVA_OPTS", shlex.join(options))
     monkeypatch.setenv(
-        "TLAUP_TOOL_REPOSITORY",  # a closed local port: no test uses the network (T4, Network)
+        "TLAUP_TOOL_REPOSITORY",  # a closed local port: no test uses the network
         "https://127.0.0.1:9/repos/tlaplus/tlaplus",
     )
     monkeypatch.chdir(work)
@@ -126,7 +126,7 @@ def test_jar(request: pytest.FixtureRequest) -> TestJar:
 
 @pytest.fixture
 def live_build(test_jar: TestJar, isolated: Isolated) -> Build:
-    """``test_jar`` copied into the test's store and pinned (12 V1); no network."""
+    """``test_jar`` copied into the test's store and pinned; no network."""
     return install(isolated.paths, test_jar)
 
 

@@ -1,8 +1,8 @@
-"""SANY, the PlusCal translator and the REPL on the real jars (design 01 T9, 21 S1 to S3; package 52).
+"""SANY, the PlusCal translator and the REPL on the real jars.
 
-Through the API where T9 says so (``run_sany`` and ``run_pcal`` with a collecting sink); ``tlaup sany`` and
-``tlaup repl`` as real processes, the first for its printed excerpt (finding H3), the second because it passes the
-terminal through (T5, situation 1). Every spec is a copy in the work folder: ``pcal`` rewrites its spec.
+Through the API where the output is checked (``run_sany`` and ``run_pcal`` with a collecting sink); ``tlaup sany`` and
+``tlaup repl`` as real processes, the first for its printed excerpt, the second because it passes the
+terminal through. Every spec is a copy in the work folder: ``pcal`` rewrites its spec.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from tests.integration.discovery import TestJar
     from tlaup.versioning.store import Build
 
-SANY_ERROR = 150  # a spec with an error (D29, D55)
+SANY_ERROR = 150  # a spec with an error
 EDITOR_FORM = re.compile(r"^(?P<file>[^\s:][^:]*):(?P<line>\d+):(?P<column>\d+): error: ")
 GUTTER = re.compile(r"^\s*(?P<number>\d+) \| (?P<text>.*)$")
 MARKS = re.compile(r"^\s+\| [\t ]*\^+$")
@@ -50,17 +50,17 @@ def test_sany_good_and_bad(live_build: Build, isolated: Isolated) -> None:
 
 
 def test_sany_streams_and_modules(live_build: Build, test_jar: TestJar, isolated: Isolated) -> None:
-    # A module that does not exist: the missing-module diagnostic, and v1.7.4's stderr line is not lost (S1).
+    # A module that does not exist: the missing-module diagnostic, and v1.7.4's stderr line is not lost.
     spec = golden_spec("MissingMod", isolated.work / "missing")
     outcome, sink = run_live_sany(isolated.paths, live_build, spec, cwd=isolated.work, home=isolated.home)
     assert outcome.exit_code == SANY_ERROR
     assert any("NoSuchModule" in d.message for d in sink.diagnostics), sink.diagnostics
     if test_jar.line == "stable":
-        # The line v1.7.4 writes to stderr, kept by the one pipe of S1 (package 52 names it).
+        # The line v1.7.4 writes to stderr, kept because both streams are read through one pipe.
         found = [line for line in outcome.result.other if line.startswith("File does not exist")]
         assert any("NoSuchModule.tla" in line for line in found), outcome.result.other
 
-    # A registered module is found (research 27).
+    # A registered module is found.
     module = copy_folder(EXAMPLES / "QueueModule", isolated.work / "QueueModule")
     added = CliRunner().invoke(tlaup.cli.app, ["module", "add", str(module)])
     assert added.exit_code == 0, added.output
@@ -69,7 +69,7 @@ def test_sany_streams_and_modules(live_build: Build, test_jar: TestJar, isolated
     assert outcome.exit_code == 0, sink.diagnostics
     assert not sink.diagnostics
 
-    # A module beside the spec wins over one of the same name in the starting folder (S1: SANY runs in the spec's
+    # A module beside the spec wins over one of the same name in the starting folder (SANY runs in the spec's
     # folder). Each copy of M has its own unknown name, so the diagnostic's file and line say which copy was read.
     shadow = copy_folder(SPECS / "sany-shadow", isolated.work / "shadow")
     own = shadow / "project" / "M.tla"
@@ -83,7 +83,7 @@ def test_sany_streams_and_modules(live_build: Build, test_jar: TestJar, isolated
 
 
 def test_sany_excerpt(live_build: Build, isolated: Isolated) -> None:
-    """``tlaup sany`` as a real process: each editor-form line has the excerpt of the file on disk under it (D66)."""
+    """``tlaup sany`` as a real process: each editor-form line has the excerpt of the file on disk under it."""
     spec = golden_spec("SemErr", isolated.work)
     lines = spec.read_text(encoding="utf-8").splitlines()
     done = run_tlaup(["sany", spec.name])
@@ -139,7 +139,7 @@ def test_pcal_existing_cfg(live_build: Build, isolated: Isolated) -> None:
     kept = cfg.read_text(encoding="utf-8").splitlines()
     assert kept[kept.index(marker) + 1 :] == ["\\* a line of the user's"], kept
 
-    # Without one: the user's lines under a new marker, and the generated SPECIFICATION line lost (research 12).
+    # Without one: the user's lines under a new marker, and the generated SPECIFICATION line lost.
     spec = golden_spec("Pcal", isolated.work / "without-marker")
     cfg = spec.with_suffix(".cfg")
     cfg.write_text("SPECIFICATION Foo\nINVARIANT Bar\n", encoding="utf-8")
@@ -157,7 +157,7 @@ def test_repl_piped(live_build: Build, isolated: Isolated) -> None:
     done = run_tlaup(["repl"], stdin=b"1+1\n")
     assert done.exit_code == 0, done
     assert any(text.split()[-1:] == ["2"] for text in done.stdout.splitlines()), done.stdout  # after the prompt
-    # The REPL's history (~/.tlaplus/history.repl, research 12) went to the JVM's moved user.home, not HOME (T9).
+    # The REPL's history (~/.tlaplus/history.repl) went to the JVM's moved user.home, not HOME.
     assert (isolated.user_home / ".tlaplus").is_dir()
     assert any(isolated.tmp.iterdir()), "nothing in the moved java.io.tmpdir"
     assert sorted(path.name for path in isolated.home.iterdir()) == home_before

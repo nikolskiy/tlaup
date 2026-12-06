@@ -1,4 +1,4 @@
-"""One rule ties the Python versions together (design 30 H3; inventory row P8).
+"""One rule ties the Python versions together.
 
 The lowest supported version is the target, and the edges are tested: ``.python-version``, the
 type checker and linter targets, ``requires-python``, the classifiers and the CI ``unit`` matrix
@@ -67,7 +67,7 @@ def test_python_version_file_names_the_lowest_version() -> None:
 def test_tool_targets_and_requires_python_name_the_lowest_version() -> None:
     pyproject = _pyproject()
     requires = pyproject["project"]["requires-python"]
-    assert requires == f">={LOWEST}", f"requires-python is {requires}, expected >={LOWEST} (inventory row P8)"
+    assert requires == f">={LOWEST}", f"requires-python is {requires}, expected >={LOWEST}"
     ruff = pyproject["tool"]["ruff"]["target-version"]
     assert ruff == "py311", f"ruff target-version {ruff} and requires-python >={LOWEST} disagree"
     mypy = pyproject["tool"]["mypy"]["python_version"]

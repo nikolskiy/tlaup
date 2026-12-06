@@ -1,13 +1,13 @@
 Feature: Running TLC
   "tlaup tlc SPEC" checks the spec, the cfg, the build and Java, builds one Java command, runs TLC in its own run
   folder and shows TLC's output: results on stdout, progress and tlaup's own lines on stderr. The exit code is
-  TLC's (design 11 R1 to R8, 20 G1, 02 X1 and X2, 13 J1 to J3). The fake java replays the golden captures.
+  TLC's. The fake java replays the golden captures.
 
-  # X1, inventory row R1: TLC's exit code passes through
+  # TLC's exit code passes through
 
   # Every case of both builds' cases.toml with a recorded exit code. json-live, json-stut and dump-trace-live are
   # left out: their captures recorded no exit code, so there is none to pass through. The plain/ captures are
-  # replayed by tlc_raw.feature (39b).
+  # replayed by tlc_raw.feature.
 
   Scenario Outline: The exit code of <case> passes through
     Given the build "<build>" is installed and pinned
@@ -202,7 +202,7 @@ Feature: Running TLC
       | rolling | tlc/2026.11.15.002146/warnstutter-tool                           | WarnStutter                         | WarnStutter   | 150  |
       | rolling | tlc/2026.11.15.002146/workers-4                                  | Success                             | Success       | 0    |
 
-  # X1 and X2: a violation, its output and its streams
+  # A violation, its output and its streams
 
   Scenario: A violated invariant shows its message and its full trace on stdout
     Given the build "v1.7.4" is installed and pinned
@@ -216,7 +216,7 @@ Feature: Running TLC
     And stderr matches the expected file "tlc_run/violation.stderr.txt"
     And java was started with "-tool"
 
-  # P3: the exit code and the verdict disagree
+  # The exit code and the verdict disagree
 
   Scenario: A run that exits 0 with two errors warns on stderr and still exits 0
     Given the build "v1.7.4" is installed and pinned
@@ -227,7 +227,7 @@ Feature: Running TLC
     And stderr contains "warning: TLC exited with 0, but its output reports 2 errors" 1 times
     And stdout does not contain "warning:"
 
-  # R3: output that is not UTF-8
+  # Output that is not UTF-8
 
   Scenario: Bytes that are not UTF-8 do not stop the run, and the lines around them are intact
     Given the build "v1.7.4" is installed and pinned
@@ -240,7 +240,7 @@ Feature: Running TLC
     And stdout contains "Result: errors found"
     And stderr does not contain "Traceback"
 
-  # R4: the cfg, the spec and the folder TLC runs in
+  # The cfg, the spec and the folder TLC runs in
 
   Scenario: A --cfg outside the project is passed relative to the spec's folder, and a decoy is not read
     Given the build "v1.7.4" is installed and pinned
@@ -266,7 +266,7 @@ Feature: Running TLC
     And java was started with "{work}/proj/Violation.tla"
     And java was started in the folder "{work}"
 
-  # R5: spec names
+  # Spec names
 
   Scenario: A spec name with a dot is looked up as itself
     Given the build "v1.7.4" is installed and pinned
@@ -280,7 +280,7 @@ Feature: Running TLC
     Then the exit code is 0
     And java was started with "{work}/Foo.v2.tla"
 
-  # R6: run folders
+  # Run folders
 
   Scenario: A run that succeeds leaves no run folder and no lock file
     Given the build "v1.7.4" is installed and pinned
@@ -481,7 +481,7 @@ Feature: Running TLC
     Then the exit code is 0
     And the cache holds 1 run folder
 
-  # R7 (with 35) and C6 (with 33): relative module paths and the run folder under the cache
+  # Relative module paths and the run folder under the cache
 
   Scenario: Relative module paths in the config are read from the folder tlaup runs in
     Given the build "v1.7.4" is installed and pinned
@@ -507,7 +507,7 @@ Feature: Running TLC
     Then the exit code is 0
     And the java command matches the expected file "tlc_run/module-path-relative.txt"
 
-  # R7: override classes and the pinned build
+  # Override classes and the pinned build
 
   Scenario: A registered override class v1.7.4 will not load is warned about, and Java still starts
     Given the build "v1.7.4" is installed and pinned
@@ -536,7 +536,7 @@ Feature: Running TLC
     And stderr does not contain "warning:"
     And java was started with "-Dtlc2.overrides.TLCOverrides=tlc2.overrides.TLCOverrides:tlc2.overrides.DirectOverrides"
 
-  # M20: two registered modules on a rolling build
+  # Two registered modules on a rolling build
 
   Scenario: Two registered modules' override classes are named in one property, in the registry's order
     Given the build "rolling" is installed and pinned
@@ -550,7 +550,7 @@ Feature: Running TLC
     Then the exit code is 0
     And java was started with "-Dtlc2.overrides.TLCOverrides=tlc2.overrides.DirectOverrides:tlc2.overrides.InheritedOverrides"
 
-  # R8: TLC's own arguments and workers
+  # TLC's own arguments and workers
 
   Scenario: Arguments after -- reach TLC before the spec, with one -workers
     Given the build "v1.7.4" is installed and pinned
@@ -580,7 +580,7 @@ Feature: Running TLC
     And java was started with "-workers"
     And java was started with "auto"
 
-  # J1: Java options
+  # Java options
 
   Scenario Outline: Java options come from the settings, then TLAUP_JAVA_OPTS, then --java-opt: <form>
     Given the build "v1.7.4" is installed and pinned
@@ -598,7 +598,7 @@ Feature: Running TLC
       | --java-opt=-Xss8m |
       | --java-opt -Xss8m |
 
-  # J2, handed over by 20: JAVA_HOME first
+  # JAVA_HOME first
 
   Scenario: java is taken from JAVA_HOME although another is on PATH
     Given the build "v1.7.4" is installed and pinned
@@ -619,7 +619,7 @@ Feature: Running TLC
     And stderr contains "warning:" 1 times
     And java ran from PATH
 
-  # J3, handed over by 20; inventory row R2: one version check, before the run
+  # One version check, before the run
 
   Scenario: A run starts java twice: the version check first, then TLC, never TLC's own -version
     Given the build "v1.7.4" is installed and pinned
@@ -631,7 +631,7 @@ Feature: Running TLC
     And java ran "-version" 1 time
     And java ran "tlc2.TLC" 1 time
 
-  Scenario: A version check that does not give a version warns, and the run goes on (inventory row J2)
+  Scenario: A version check that does not give a version warns, and the run goes on
     Given the build "v1.7.4" is installed and pinned
     And a spec "Success" from the golden specs
     And java answers its version check with "some text that is not a version" on stderr and exit code 0
@@ -641,7 +641,7 @@ Feature: Running TLC
     And stderr contains "warning:" 1 times
     And java ran "tlc2.TLC" 1 time
 
-  # Inventory row R13: --refresh-interval is accepted (O5); the default of tlc.refresh_interval, 1.0, is
+  # As in 0.8: --refresh-interval is accepted; the default of tlc.refresh_interval, 1.0, is
   # test_the_interval_is_the_settings_by_default in tests/unit/reporters/test_make_reporter.py
 
   Scenario: --refresh-interval 0.5 is accepted, and the run's exit code passes through
@@ -652,7 +652,7 @@ Feature: Running TLC
     Then the exit code is 12
     And java ran "tlc2.TLC" 1 time
 
-  # F4, handed over by 44: a broken config file
+  # A broken config file
 
   Scenario: With a value of the wrong type in the config file, tlc exits 3 and names the key
     Given the build "v1.7.4" is installed and pinned
@@ -669,9 +669,9 @@ Feature: Running TLC
     And stderr does not contain "Traceback"
     And java was not started
 
-  # Real processes (39b): a closed output pipe, and a stdout that cannot encode the output
+  # Real processes: a closed output pipe, and a stdout that cannot encode the output
 
-  # R1 and X1 rule 8: ten times the launcher's queue bound, so the reader certainly closes first
+  # Ten times the launcher's queue bound, so the reader certainly closes first
 
   Scenario: When the reader of a parsed run goes away, tlaup exits 141 without a traceback and TLC is gone
     Given the build "v1.7.4" is installed and pinned
@@ -683,7 +683,7 @@ Feature: Running TLC
     And stderr does not contain "Traceback"
     And the java process has exited
 
-  # G3, review finding TU2: the reader goes while TLC writes nothing, so only the watch of the reader sees it
+  # The reader goes while TLC writes nothing, so only the watch of the reader sees it
 
   Scenario: When the reader goes while TLC prints nothing, TLC is stopped and tlaup exits 141
     Given the build "v1.7.4" is installed and pinned
@@ -696,7 +696,7 @@ Feature: Running TLC
     And java received SIGTERM
     And the java process has exited
 
-  # R3: the variable is read when the interpreter starts, so this is a real process. The Latin-1 é of the trace
+  # The variable is read when the interpreter starts, so this is a real process. The Latin-1 é of the trace
   # reaches tlaup as a replacement character, which an ASCII stdout shows as ?.
 
   Scenario: With PYTHONIOENCODING=ascii a trace holding a non-ASCII character does not stop tlaup

@@ -1,4 +1,4 @@
-"""The fakes of design 01 T4, each started as a real child from an argument list."""
+"""The fakes, each started as a real child from an argument list."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 TIMEOUT = 30
-POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="signals and pipes as POSIX has them; no Windows CI (D15)")
+POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="signals and pipes as POSIX has them; no Windows CI")
 ENCODING_OPTIONS = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"]
 
 
@@ -52,7 +52,7 @@ def finish(proc: subprocess.Popen[bytes]) -> int:
 
 
 def wait_for(condition: Callable[[], Any], what: str) -> Any:
-    """Wait for a condition, never for an amount of time (T12 rule 5)."""
+    """Wait for a condition, never for an amount of time."""
     deadline = time.monotonic() + TIMEOUT
     while time.monotonic() < deadline:
         result = condition()
@@ -164,7 +164,7 @@ def test_java_version_banner(fakes: Fakes) -> None:
 
 @POSIX_ONLY
 def test_java_version_delay(fakes: Fakes) -> None:
-    # No clock (T12 rule 5): with a long delay, nothing is on stderr once the fake has started.
+    # No clock: with a long delay, nothing is on stderr once the fake has started.
     fakes.script("java", {"version_delay_ms": 60000})
     proc = start_tool(fakes, "java", "-version")
     try:
@@ -403,7 +403,7 @@ def test_java_ignore_keeps_it_running(fakes: Fakes) -> None:
 
 @POSIX_ONLY
 def test_java_logs_two_signals_sent_back_to_back_in_order(fakes: Fakes) -> None:
-    # A terminal's SIGINT and tlaup's SIGTERM together: neither line is lost to the other's handler (package 39b).
+    # A terminal's SIGINT and tlaup's SIGTERM together: neither line is lost to the other's handler.
     proc = hanging(fakes, on_sigint="ignore", on_sigterm=143)
     os.kill(proc.pid, signal.SIGINT)
     os.kill(proc.pid, signal.SIGTERM)

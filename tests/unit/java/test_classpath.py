@@ -1,6 +1,5 @@
-"""The classpath of a run (design 13 M2; inventory rows S10 to S12, M17, M18, C6), with module_dirs (package 30).
-
-The path-returning methods of package 33 are the ones tested; the string forms go with the old runner (39).
+"""The classpath of a run in 0.8's layer order: command line, project, config, registered modules
+in name order, with module_dirs. The path-returning methods are the ones tested.
 """
 
 from __future__ import annotations
@@ -89,7 +88,7 @@ def test_the_runtime_classpath_in_the_five_steps(isolated: Isolated, tmp_path: P
     assert not any("Old" in entry.parts for entry in classpath)
 
 
-def test_relative_module_paths_are_read_against_cwd_row_c6(isolated: Isolated, tmp_path: Path) -> None:
+def test_relative_module_paths_are_read_against_cwd(isolated: Isolated, tmp_path: Path) -> None:
     cwd = tmp_path / "started-here"
     (cwd / "mods").mkdir(parents=True)
     touch(cwd / "jars" / "j.jar")

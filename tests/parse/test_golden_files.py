@@ -1,4 +1,4 @@
-"""The golden files are consistent with their ``cases.toml`` and ``build.toml`` (design 01 T3, package 07).
+"""The golden files are consistent with their ``cases.toml`` and ``build.toml``.
 
 These tests read files only; they import nothing from ``tlaup`` or ``tlaup_parse``.
 """

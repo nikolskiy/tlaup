@@ -1,12 +1,12 @@
 Feature: What tlaup tlc checks before it starts TLC
   One preflight checks, in this order, the command line, the spec, a named cfg, the tools build and Java, and
-  stops at the first problem with one error: line on stderr, nothing on stdout, the code of 02 X1 and no start of
-  TLC (design 11 R11, decision D45, 23 C1). In-process, nothing can be asked.
+  stops at the first problem with one error: line on stderr, nothing on stdout, the error's code and no start of
+  TLC. In-process, nothing can be asked.
 
   Background:
     Given a spec "Success" from the golden specs
 
-  # R11, step 0: the command line and the environment
+  # The command line and the environment
 
   Scenario Outline: A tlaup option and the same flag after -- cannot be used together: <options>
     Given the build "v1.7.4" is installed and pinned
@@ -48,7 +48,7 @@ Feature: What tlaup tlc checks before it starts TLC
     And stderr contains "TLAUP_JAVA_OPTS"
     And java was not started
 
-  # 22 O5: --refresh-interval from 0.1 to 60 seconds, from each source; the schema checks only the type (14 F1)
+  # --refresh-interval from 0.1 to 60 seconds, from each source; the schema checks only the type
 
   Scenario Outline: --refresh-interval <value> is out of range
     Given the build "v1.7.4" is installed and pinned
@@ -97,7 +97,7 @@ Feature: What tlaup tlc checks before it starts TLC
       | 0     |
       | 100   |
 
-  # R11, step 1: the spec (R5)
+  # The spec
 
   Scenario: A spec that does not exist exits 4 and names a path that was tried
     Given the build "v1.7.4" is installed and pinned
@@ -139,7 +139,7 @@ Feature: What tlaup tlc checks before it starts TLC
     And stderr contains "error:" 1 times
     And java was not started
 
-  # R11, step 2: the cfg
+  # The cfg
 
   Scenario: A --cfg that does not exist exits 4 with the paths tried
     Given the build "v1.7.4" is installed and pinned
@@ -158,7 +158,7 @@ Feature: What tlaup tlc checks before it starts TLC
     Then the exit code is 255
     And java ran "tlc2.TLC" 1 time
 
-  # R11, step 3: the tools build
+  # The tools build
 
   Scenario: Nothing installed, and nothing can be asked, exits 3
     Given no build is installed
@@ -190,7 +190,7 @@ Feature: What tlaup tlc checks before it starts TLC
     And stderr contains "hint: run `tlaup tool"
     And java was not started
 
-  # R11, step 4: Java (inventory row J3)
+  # Java
 
   Scenario Outline: A Java that cannot run TLC exits 3: <java>
     Given the build "v1.7.4" is installed and pinned
@@ -208,7 +208,7 @@ Feature: What tlaup tlc checks before it starts TLC
       | java is version "1.8.0_202"                                                                   |
       | java answers its version check with "Unable to locate a Java Runtime." on stderr and exit code 1 |
 
-  # R11, the order of the checks
+  # The order of the checks
 
   Scenario: With nothing installed a missing spec exits 4 before anything is asked of GitHub
     Given no build is installed
@@ -230,7 +230,7 @@ Feature: What tlaup tlc checks before it starts TLC
     And stderr does not contain "Which build"
     And java was not started
 
-  # R11 and inventory row R12: --show-command goes through the same checks, with the same message
+  # --show-command goes through the same checks, with the same message
 
   Scenario Outline: <what> stops a run and --show-command alike: <flags>
     Given the build "v1.7.4" is <state>
@@ -253,7 +253,7 @@ Feature: What tlaup tlc checks before it starts TLC
       | an old Java     | installed and pinned | 1.8.0_202 | Success              |                | 3    | is version 8      |
       | an old Java     | installed and pinned | 1.8.0_202 | Success              | --show-command | 3    | is version 8      |
 
-  # T5 and 02 X1 rule 7: Typer's own usage errors
+  # Typer's own usage errors
 
   Scenario: A mistyped option is Typer's usage error, not an error: line
     Given the build "v1.7.4" is installed and pinned
@@ -275,7 +275,7 @@ Feature: What tlaup tlc checks before it starts TLC
     And stderr does not contain "error:"
     And java was not started
 
-  # C1: what is left of the removed options
+  # What is left of the removed options
 
   Scenario Outline: tlaup tlc <option> is gone
     Given the build "v1.7.4" is installed and pinned
@@ -290,7 +290,7 @@ Feature: What tlaup tlc checks before it starts TLC
       | --cleanup |
       | --version |
 
-  # V9 and D45 on a pseudo-terminal, where tlaup could ask: the spec is checked first, so nothing is asked
+  # On a pseudo-terminal, where tlaup could ask: the spec is checked first, so nothing is asked
 
   Scenario: On a terminal with nothing installed a missing spec exits 4 and the question is never shown
     Given no build is installed

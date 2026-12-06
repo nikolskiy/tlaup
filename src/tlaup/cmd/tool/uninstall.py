@@ -1,4 +1,4 @@
-"""`tlaup tool uninstall [VERSION]... [--all] [--yes]` (design 12 V3, 23 C1)."""
+"""`tlaup tool uninstall [VERSION]... [--all] [--yes]`."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def uninstall_command(
 def uninstall_tools(
     store: ToolStore, ui: Ui, named: Sequence[tuple[str, VersionSpec]], *, all_builds: bool, yes: bool
 ) -> int:
-    """V3: resolve every argument first, then ask, then remove; 5 when a build could not be removed."""
+    """Resolve every argument first, then ask, then remove; 5 when a build could not be removed."""
     from tlaup.versioning.install import uninstall
 
     if named and all_builds:

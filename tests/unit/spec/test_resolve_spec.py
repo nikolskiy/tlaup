@@ -1,4 +1,4 @@
-"""resolve_spec (design 11 R5 and R4 step 3; inventory rows S1 to S4)."""
+"""resolve_spec: `.tla` appended, the spec/ folder, links kept, and 0.8's resolution cases."""
 
 from pathlib import Path
 
@@ -33,7 +33,7 @@ FOUND = [
     ("Foo", ["Foo.tla", "spec/Foo.tla"], "Foo.tla"),
     ("Foo", ["Foo/x.txt", "Foo.tla"], "Foo.tla"),
     ("Foo/", ["Foo/x.txt", "Foo.tla"], "Foo.tla"),
-    # the seven cases of 0.8.x's test_resolution_scenarios.py (row S1 to S4)
+    # the seven cases of 0.8.x's test_resolution_scenarios.py
     ("my_model.tla", ["my_model.tla"], "my_model.tla"),
     ("my_model", ["my_model.tla"], "my_model.tla"),
     ("my_model", ["spec/my_model.tla"], "spec/my_model.tla"),
@@ -117,7 +117,7 @@ def test_a_link_to_the_file_keeps_the_path_the_user_named(tmp_path: Path) -> Non
     assert resolve_spec("Lf/Spec", tmp_path) == tmp_path / "Lf" / "Spec.tla"
 
 
-def test_dotdot_is_removed_as_text_when_it_names_the_same_file_row_f10(tmp_path: Path) -> None:
+def test_dotdot_is_removed_as_text_when_it_names_the_same_file(tmp_path: Path) -> None:
     spec = _touch(tmp_path / "rootproj" / "spec" / "Spec.tla")
     work = tmp_path / "work"
     work.mkdir(exist_ok=True)

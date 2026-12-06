@@ -1,4 +1,4 @@
-"""`tlaup tool upgrade [VERSION]` (design 12 V4, 23 C1)."""
+"""`tlaup tool upgrade [VERSION]`."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def upgrade_tools(  # noqa: PLR0913 (the store, the remote, the client, the Ui a
     *,
     progress: Progress | None,
 ) -> int:
-    """Move a name forward (V4); 5 when the upgrade is done but the old build could not be removed."""
+    """Move a name forward; 5 when the upgrade is done but the old build could not be removed."""
     from tlaup.cmd.tool._shared import printed
     from tlaup.versioning.install import upgrade
 
@@ -73,7 +73,7 @@ def upgrade_tools(  # noqa: PLR0913 (the store, the remote, the client, the Ui a
     if report.up_to_date:
         ui.note(f"{new} is up to date")
         return 0
-    # stable moved to a newer tag installed beside the old one (V4, step 1); a same-name upgrade is not that
+    # stable moved to a newer tag installed beside the old one; a same-name upgrade is not that
     old_build = report.old
     beside = spec is not None and spec.name == "stable" and old_build is not None
     beside = beside and old_build is not None and old_build.name != report.build.name

@@ -1,7 +1,6 @@
-"""The Given steps of design 01 T5 that package 18 owns; each wraps a method of ``Scenario``.
+"""The Given steps; each wraps a method of ``Scenario``.
 
-The vocabulary is closed: a new step needs a reason in its pull request. Later packages add their own
-functions here (29, 31) and edit none of these.
+The vocabulary is closed: a new step needs a reason in its pull request.
 """
 
 from __future__ import annotations
@@ -37,8 +36,8 @@ def the_config_file_contains(scenario: Scenario, docstring: str) -> None:
 
 @given(parsers.re(r'the folder "(?P<path>[^"]+)" is read-only'))
 def the_folder_is_read_only(scenario: Scenario, path: str) -> None:
-    # "{tools}/<version>" naming one installed build is that build's folder, whose name holds its jar's digest
-    # (package 29a); any other path is the folder as written.
+    # "{tools}/<version>" naming one installed build is that build's folder, whose name holds its jar's digest;
+    # any other path is the folder as written.
     scenario.read_only(_store.build_folder(scenario, path) or path)
 
 
@@ -190,7 +189,7 @@ def the_environment_variable_is(scenario: Scenario, name: str, value: str) -> No
     scenario.set_env(name, value)
 
 
-# Given: the store (package 29)
+# Given: the store
 
 
 @given(parsers.re(r'the build "(?P<spec>[^"]+)" is installed(?P<pinned> and pinned)?'))
@@ -218,7 +217,7 @@ def the_jar_of_the_build_is_truncated(scenario: Scenario, spec: str) -> None:
     _store.truncate(scenario, spec)
 
 
-# Given: GitHub (package 29; in-process only)
+# Given: GitHub (in-process only)
 
 
 @given(parsers.re(r'GitHub answers from "(?P<recording>[^"]+)"'))
@@ -236,7 +235,7 @@ def github_is_unreachable(scenario: Scenario, request: pytest.FixtureRequest) ->
     _store.github(scenario, request).unreachable()
 
 
-# Given: modules (package 31)
+# Given: modules
 
 
 @given(parsers.re(r'the module "(?P<name>[^"]+)" is registered'))

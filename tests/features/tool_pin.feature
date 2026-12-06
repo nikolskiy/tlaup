@@ -1,7 +1,6 @@
 Feature: Pinning a build, and showing what is pinned
   "tool pin" pins an installed build and asks which only on a terminal; "tool current" shows the pinned build
-  and its jar without Java; "tool path" prints a build's jar and never asks; "tool dir" prints the tools folder
-  (design 12 V4, 02 X3, 23 C1, C2).
+  and its jar without Java; "tool path" prints a build's jar and never asks; "tool dir" prints the tools folder.
 
   Scenario: A tag can be typed without the v
     Given the build "v1.7.4" is installed
@@ -114,7 +113,7 @@ Feature: Pinning a build, and showing what is pinned
     And stdout is exactly "{tools}"
     And stderr is empty
 
-  # tool path (inventory row T29)
+  # tool path
 
   Scenario: tool path with no version prints the pinned build's jar and nothing else
     Given the build "v1.7.4" is installed
@@ -183,13 +182,13 @@ Feature: Pinning a build, and showing what is pinned
     And stdout is empty
     And stderr contains "error: the pinned build is missing"
 
-  Scenario: tool path on a fresh home reads no settings and writes no config file (14 F1)
+  Scenario: tool path on a fresh home reads no settings and writes no config file
     Given no build is installed
     When I run "tlaup tool path"
     Then the exit code is 3
     And the file "{config}/config.yaml" does not exist
 
-  Scenario: tool path reads no settings, so a broken config file does not stop it (14 F1)
+  Scenario: tool path reads no settings, so a broken config file does not stop it
     Given the build "v1.7.4" is installed and pinned
     And the config file contains:
       """

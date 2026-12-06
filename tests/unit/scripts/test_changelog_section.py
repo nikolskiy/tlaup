@@ -1,4 +1,4 @@
-"""scripts/changelog_section.py on sample changelogs the test writes (design 30 L1)."""
+"""scripts/changelog_section.py on sample changelogs the test writes."""
 
 from __future__ import annotations
 

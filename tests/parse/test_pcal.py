@@ -1,8 +1,8 @@
-"""The PlusCal parser on the golden captures of the translator (design 10 P2, 21 S2 and S5, package 14).
+"""The PlusCal parser on the golden captures of the translator.
 
 Plain pytest over ``tests/parse/golden/pcal/<build>/``: each file is read in binary, split into lines that keep
 their line ending, decoded as UTF-8 with ``errors="replace"`` and fed one line per call; ``close()`` comes last.
-The expectations are written from reading the captures (question Q18), not taken from the parser's output.
+The expectations are written from reading the captures, not taken from the parser's output.
 """
 
 from __future__ import annotations

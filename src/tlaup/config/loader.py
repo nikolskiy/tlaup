@@ -1,4 +1,4 @@
-"""Layered settings (design 14 F1): read the layers, merge them, validate once; `write_user_setting` writes."""
+"""Layered settings: read the layers, merge them, validate once; `write_user_setting` writes."""
 
 import contextlib
 import importlib.resources
@@ -22,7 +22,7 @@ CONFIG_HEADER = "# tlaup settings; see https://github.com/nikolskiy/tlaup/blob/m
 _USER_FILE = "config.yaml"
 EDIT_HINT = "run `tlaup config edit` to fix the file"
 _EMPTY_IS_UNSET = ("module_path", "module_lib_path")  # an empty variable means unset
-_NOT_IN_ENV = "java.opts"  # TLAUP_JAVA_OPTS adds at run time instead (design 13 J1)
+_NOT_IN_ENV = "java.opts"  # TLAUP_JAVA_OPTS adds at run time instead
 _KIND_LABELS = {"defaults": "default", "user": "user file", "project": "project file", "env": "environment"}
 _KIND_FILES = {"defaults": "default_config.yaml", "user": _USER_FILE, "project": "project file"}
 
@@ -110,7 +110,7 @@ def _flags_layer(overrides: Mapping[str, object]) -> Layer:
 
 
 def read_layers(paths: AppPaths, env: Mapping[str, str], overrides: Mapping[str, object] = {}) -> list[Layer]:
-    """The four layers of the first wave, lowest first; raises `ConfigInvalid` for a file that does not parse."""
+    """The four layers, lowest first; raises `ConfigInvalid` for a file that does not parse."""
     packaged = importlib.resources.files("tlaup.resources").joinpath("default_config.yaml").read_text(encoding="utf-8")
     defaults = _parse_yaml(packaged, "default_config.yaml", hint=None)
     user = _read_user_file(paths)

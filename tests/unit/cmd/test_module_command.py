@@ -1,6 +1,6 @@
 """`tlaup module add` where a feature scenario cannot reach: the folder after `-d` and the exact `-cp` value.
 
-Design 13 M2, decision D61, inventory row M5 in its command form (package 30 tests the unit form). The command runs
+The compile classpath is narrower than 0.8's: the tools jar and the module's own jars. The command runs
 in-process through the app; the fake `javac`'s log says how it was started. The clock is injected into every store
 and registry the test builds.
 """

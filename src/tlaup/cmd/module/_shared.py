@@ -1,4 +1,4 @@
-"""What the `module` commands build the same way. Nothing heavy is imported at the top (design 14 F9)."""
+"""What the `module` commands build the same way. Nothing heavy is imported at the top."""
 
 from __future__ import annotations
 

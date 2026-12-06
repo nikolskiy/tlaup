@@ -1,4 +1,4 @@
-"""The README is also the PyPI page, where a relative link is dead (design 30 B3)."""
+"""The README is also the PyPI page, where a relative link is dead."""
 
 from __future__ import annotations
 

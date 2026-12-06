@@ -1,4 +1,4 @@
-"""Finding Java and remembering the version check (design 13 J2, J3, M3; inventory row J1)."""
+"""Finding Java and remembering the version check (with the version forms 0.8 understood)."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def env_for(*path_folders: Path, java_home: Path | None = None) -> dict[str, str
     return env
 
 
-# ---- locate (J2) ------------------------------------------------------------------------------
+# ---- locate ------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", ["java", "javac"])
@@ -127,7 +127,7 @@ def test_locate_prints_nothing(tmp_path: Path, capfd: pytest.CaptureFixture[str]
     assert captured.err == ""
 
 
-# ---- remembering (J3) ---------------------------------------------------------------------------
+# ---- remembering ---------------------------------------------------------------------------
 
 
 def test_a_plain_binary_is_asked_once(tmp_path: Path) -> None:
@@ -390,7 +390,7 @@ def test_a_stale_java_home_warning_travels_in_the_runtime(tmp_path: Path) -> Non
     assert "JAVA_HOME" in runtime.warnings[0]
 
 
-# ---- the patterns (row J1) --------------------------------------------------------------------
+# ---- the patterns --------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -431,7 +431,7 @@ def test_javac_pattern(text: str, version: str, major: int) -> None:
     assert not any(pattern.search(text) for pattern in JAVA_PATTERNS)
 
 
-# ---- javac (M3) ---------------------------------------------------------------------------------
+# ---- javac ---------------------------------------------------------------------------------
 
 
 def test_an_old_javac_is_too_old_and_names_javac(tmp_path: Path) -> None:

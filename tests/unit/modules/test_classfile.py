@@ -1,4 +1,4 @@
-"""The class-file reader and the override scan (design 13 M3), on the real class files of tests/fakes/classes/."""
+"""The class-file reader and the override scan, on the real class files of tests/fakes/classes/."""
 
 from __future__ import annotations
 

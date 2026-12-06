@@ -1,4 +1,4 @@
-"""Record real GitHub answers for ``tests/recordings/github/`` (design 01 T4).
+"""Record real GitHub answers for ``tests/recordings/github/``.
 
 A developer tool, not run in CI. It sends no token and only unauthenticated requests to ``api.github.com``.
 """
@@ -41,7 +41,7 @@ _NEXT = re.compile(r'<([^>]+)>;\s*rel="next"')
 
 
 def trim_release(release: dict[str, Any]) -> dict[str, Any]:
-    """The fields tlaup reads, in the design's order."""
+    """The fields tlaup reads, in a fixed order."""
     trimmed = {key: release[key] for key in RELEASE_FIELDS if key in release}
     trimmed["assets"] = [{key: asset[key] for key in ASSET_FIELDS if key in asset} for asset in release["assets"]]
     return trimmed

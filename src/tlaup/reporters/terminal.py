@@ -1,10 +1,10 @@
-"""The terminal reporter (design 22 O3, O4): the result text on stdout, the rest on stderr (02 X2).
+"""The terminal reporter: the result text on stdout, the rest on stderr.
 
-`render_event` is the one renderer of the result text; the layout mode (O4) writes the same lines to its stdout
+`render_event` is the one renderer of the result text; the layout mode writes the same lines to its stdout
 spool and copies them to stdout when the layout closes. Every line built from text tlaup did not write itself (TLC's,
 SANY's, a value, a path, a class name) is a `Text` made from a `str` by `_text`, and is printed with markup and
-highlighting off (10 P11). Nothing is wrapped or cut by tlaup (O3, "Widths"), apart from the Output panel of the
-layout (O4).
+highlighting off. Nothing is wrapped or cut by tlaup, apart from the Output panel of the
+layout.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ if TYPE_CHECKING:
     from tlaup.ui import Ui
     from tlaup_parse import CoverageItem, Event, Progress, RunResult, TlcError, TlcMessage, ToolInfo, TraceState
 
-# tlaup's own literals are the only text with style (P11).
+# tlaup's own literals are the only text with style.
 _ERROR_STYLE = "bold red"
 _WARNING_STYLE = "yellow"
 _HINT_STYLE = "cyan"
@@ -88,9 +88,9 @@ _CHANGED_STYLE = "yellow"
 _RESULT_STYLE = "bold"
 
 _INDENT = "  "  # a line that belongs to the error or warning above it
-_VARIABLE_INDENT = "     "  # in front of a variable's mark, so the names stand under the state's text (O3)
+_VARIABLE_INDENT = "     "  # in front of a variable's mark, so the names stand under the state's text
 _UNSUPPORTED_CLASS = "java.lang.UnsupportedClassVersionError"
-_HINT_CODE = 2173  # an override index class too new for the running Java (11 R7, part 4)
+_HINT_CODE = 2173  # an override index class too new for the running Java
 
 
 def _text(line: str, *, prefix: str = "", style: str = "") -> Text:
@@ -103,7 +103,7 @@ def _text(line: str, *, prefix: str = "", style: str = "") -> Text:
 
 
 def _message_lines(lines: Sequence[str], *, prefix: str, style: str, indent: str = _INDENT) -> list[Text]:
-    """``prefix`` and the first line, the further lines indented; a line TLC left empty stays empty (P10)."""
+    """``prefix`` and the first line, the further lines indented; a line TLC left empty stays empty."""
     if not lines:
         return [_text("", prefix=prefix.rstrip(), style=style)]
     word = prefix.split(" ", 1)[0]  # "Error:" or "Warning:"
@@ -115,7 +115,7 @@ def _message_lines(lines: Sequence[str], *, prefix: str, style: str, indent: str
 
 
 def _prefix(message: TlcMessage, word: str) -> str:
-    """``Error: `` or ``Warning: ``, with ``TLC message <code>: `` after it for a code not in the table (O3)."""
+    """``Error: `` or ``Warning: ``, with ``TLC message <code>: `` after it for a code not in the table."""
     return f"{word}: " if message.name is not None else f"{word}: TLC message {message.code}: "
 
 
@@ -126,7 +126,7 @@ def _module_path(module: str, result: RunResult, run: RunInfo) -> str:
 
 
 def _state_title(state: TraceState, result: RunResult, run: RunInfo) -> str:
-    """``1: Initial predicate``; ``2: Next  (Violation.tla:10:59)`` (O3's mock-up)."""
+    """``1: Initial predicate``; ``2: Next  (Violation.tla:10:59)``."""
     if state.action is None:
         return f"{state.index}: {state.header}".rstrip()
     if state.location is None:
@@ -147,7 +147,7 @@ def _previous(error: TlcError, state: TraceState) -> TraceState | None:
 
 
 def _state_lines(error: TlcError, state: TraceState, result: RunResult, run: RunInfo) -> list[Text]:
-    """The state's title, then each variable on its own line, ``*`` on one whose value changed (O3, "Traces").
+    """The state's title, then each variable on its own line, ``*`` on one whose value changed.
 
     A value's further lines are TLC's own wrapping, kept as printed and shifted to stand under its first line.
     """
@@ -173,7 +173,7 @@ def _state_lines(error: TlcError, state: TraceState, result: RunResult, run: Run
 
 
 def _closing_lines(error: TlcError) -> list[Text]:
-    """A liveness trace's last line (O3); nothing for any other trace."""
+    """A liveness trace's last line; nothing for any other trace."""
     trace = error.trace
     if trace is None:
         return []
@@ -185,7 +185,7 @@ def _closing_lines(error: TlcError) -> list[Text]:
 
 
 def _read(path: str) -> str | None:
-    """A spec file as UTF-8 with undecodable bytes replaced; None when it cannot be read (S1)."""
+    """A spec file as UTF-8 with undecodable bytes replaced; None when it cannot be read."""
     try:
         return Path(path).read_bytes().decode("utf-8", errors="replace")
     except OSError:
@@ -193,7 +193,7 @@ def _read(path: str) -> str | None:
 
 
 def render_event(event: Event, result: RunResult, run: RunInfo) -> list[Text]:  # noqa: PLR0911 - one case per event
-    """The lines an event adds to the result text (O3), in the order they are printed.
+    """The lines an event adds to the result text, in the order they are printed.
 
     Pure apart from one read: for a diagnostic with a location, the file its editor-form line names.
     """
@@ -237,7 +237,7 @@ def render_event(event: Event, result: RunResult, run: RunInfo) -> list[Text]:  
 
 
 def _differs(tool: ToolInfo, run: RunInfo) -> bool:
-    """TLC's version line says something the store's build does not (O3); a build with no commit is not compared
+    """TLC's version line says something the store's build does not; a build with no commit is not compared
     by revision, so its version line is not printed on every run."""
     build = run.build
     if tool.revision is not None and build.commit is not None and not build.commit.startswith(tool.revision):
@@ -255,7 +255,7 @@ def _has_config_message(message: TlcMessage) -> bool:
 
 
 def _hint(error: TlcError, message: TlcMessage, result: RunResult, run: RunInfo) -> str | None:
-    """The override hint of 11 R7, part 4, as O3 states when it applies; read when the error opens."""
+    """The override hint for a class too new for the running Java, when it applies; read when the error opens."""
     text = "\n".join(message.text_lines())
     if message.code == _HINT_CODE:
         return class_version_hint(text) or load_failure_hint(run.override_classes)
@@ -272,7 +272,7 @@ def _hint(error: TlcError, message: TlcMessage, result: RunResult, run: RunInfo)
 
 def render_status(event: Event, result: RunResult, run: RunInfo) -> list[Text]:
     """The reporter's own stderr lines an event causes, apart from progress: TLC's version line when it differs
-    from the store's build, and the override hint when an error opens (O3)."""
+    from the store's build, and the override hint when an error opens."""
     if isinstance(event, VersionSeen):
         return [_text(event.tool.raw)] if _differs(event.tool, run) else []
     if isinstance(event, ErrorOpened):
@@ -283,7 +283,7 @@ def render_status(event: Event, result: RunResult, run: RunInfo) -> list[Text]:
 
 def header_lines(run: RunInfo) -> list[Text]:
     """``TLC rolling@bc1b506 (2026.11.15.002146), Java 25.0.5, workers auto``, then the spec and the cfg; a part
-    that is not known is left out (O3)."""
+    that is not known is left out."""
     first = f"TLC {format_build(run.build)}"
     if run.build.calver is not None:
         first += f" ({run.build.calver})"
@@ -297,7 +297,7 @@ def header_lines(run: RunInfo) -> list[Text]:
     return [_text(first), _text(second)]
 
 
-# --- Coverage (R9; O2: kept, rewritten against CoverageItem) ------------------------------------------------------
+# --- Coverage, as 0.8 showed it, rewritten against CoverageItem -------------------------------------------------------
 
 
 def _action_rows(coverage: Iterable[CoverageItem]) -> list[CoverageItem]:
@@ -305,7 +305,8 @@ def _action_rows(coverage: Iterable[CoverageItem]) -> list[CoverageItem]:
 
 
 def render_coverage_table(coverage: Sequence[CoverageItem], result: RunResult, run: RunInfo) -> list[Text]:
-    """The actions with the states each found, in TLC's order, in plain characters (O3: they go to files)."""
+    """The actions with the states each found, in TLC's order, in plain characters, since they are often written to
+    files."""
     rows = [
         (
             item.name or "",
@@ -362,7 +363,7 @@ def render_inline_coverage(coverage: Sequence[CoverageItem], run: RunInfo) -> li
 
 
 def render_summary(outcome: RunOutcome, run: RunInfo, elapsed: float) -> list[Text]:
-    """What closes the result text: the statistics line, the coverage, then the result line (O3)."""
+    """What closes the result text: the statistics line, the coverage, then the result line."""
     result = outcome.result
     if result is None:
         return []
@@ -379,14 +380,14 @@ def render_summary(outcome: RunOutcome, run: RunInfo, elapsed: float) -> list[Te
     return out
 
 
-_SPOOL_MAX = 1 << 20  # a spool is held in memory up to 1 MiB, then on disk (O4)
+_SPOOL_MAX = 1 << 20  # a spool is held in memory up to 1 MiB, then on disk
 _COPY_CHUNK = 1 << 16
 
 
 def _spool_console(like: Console, spool: IO[str]) -> Console:
-    """A console on a spool that writes what ``like`` would write: its width, terminal-ness and colours (O4).
+    """A console on a spool that writes what ``like`` would write: its width, terminal-ness and colours.
 
-    Not one of `Ui`'s: it writes to a temporary file, where a closed pipe cannot happen (O1)."""
+    Not one of `Ui`'s: it writes to a temporary file, where a closed pipe cannot happen."""
     return Console(
         file=spool,
         width=like.width,
@@ -402,15 +403,15 @@ def _spool_console(like: Console, spool: IO[str]) -> Console:
 
 
 class TerminalReporter:
-    """A `Reporter` (22 O1) in one of two modes.
+    """A `Reporter` in one of two modes.
 
-    Plain mode (O3) writes as things arrive: the result text to ``ui.out``, the rest to ``ui.err``; `close` has
-    nothing to release. Layout mode (O4) draws the full-screen layout on ``ui.err`` while the run lasts and keeps
+    Plain mode writes as things arrive: the result text to ``ui.out``, the rest to ``ui.err``; `close` has
+    nothing to release. Layout mode draws the full-screen layout on ``ui.err`` while the run lasts and keeps
     the result text and the stderr lines in two spools, which `close` copies to the real streams once the layout is
     gone. A layout-mode reporter whose stderr console is smaller than 60 by 15 at `start` runs in plain mode.
     """
 
-    def __init__(  # noqa: PLR0913 - the design's signature (O4), and one argument for the spool test
+    def __init__(  # noqa: PLR0913 - each argument is needed, and one for the spool test
         self,
         ui: Ui,
         *,
@@ -461,7 +462,7 @@ class TerminalReporter:
         self._write(self._ui.err, header)
         if self._mode != "layout":
             return
-        width, height = self._ui.err.size  # read once (O4)
+        width, height = self._ui.err.size  # read once
         if width < MIN_WIDTH or height < MIN_HEIGHT:
             return  # too small: plain output for the whole run
         self._layout = True
@@ -517,7 +518,7 @@ class TerminalReporter:
         return self._out_spool, self._err_spool
 
     def _spool(self) -> IO[str]:
-        """In memory up to 1 MiB, then a temporary file (O4); recorded as soon as it exists, for `close`."""
+        """In memory up to 1 MiB, then a temporary file; recorded as soon as it exists, for `close`."""
         folder = None if self._spool_dir is None else str(self._spool_dir)
         spool = tempfile.SpooledTemporaryFile(  # noqa: SIM115 - closed by close(), on every way out
             max_size=_SPOOL_MAX, mode="w+", encoding="utf-8", newline="", dir=folder
@@ -583,7 +584,7 @@ class TerminalReporter:
         if not self._layout:
             self._write(self._ui.err, [_text(line)])
             return
-        self._write(self._spooled()[1], [_text(line)])  # in arrival order with the stderr lines (O4)
+        self._write(self._spooled()[1], [_text(line)])  # in arrival order with the stderr lines
         self._update(notice=line)
 
     def finish(self, outcome: RunOutcome) -> None:
@@ -604,7 +605,7 @@ class TerminalReporter:
     # --- close ----------------------------------------------------------------------------------------------------
 
     def _at_exit(self) -> None:
-        """The second line of defence (O4): leave the alternate screen if a caller forgot `close`."""
+        """The second line of defence: leave the alternate screen if a caller forgot `close`."""
         live = self.live
         if live is not None:
             self.live = None
@@ -629,7 +630,7 @@ class TerminalReporter:
             self._keep(error)
 
     def close(self) -> None:
-        """Idempotent, safe before `start` and after a `start` that raised half way, never raises (O1).
+        """Idempotent, safe before `start` and after a `start` that raised half way, never raises.
 
         Layout mode: stop the display (which leaves the alternate screen), copy the stderr spool to stderr and the
         stdout spool to stdout, delete the spools and remove the `atexit` hook, releasing only what `start` took.

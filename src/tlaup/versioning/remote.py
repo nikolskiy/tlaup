@@ -1,4 +1,4 @@
-"""What upstream publishes: the release list with its cache, one release looked up fresh (design 12 V8)."""
+"""What upstream publishes: the release list with its cache, one release looked up fresh."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class Asset:
     size: int
     digest: str | None  # as GitHub wrote it
     updated_at: str
-    download_url: str  # the release object's browser_download_url (V7)
+    download_url: str  # the release object's browser_download_url
 
 
 @dataclass(frozen=True)
@@ -137,11 +137,11 @@ def _read_cache(cache_dir: Path, url: str) -> tuple[list[Release], datetime] | N
 
 
 def cached_tags(cache_dir: Path) -> list[str]:
-    """The tags of the remembered release lists' releases that have the jar, in X4's order, without duplicates.
+    """The tags of the remembered release lists' releases that have the jar, in the version order, without duplicates.
 
     Every lookup cache file under ``cache_dir`` whose ``url`` is a release list (a path ending in ``/releases``,
     any query) is read with this module's reader. Age is ignored: shell completion offers what is remembered. A
-    file that cannot be read is skipped, as ``_read_cache`` treats it as absent (V8). No request, no settings.
+    file that cannot be read is skipped, as ``_read_cache`` treats it as absent. No request, no settings.
     """
     try:
         files = sorted(cache_dir.glob("*.json"))
@@ -208,7 +208,7 @@ class Remote:
         return parse_release(data, url=f"{self._client.base_url}{path}")
 
     def _with_closest_tag(self, error: VersionNotFound, name: str) -> VersionNotFound:
-        """The same error with the closest tag of the cached release list in its hint (F11); no request is made for it.
+        """The same error with the closest tag of the cached release list in its hint; no request is made for it.
 
         Unchanged when no list is cached or no tag is close."""
         tags = [release.tag for release in self.cached() or [] if release.asset is not None]

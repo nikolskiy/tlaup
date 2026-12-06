@@ -1,11 +1,11 @@
 Feature: Starting the TLA+ REPL
   "tlaup repl [-- arguments]" starts the REPL of the pinned build with the terminal passed straight through and exits
   with the REPL's own code; a Ctrl-C is the REPL's, and SIGTERM stops it from outside. A build without the REPL (v1.7.4)
-  is refused with exit 3 before Java is started (design 21 S3, decisions D29, D45 and D60). The refusals run in
+  is refused with exit 3 before Java is started. The refusals run in
   process; every run of the REPL is a real process, because the child inherits the real file descriptors. The fake
   java echoes its input.
 
-  # S3, step 1: the capability is a fact about the build, checked before Java
+  # The capability is a fact about the build, checked before Java
 
   Scenario: A build without the REPL is refused before java is started
     Given the build "v1.7.4" is installed and pinned
@@ -29,7 +29,7 @@ Feature: Starting the TLA+ REPL
     And stderr contains "tlaup tool install rolling"
     And java was not started
 
-  # S3, steps 2 to 4: the terminal is passed through and the code is the REPL's own
+  # The terminal is passed through and the code is the REPL's own
 
   Scenario: The input reaches the REPL and its output reaches stdout, and the exit code is the REPL's own
     Given the build "rolling" is installed and pinned
@@ -50,7 +50,7 @@ Feature: Starting the TLA+ REPL
     And java received SIGTERM
     And the java process has exited
 
-  # S5: the arguments after "--" and the JVM options reach Java unchanged
+  # The arguments after "--" and the JVM options reach Java unchanged
 
   Scenario: The arguments after "--" and a JVM option are passed on unchanged
     Given the build "rolling" is installed and pinned

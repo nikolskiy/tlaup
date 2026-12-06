@@ -1,9 +1,9 @@
 Feature: The config commands
   "config path" prints where the file is, "config show" and "config get" read the settings in effect, "config set"
   changes one key, and "config edit" opens the file in the user's editor. With a broken file "path" and "edit" work
-  and the others stop with the reason (design 14 F1, F4, F5, 23 C1).
+  and the others stop with the reason.
 
-  # F1 and C1
+  # Reading the settings
 
   Scenario: A value that does not fit its key is a usage error and writes nothing
     When I run "tlaup config set tlc.workers many"
@@ -147,7 +147,7 @@ Feature: The config commands
     And stderr contains "tlc.wokers"
     And the file "{config}/config.yaml" contains "wokers: 4"
 
-  # F4: a file that does not parse
+  # A file that does not parse
 
   Scenario Outline: A file that is not YAML leaves path and edit working and stops the others: <command>
     Given the config file contains:
@@ -193,7 +193,7 @@ Feature: The config commands
     And stderr does not contain "Traceback"
     And the config file is unchanged
 
-  # F4: a bad value in the environment is not a file error
+  # A bad value in the environment is not a file error
 
   Scenario Outline: A bad environment value names the variable and does not point at the file: <command>
     Given the environment variable "TLAUP_TLC_WORKERS" is "many"
@@ -210,7 +210,7 @@ Feature: The config commands
       | tlaup config get tlc.workers   |
       | tlaup config set tlc.workers 4 |
 
-  # F4: a file with a value of the wrong type
+  # A file with a value of the wrong type
 
   Scenario Outline: A file with a wrong type leaves path and edit working and stops the others: <command>
     Given the config file contains:
@@ -274,7 +274,7 @@ Feature: The config commands
     Then the exit code is 0
     And stdout contains "workers: 3"
 
-  # F5
+  # Editing the file
 
   Scenario: An editor given with arguments is started with them and the path
     Given the environment variable "EDITOR" is "editor --wait"

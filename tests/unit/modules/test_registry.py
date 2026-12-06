@@ -1,4 +1,4 @@
-"""Module names and the registry of <cache>/module/ (design 13 M1, M2; inventory row M18)."""
+"""Module names and the registry of <cache>/module/, applied in name order as in 0.8."""
 
 from __future__ import annotations
 
@@ -145,7 +145,7 @@ def test_put_moves_an_unregistered_folder_aside(registry: Registry) -> None:
     assert not (registry.root / "Queue" / "stray.txt").exists()
 
 
-def test_list_is_in_name_order_row_m18(registry: Registry) -> None:
+def test_list_is_in_name_order(registry: Registry) -> None:
     for name in ("Zeta", "alpha", "Beta"):
         register(registry, name)
     assert [module.name for module in registry.list()] == ["Beta", "Zeta", "alpha"]

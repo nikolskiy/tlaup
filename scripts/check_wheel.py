@@ -1,4 +1,4 @@
-"""Check the built wheel and sdist, and run the wheel in a fresh environment (design 30 I4).
+"""Check the built wheel and sdist, and run the wheel in a fresh environment.
 
 ``dist/`` (or ``--dist``) must hold exactly one wheel and one sdist. The wheel must carry the
 files a run needs, nothing from ``tests/``, and no Python module without a file under ``src/``

@@ -1,4 +1,4 @@
-"""``parse_version_spec`` and ``latest_refused`` (design 02 X3)."""
+"""``parse_version_spec`` and ``latest_refused``."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Messages: the one place that builds consoles (design 14 F6)."""
+"""Messages: the one place that builds consoles."""
 
 import contextlib
 import os
@@ -21,7 +21,7 @@ class _PipeConsole(Console):
     """The only console class tlaup builds; a closed pipe is an error for the handler, not an exit here."""
 
     def on_broken_pipe(self) -> None:
-        raise BrokenPipeError  # Rich's own version points stdout at the null device and exits 1 (F10)
+        raise BrokenPipeError  # Rich's own version points stdout at the null device and exits 1
 
 
 def _is_terminal(stream: TextIO) -> bool:
@@ -64,13 +64,13 @@ def _make_console(
 
 
 class Ui:
-    """Messages and the one prompt, on streams that are passed in (design 14 F6).
+    """Messages and the one prompt, on streams that are passed in.
 
     Format, all on stderr: `error: ...`, `hint: ...`, `warning: ...`, and `note` with no prefix; `result` goes to
     stdout. Only the prefix is coloured. Text from outside is never markup.
     """
 
-    def __init__(  # noqa: PLR0913 - the signature is the design's (F6)
+    def __init__(  # noqa: PLR0913 - each argument is needed
         self,
         stdout: TextIO,
         stderr: TextIO,

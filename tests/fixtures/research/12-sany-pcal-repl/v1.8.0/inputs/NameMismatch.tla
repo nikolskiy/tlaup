@@ -1,3 +1,0 @@
----- MODULE Other ----
-VARIABLE x
-====

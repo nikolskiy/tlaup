@@ -1,4 +1,4 @@
-"""The ``github`` fixture, on ``requests`` directly, which is the edge itself (design 01 T4)."""
+"""The ``github`` fixture, on ``requests`` directly, which is the edge itself."""
 
 from __future__ import annotations
 

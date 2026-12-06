@@ -1,7 +1,7 @@
-"""`tlaup repl [-- ARGS...]` (design 21 S3, 23 C1).
+"""`tlaup repl [-- ARGS...]`.
 
 The shape of `cmd/sany.py` with no spec: read the options, preflight, build the command, run the REPL on the
-terminal, exit with its own code. Nothing heavy is imported at the top (14 F9).
+terminal, exit with its own code. Nothing heavy is imported at the top.
 """
 
 from __future__ import annotations
@@ -45,8 +45,8 @@ def repl(
     from tlaup.versioning.first_run import read_auto_install
 
     app: AppContext = ctx.find_root().obj
-    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight (02 X1, rule 5)
-    check_command_line("repl", tuple(repl_args or ()), app.env)  # step 0, before the settings load (11 R11)
+    auto = read_auto_install(auto_install, app.env)  # a usage error, before the preflight
+    check_command_line("repl", tuple(repl_args or ()), app.env)  # step 0, before the settings load
     inv = resolve_tool_invocation(
         "repl",
         None,

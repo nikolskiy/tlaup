@@ -1,4 +1,4 @@
-"""The injected time of the tests (design 01 T4, Time)."""
+"""The injected time of the tests."""
 
 from __future__ import annotations
 

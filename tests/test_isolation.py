@@ -1,4 +1,4 @@
-"""The isolation fixture's own tests (design 01 T2, "Tests")."""
+"""The isolation fixture's own tests."""
 
 from __future__ import annotations
 
@@ -37,12 +37,14 @@ def test_every_folder_of_app_paths_is_under_tmp_path(isolated: Isolated, tmp_pat
 
 def test_leak_check_first() -> None:
     assert LEAK_CHECK not in os.environ
-    os.environ[LEAK_CHECK] = "1"  # directly, not through monkeypatch: the one deliberate break of rule 7
+    # directly, not through monkeypatch: the one deliberate break of the rule against assigning to os.environ
+    os.environ[LEAK_CHECK] = "1"
 
 
 def test_leak_check_second() -> None:
     assert LEAK_CHECK not in os.environ
-    os.environ[LEAK_CHECK] = "1"  # directly, not through monkeypatch: the one deliberate break of rule 7
+    # directly, not through monkeypatch: the one deliberate break of the rule against assigning to os.environ
+    os.environ[LEAK_CHECK] = "1"
 
 
 def test_path_holds_only_the_fakes(isolated: Isolated, tmp_path: Path) -> None:

@@ -3,7 +3,7 @@ package tlaup.lifeline;
 import java.util.Optional;
 
 /**
- * Ends this JVM when a given process is gone (tlaup's lifeline, design 20 G3).
+ * Ends this JVM when a given process is gone (tlaup's lifeline; see docs/architecture/runner.md).
  *
  * <p>Started as {@code -javaagent:lifeline.jar=pid=<digits>}. It looks the process up once and keeps the handle,
  * because {@link ProcessHandle#isAlive()} compares the start time as well as the id, so a reused id is not taken

@@ -1,8 +1,8 @@
-"""The runner with real TLC: encoding, cfg rows, run folders, workers and the Java check (01 T9; package 52).
+"""The runner with real TLC: encoding, cfg rows, run folders, workers and the Java check.
 
-11 R3 (``LC_ALL=C``), R4 (rows F1 to F14 and research 24's link rows, as package 32's unit test builds them),
-R6 (no leftovers; a kept checkpoint resumed to the exact count, D52 and D54), R8 (``--workers auto`` under
-``taskset``) and 13 J3 (the Java check remembered). Every spec runs from a copy in the test's own folders.
+Output under ``LC_ALL=C``; the cfg layouts F1 to F14 and the link rows R1 to R10, as the unit test builds them; run
+folders (no leftovers; a kept checkpoint resumed to the exact count); ``--workers auto`` under ``taskset``; and the
+Java check remembered. Every spec runs from a copy in the test's own folders.
 """
 
 from __future__ import annotations
@@ -44,11 +44,11 @@ if TYPE_CHECKING:
     from tests.integration.live import Reaper
     from tlaup.versioning.store import Build
 
-VIOLATION = 12  # TLC's code for an invariant violation (D63), the golden `violation` case's
+VIOLATION = 12  # TLC's code for an invariant violation, the golden `violation` case's
 INTERRUPTED = 130
 CHECKPOINT_SECONDS = 600.0  # -checkpoint 1 writes the first one a minute after the JVM starts; slow runners take longer
 RESUME_SECONDS = 900.0
-NO_TRACE_SPEC = "-noGenerateSpecTE"  # passed on rolling builds only (11 R6)
+NO_TRACE_SPEC = "-noGenerateSpecTE"  # passed on rolling builds only
 
 
 def golden_spec(isolated: Isolated, name: str) -> Path:
@@ -60,11 +60,11 @@ def golden_spec(isolated: Isolated, name: str) -> Path:
     return folder / f"{name}.tla"
 
 
-# --- R3 ---------------------------------------------------------------------------------------------------------
+# --- Output that is not ASCII -----------------------------------------------------------------------------------------
 
 
 def test_non_ascii_output(live_build: Build, isolated: Isolated, monkeypatch: pytest.MonkeyPatch) -> None:
-    """R3: under ``LC_ALL=C`` the launcher's encoding options still bring é and 日 through TLC and the translator."""
+    """Under ``LC_ALL=C`` the launcher's encoding options still bring é and 日 through TLC and the translator."""
     folder = copy_folder(SPECS / "non-ascii", isolated.work / "non-ascii")
     monkeypatch.chdir(folder)
     monkeypatch.setenv("LC_ALL", "C")
@@ -85,9 +85,9 @@ def test_non_ascii_output(live_build: Build, isolated: Isolated, monkeypatch: py
     assert [line for line in before if line not in after] == []
 
 
-# --- R4 ---------------------------------------------------------------------------------------------------------
+# --- Spec, cfg and working folder -------------------------------------------------------------------------------------
 
-# Research 16's tree (the unit test's `tree` fixture): every cfg there sets C to its own path.
+# The layouts' tree (the unit test's `tree` fixture): every cfg there sets C to its own path.
 F_TREE = (
     "proj/Spec.cfg",
     "proj/a.cfg",
@@ -106,7 +106,7 @@ F_TREE = (
     "rootproj/my cfgs/sp.cfg",
 )
 F_SPECS = ("proj/Spec.tla", "rootproj/spec/Spec.tla")
-# Research 24's link tree (the unit test's `links` fixture): (link, target) after the files.
+# The link tree (the unit test's `links` fixture): (link, target) after the files.
 R_TREE = (
     "real/proj/Spec.cfg",
     "real/proj/sub/a.cfg",
@@ -150,7 +150,7 @@ def test_cfg_rows(
     cfg_text: str,
     validated: str,
 ) -> None:
-    """R4: real TLC reads the cfg that was validated; each cfg's constant is its own path, and the spec prints it."""
+    """Real TLC reads the cfg that was validated; each cfg's constant is its own path, and the spec prints it."""
     root = tmp_path / "rows"
     if tree == "F":
         make_tree(root, F_TREE, F_SPECS)
@@ -175,13 +175,13 @@ def test_cfg_rows(
     assert f'"{validated}"' in result.output, result.output
 
 
-# --- R6 ---------------------------------------------------------------------------------------------------------
+# --- Run folders ------------------------------------------------------------------------------------------------------
 
 
 def test_no_leftovers_rolling(
     live_build: Build, test_jar: TestJar, isolated: Isolated, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """R6: a real violation leaves nothing under the runs folder and, on a rolling build, no ``_TTrace_`` file
+    """A real violation leaves nothing under the runs folder and, on a rolling build, no ``_TTrace_`` file
     beside the spec; v1.7.4 does not know ``-noGenerateSpecTE``, so its command has none."""
     spec = golden_spec(isolated, "Violation")
     monkeypatch.chdir(spec.parent)
@@ -207,7 +207,7 @@ def _pairs(words: list[str]) -> set[tuple[str, str]]:
     return set(itertools.pairwise(words))
 
 
-# Golden folders on which the resume test does not run, each with its reason (the lead's decision while building 52b).
+# Golden folders on which the resume test does not run, each with its reason.
 RESUME_SKIP = {
     "v1.7.4": (
         "TLC v1.7.4's upstream defect on some JVMs: a run of this spec sometimes ends with an ArithmeticException "
@@ -225,11 +225,11 @@ def test_keep_and_resume_exact(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """R6, D52, D54: interrupted after its first complete checkpoint under ``--keep``, the run is kept, and the
+    """Interrupted after its first complete checkpoint under ``--keep``, the run is kept, and the
     printed resume command, which repeats run.json's ``-fp`` and ``-seed``, finishes with the count the spec has by
     construction, not marked approximate. It also shows that the build takes the ``-fp`` and ``-seed`` tlaup passes."""
     if not hasattr(signal, "SIGINT"):
-        pytest.skip("SIGINT does not exist here; no Windows CI (D15)")
+        pytest.skip("SIGINT does not exist here; no Windows CI")
     if test_jar.golden.name in RESUME_SKIP:
         pytest.skip(RESUME_SKIP[test_jar.golden.name])
     folder = copy_folder(SPECS / "counted", isolated.work / "counted")
@@ -259,16 +259,16 @@ def test_keep_and_resume_exact(
     out = resume.stdout()
     assert f"{format_count(expected)} distinct" in out, resume.output()
     assert format_count(expected, approximate=True) not in out, resume.output()
-    assert run_folders(isolated.paths) == [], "a resume that finished removes the kept folder (R6)"
+    assert run_folders(isolated.paths) == [], "a resume that finished removes the kept folder"
 
 
-# --- R8 ---------------------------------------------------------------------------------------------------------
+# --- Workers ----------------------------------------------------------------------------------------------------------
 
 
 def test_workers_auto_one_cpu(
     live_build: Build, isolated: Isolated, reaper: Reaper, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """R8: ``--workers auto`` under ``taskset -c 0`` makes TLC report one worker in its start message (2187).
+    """``--workers auto`` under ``taskset -c 0`` makes TLC report one worker in its start message (2187).
 
     Run raw with TLC's ``-tool`` among its arguments, so that stdout is TLC's framed output, read by the parser.
     """
@@ -289,11 +289,11 @@ def test_workers_auto_one_cpu(
     assert parser.result.verdict is Verdict.NO_ERROR
 
 
-# --- J3 ---------------------------------------------------------------------------------------------------------
+# --- The remembered Java check ----------------------------------------------------------------------------------------
 
 
 def test_java_check_remembered(live_build: Build, isolated: Isolated, monkeypatch: pytest.MonkeyPatch) -> None:
-    """J3: after one real run the Java check holds the real ``java``; a second run leaves the file as it was."""
+    """After one real run the Java check holds the real ``java``; a second run leaves the file as it was."""
     spec = golden_spec(isolated, "Success")
     monkeypatch.chdir(spec.parent)
     first = CliRunner().invoke(tlaup.cli.app, ["tlc", spec.name, "--workers", "1"])

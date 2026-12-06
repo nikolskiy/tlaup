@@ -1,7 +1,7 @@
-"""The four value properties of design 01 T7: round trip, white space does not matter, total, never partial.
+"""The four value properties: round trip, white space does not matter, total, never partial.
 
 The strategy builds a ``Value`` tree and ``tokens`` writes it in TLC's notation, one token per item. The printer
-is a second reading of TLC's notation by the same hands (T7, Risks); the golden value in ``test_values.py`` is
+is a second reading of TLC's notation by the same hands; the golden value in ``test_values.py`` is
 the check from outside. ``event`` labels the root's kind and the tree's depth, so ``--hypothesis-show-statistics``
 shows how often a deep or odd value comes up.
 """

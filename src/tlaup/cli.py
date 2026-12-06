@@ -1,4 +1,4 @@
-"""TLA+ CLI tool - entry point, and the one place errors become messages and exit codes (design 14 F10)."""
+"""TLA+ CLI tool - entry point, and the one place errors become messages and exit codes."""
 
 import importlib.metadata
 import os
@@ -46,7 +46,7 @@ own_exit = _OwnExit()
 
 
 def _debug_text(text: str) -> str:
-    """Every line printed under debug goes through the debug filter: no token, no query string (12 V7)."""
+    """Every line printed under debug goes through the debug filter: no token, no query string."""
     return redact(text, os.environ)
 
 
@@ -156,7 +156,7 @@ def mapped(
     args: Sequence[str] = (),
     closed_pipe: Callable[[OSError], bool] = closed_pipe_on_windows,
 ) -> Iterator[None]:
-    """Turn every exception that leaves the root group into one report and an exit code (design 14 F10)."""
+    """Turn every exception that leaves the root group into one report and an exit code."""
     try:
         yield
     except typer.Exit:
@@ -176,7 +176,7 @@ def mapped(
         error.__cause__ = e
         raise typer.Exit(reported(3, report, error, ctx, args)) from None
     except OSError as e:
-        if closed_pipe(e):  # decision D57: Windows reports a closed pipe as EINVAL
+        if closed_pipe(e):  # Windows reports a closed pipe as EINVAL
             silence(sys.stdout)
             raise typer.Exit(reported(141, print_notes, e, ctx, args)) from None
         if e.filename is None and e.errno in WRITE_ERRNOS:  # a write to a stream that is already open failed
@@ -185,18 +185,18 @@ def mapped(
             failed.__cause__ = e
             raise typer.Exit(reported(5, report, failed, ctx, args)) from None
         raise typer.Exit(reported(5, report_internal_error, e, ctx, args)) from None
-    except Exception as e:  # noqa: BLE001 - the one allowed blind except (30 I8): any other error is internal, code 5
+    except Exception as e:  # noqa: BLE001 - the one allowed blind except: any other error is internal, code 5
         raise typer.Exit(reported(5, report_internal_error, e, ctx, args)) from None
 
 
-RUN, MANAGE, MAINTENANCE = "Run", "Manage", "Maintenance"  # the root help's three panels, in this order (F7)
+RUN, MANAGE, MAINTENANCE = "Run", "Manage", "Maintenance"  # the root help's three panels, in this order
 
 
 class TlaupGroup(TyperGroup):
     """The root group: the mapping wraps both steps Typer takes here, parsing the root options and running."""
 
     def list_commands(self, ctx: Any) -> list[str]:
-        """Typer lists commands before groups; the panels follow the order of F7 instead: Run, Manage, Maintenance."""
+        """Typer lists commands before groups; the panels follow the order Run, Manage, Maintenance instead."""
         panels = (RUN, MANAGE, MAINTENANCE)
         return sorted(
             super().list_commands(ctx),
@@ -226,7 +226,7 @@ def _exit_code_of(leaving: SystemExit) -> int:
 
 
 def run_app(app: typer.Typer) -> NoReturn:
-    """Run the app as the process and exit with its code: a closed pipe is 141, a full disk 5 (design 14 F10)."""
+    """Run the app as the process and exit with its code: a closed pipe is 141, a full disk 5."""
     own_exit.seen = False  # this may run twice in one process
     stdout_was_null = is_null_device(1)
     code = 0
@@ -263,7 +263,7 @@ def run_app(app: typer.Typer) -> NoReturn:
 
 
 def _summary() -> str:
-    """The package's one-line summary: the field `--version` prints, so the root help has no second copy (F7)."""
+    """The package's one-line summary: the field `--version` prints, so the root help has no second copy."""
     return importlib.metadata.metadata("tlaup")["Summary"]
 
 
@@ -304,7 +304,7 @@ def root(
     ctx.obj = build_context(os.environ, debug=debug)
 
 
-# --- The command tree (design 23 C1), registered here and nowhere else: Run, Manage, Maintenance ---
+# --- The command tree, registered here and nowhere else: Run, Manage, Maintenance -------------------------------------
 # Every command is registered by name with its HELP constant; every group with add_typer.
 
 TLC_EXAMPLES = """Examples:
@@ -371,6 +371,6 @@ app.command(name="completion", help=completion.HELP, rich_help_panel=MAINTENANCE
 
 def main() -> None:
     """Entry point for [project.scripts] and `python -m tlaup`."""
-    if "_TLAUP_COMPLETE" in os.environ:  # a shell is asking for words: fill Typer's registry of shells (C3)
+    if "_TLAUP_COMPLETE" in os.environ:  # a shell is asking for words: fill Typer's registry of shells
         completion.init_completion()
     run_app(app)

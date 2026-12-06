@@ -17,12 +17,18 @@ Every user-visible change gets a `CHANGELOG.md` entry in the same commit, under 
 
 ## Compatibility and versions
 
-- No aliases, compatibility shims or migrations for old names, commands, folders or layouts. The project prefers clean breaks while it has few users (roadmap decision D14).
-- From 0.9.0 on, minor versions carry breaking changes and features, and patch versions carry only fixes (roadmap decision D27).
+- No aliases, compatibility shims or migrations for old names, commands, folders or layouts. The project prefers clean breaks while it has few users ([why](../why.md#why-no-aliases-shims-or-migrations-for-old-names)).
+- From 0.9.0 on, minor versions carry breaking changes and features, and patch versions carry only fixes.
 
 ## Code
 
 Line length is 120; target Python is 3.11; mypy runs in strict mode on `src`.
+
+Comments and docstrings give their reason in words. They cite no numbers or IDs of documents that are not in this repository; where a comment needs the bigger picture, it names the floor plan of its area under `docs/architecture/`.
+
+## Pull requests
+
+A pull request's description is short enough to read at a glance: a line on what the change does, then the gist of what changed, one line per item. When it changes how tlaup behaves, one or two sentences say why. The squash merge makes the description the commit message on `main`, so the history keeps the gist and the reason; the detail belongs in the docs. When the change touches an area, its floor plan under `docs/architecture/` is updated in the same pull request: the shape, the rules that always hold, what was rejected and why, and the tests that prove it. A decision that cuts across areas goes into [why.md](../why.md); research a change relied on gets a line in [research.md](../research.md).
 
 ## Secrets and personal data
 

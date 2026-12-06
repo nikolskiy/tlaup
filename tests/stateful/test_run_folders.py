@@ -1,4 +1,4 @@
-"""Stateful property test of the run folders (design 11 R6): the mirror of specs/RunFolders.tla.
+"""Stateful property test of the run folders: the mirror of specs/RunFolders.tla.
 
 Each tlaup process of the spec is a ``Proc`` holding its own step objects, and so its own
 lock objects, and its position in the protocol. Each action of the spec is a rule with the
@@ -6,7 +6,7 @@ action's enabling condition as its precondition. The safety properties are check
 real files after every step. Time is the injected ``now``; a lock file's age is set with
 ``os.utime``.
 
-Revised 2026-11-20 for the spec's revision (decisions D51 to D53): each run is started with
+Each run is started with
 or without ``keep``; TLC writes a checkpoint in two rules, the ``.tmp`` files and then the
 commit; a started TLC is a real child process (the JVM stand-in) that inherits duplicates of
 the run's lock descriptors; a kill closes the tlaup's descriptors without unlocking, so the
@@ -15,8 +15,8 @@ child keeps the locks until the rule for the orphan's exit ends it.
 Platform setting: the machine models the spec with ``LockFollowsTLC = TRUE``, which is
 Linux and macOS (an inherited ``flock``). ``NoDeleteUnderTLC`` and ``OneTLCPerFolder`` are
 therefore checked without the exception for a killed tlaup. The Windows forms
-(``LockFollowsTLC = FALSE``, the window of finding K1-8) are not tested, and the module is
-skipped on Windows (decision D15).
+(``LockFollowsTLC = FALSE``, the window before the lifeline acts) are not tested, and the module is
+skipped on Windows.
 
 What differs from the spec, and why:
 
@@ -26,12 +26,12 @@ What differs from the spec, and why:
 - A killed tlaup is a ``Proc`` whose step objects close their descriptors without unlocking
   (``abandon``), as the operating system does at a kill; a visit's ``FileLock`` is released.
 - The orphan's end is a rule that may fire at any later step, as the spec's ``OrphanExit``;
-  the lifeline's own timing is G3's test, not this one's.
+  the lifeline's own timing is the launcher's test, not this one's.
 - ``UnlinkOnRelease`` and ``cache clean <run-id>`` are not mirrored: the first is a property
-  of a library version, pinned by R6's unit tests; the second is ``--all`` for one entry.
+  of a library version, pinned by the run folders' unit tests; the second is ``--all`` for one entry.
 - A deletion never fails here, although the spec's main config has ``DeleteMayFail`` on: a
   failed deletion needs file-system tricks (a folder made unwritable, which root ignores).
-  The spec checks those behaviours; FC1 of the 2026-11-20 review was found through one, and
+  The spec checks those behaviours; the kept-folder flaw was found through one, and
   its replay below reaches the same state through a kill instead.
 
 The machine runs against ``tlaup.tlc.rundirs``.
@@ -58,7 +58,7 @@ import pytest
 pytest.importorskip("hypothesis")
 filelock = pytest.importorskip("filelock")
 pytestmark = pytest.mark.skipif(
-    os.name != "posix", reason="models LockFollowsTLC = TRUE (an inherited flock: Linux, macOS); D15"
+    os.name != "posix", reason="models LockFollowsTLC = TRUE (an inherited flock: Linux, macOS)"
 )
 
 from hypothesis import settings  # noqa: E402
@@ -83,7 +83,7 @@ JVM = "import sys; sys.stdin.readline()"  # the JVM stand-in: holds what it inhe
 
 
 def complete(folder: Path) -> bool:
-    """The completeness test of D52, written here apart from the code under test."""
+    """The completeness test of a checkpoint, written here apart from the code under test."""
     if not folder.is_dir():
         return False
     names = [p.name for p in folder.rglob("*")]
@@ -140,7 +140,7 @@ class Proc:
         self.held = {}
 
     def keeps(self) -> bool:
-        """The run is a kept run: it asked, or it resumes a folder that asked (D53)."""
+        """The run is a kept run: it asked, or it resumes a folder that asked."""
         return self.keep or (self.recover_locked and self.target_keep)
 
 
@@ -291,7 +291,7 @@ class RunFoldersMachine(RuleBasedStateMachine):
         self.clock += data.draw(st.sampled_from([timedelta(0), timedelta(days=2), timedelta(days=31)]), label="later")
         if data.draw(st.booleans(), label="a run in progress"):
             # A run already as far as its TLC, through the same steps: otherwise a kill seldom
-            # lands while a TLC runs, which is the kill D51 is about.
+            # lands while a TLC runs, which is the kill the lifeline is for.
             proc = self.procs[0]
             keep = data.draw(st.booleans(), label="--keep")
             proc.run, proc.mode, proc.keep = f"run{self.counter}", "run", keep
@@ -439,7 +439,7 @@ class RunFoldersMachine(RuleBasedStateMachine):
         if proc.mode in {"run", "sweep"}:
             proc.visit.sweep()
             if was is not None and was["json"] and not was["kept"] and not (was["keep"] and was["complete"]):
-                assert not folder.exists(), f"D53: the sweep left {proc.visiting}, unsettled and not resumable"
+                assert not folder.exists(), f"the sweep left {proc.visiting}, unsettled and not resumable"
         else:
             proc.visit.clean(include_kept=proc.mode == "cleanAll")
             if proc.mode == "cleanAll":
@@ -495,7 +495,7 @@ class RunFoldersMachine(RuleBasedStateMachine):
         """TLC starts a checkpoint: the .tmp files are there and the checkpoint is not complete."""
         run_id = data.draw(st.sampled_from(self.running()), label="TLC of")
         states = self.checkpoint_folder(run_id)
-        if states.parent.is_dir():  # a TLC whose folder was deleted crashes instead (research 17)
+        if states.parent.is_dir():  # a TLC whose folder was deleted crashes instead
             states.mkdir(exist_ok=True)
             (states / "queue.tmp").write_bytes(b"")
             (states / "vars.tmp").write_bytes(b"")
@@ -582,7 +582,7 @@ class RunFoldersMachine(RuleBasedStateMachine):
     def end_recovered(self, data: st.DataObject) -> None:
         proc = data.draw(st.sampled_from(self.at("eRec")), label="process")
         if proc.finished:
-            self.may_remove.add(proc.target)  # the resumed run finished: R6, -recover rule 3
+            self.may_remove.add(proc.target)  # the resumed run finished, so the recovered folder goes
         proc.folder.end_recovered()
         self.note_unlinked(proc, proc.target)
         proc.pc = "eRecRel"
@@ -604,7 +604,7 @@ class RunFoldersMachine(RuleBasedStateMachine):
     @precondition(lambda self: self.kills < MAX_KILLS and self.at("tlc"))
     @rule(data=st.data())
     def kill_while_tlc_runs(self, data: st.DataObject) -> None:
-        """The kill that matters for D51, given its own rule so that it is not left to chance."""
+        """The kill that matters for the lifeline, given its own rule so that it is not left to chance."""
         self.kill_one(data.draw(st.sampled_from(self.at("tlc")), label="process"))
 
     def kill_one(self, proc: Proc) -> None:
@@ -755,10 +755,10 @@ def test_a_lock_object_stands_for_a_process(tmp_path: Path) -> None:
     second_process_agrees(tlaup_impl(), tmp_path)
 
 
-# The kill rule above rests on the inherited lock (D51): a child that holds a duplicate of a
+# The kill rule above rests on the inherited lock: a child that holds a duplicate of a
 # RunLock's descriptor keeps the lock after its parent has closed its own copy without
 # unlocking, and loses it when it ends; a release by the parent while the child lives frees it
-# too (one open file description), which is why R6 releases only after the child is gone.
+# too (one open file description), which is why the run releases only after the child is gone.
 
 
 def jvm_keeps_the_lock(impl: SimpleNamespace, runs: Path) -> None:
@@ -798,7 +798,7 @@ def test_a_jvm_keeps_the_run_lock(tmp_path: Path) -> None:
     jvm_keeps_the_lock(tlaup_impl(), tmp_path)
 
 
-# Finding FC1 of the 2026-11-20 review, replayed step by step: a folder that was kept by a
+# A flaw the spec found, replayed step by step: a folder that was kept by a
 # resume that asked, although its own run did not, must survive a later resume that does not
 # ask. Settle therefore writes "keep": true when it keeps, and a folder that says kept makes a
 # kept run. Random steps reached this only by chance.

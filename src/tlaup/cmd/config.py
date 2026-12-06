@@ -1,7 +1,7 @@
-"""The `config` group (design 14 F1, F4, F5, 23 C1): `path`, `show`, `get`, `set` and `edit`.
+"""The `config` group: `path`, `show`, `get`, `set` and `edit`.
 
 Each command parses its arguments, calls the loader or the editor function and prints through the context's `Ui`.
-`path` and `edit` never load the settings before the editor has run, so a broken file leaves them working (F4).
+`path` and `edit` never load the settings before the editor has run, so a broken file leaves them working.
 """
 
 from __future__ import annotations

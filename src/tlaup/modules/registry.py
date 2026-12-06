@@ -1,4 +1,4 @@
-"""Module names and the registry of ``<cache>/module/`` (design 13 M1, M2).
+"""Module names and the registry of ``<cache>/module/``.
 
 The only code that turns a module name into a path, and the one writer and reader of ``module.json``.
 A registered module is a folder ``<root>/<name>`` with a valid name and a readable ``module.json`` of
@@ -32,7 +32,7 @@ SCHEMA = 1
 RECORD = "module.json"
 TMP = ".tmp"
 LOCK = ".lock"
-TMP_AGE = timedelta(days=1)  # a guess (design README): no build takes this long, the compiler has a timeout
+TMP_AGE = timedelta(days=1)  # a guess: no build takes this long, the compiler has a timeout
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 _TIME_FORMAT = "%Y%m%dT%H%M%SZ"
@@ -40,7 +40,7 @@ _TMP_NAME = re.compile(r"(\d{8}T\d{6}Z)-[0-9a-f]+")
 
 
 def validate_module_name(name: str) -> str:
-    """The name, if it is a valid module name (M1); ``InvalidName`` otherwise."""
+    """The name, if it is a valid module name; ``InvalidName`` otherwise."""
     if name in (".", "..") or _NAME.fullmatch(name) is None:
         raise InvalidName(  # noqa: TRY003
             f"{name!r} is not a valid module name",
@@ -160,7 +160,7 @@ class Registry:
     # ------------------------------------------------------------------ reads: no lock
 
     def list(self) -> builtins.list[RegisteredModule]:
-        """The registered modules, sorted by name in Python's string order (M2; row M18)."""
+        """The registered modules, sorted by name in Python's string order, the order 0.8 applied them in."""
         try:
             entries = sorted(self.root.iterdir(), key=lambda entry: entry.name)
             root = self.root.resolve()
@@ -176,7 +176,7 @@ class Registry:
         return found
 
     def path_of(self, name: str) -> Path:
-        """``<root>/<name>`` for a valid name, checked a second time on the resolved path (M1)."""
+        """``<root>/<name>`` for a valid name, checked a second time on the resolved path."""
         validate_module_name(name)
         path = self.root / name
         if path.resolve().parent != self.root.resolve():
@@ -211,7 +211,7 @@ class Registry:
         """Hold ``<root>/.lock`` for the block; ``StoreLocked`` after ``timeout`` seconds."""
         try:
             self.root.mkdir(parents=True, exist_ok=True)
-            self._lock.acquire(timeout=max(timeout, 0.0))  # never without a timeout (V11)
+            self._lock.acquire(timeout=max(timeout, 0.0))  # never without a timeout
         except filelock.Timeout:
             raise StoreLocked(  # noqa: TRY003
                 f"another tlaup is changing the modules; {self._lock_file} is locked",

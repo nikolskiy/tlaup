@@ -1,6 +1,6 @@
-"""How a golden file is read and fed to the parser, exactly as the runner does it (design 01 T3, package 08).
+"""How a golden file is read and fed to the parser, exactly as the runner does it.
 
-Shared by ``test_facts.py`` and the later golden tests (packages 13 and 15). ``tlaup_parse`` is imported only
+Shared by ``test_facts.py`` and the other golden tests. ``tlaup_parse`` is imported only
 inside ``parse_tlc``, so that collecting the tests that use this module works while the parser does not exist.
 """
 
@@ -18,7 +18,7 @@ TOOLS = ("tlc", "sany", "pcal")
 
 
 def golden_root() -> Path:
-    """``tests/parse/golden``, found from this file: the isolation fixture changes the working folder (01 T2)."""
+    """``tests/parse/golden``, found from this file: the isolation fixture changes the working folder."""
     return Path(__file__).resolve().parent / "golden"
 
 
@@ -46,7 +46,7 @@ def cases_of(folder: Path) -> dict[str, dict[str, object]]:
 
 
 def read_lines(path: Path) -> list[str]:
-    """The file's lines as the launcher hands them on (design 20 G3).
+    """The file's lines as the launcher hands them on.
 
     Read in binary, split on ``\\n`` with each line keeping its ending, and each line decoded as UTF-8 with
     ``errors="replace"``. A last line without an ending is kept as it is.

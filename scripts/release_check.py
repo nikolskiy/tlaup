@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Is this commit a release, and if so, is it releasable? (design 30 L8)
+"""Is this commit a release, and if so, is it releasable?
 
     scripts/release_check.py --tags FILE [--mode pr|publish]
 

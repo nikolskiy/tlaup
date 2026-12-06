@@ -2,14 +2,14 @@ Feature: Stopping tlaup tlc with a signal
   A signal to tlaup is passed on to TLC: the first stops it, a second kills it, and tlaup exits 130 for SIGINT and
   143 for SIGTERM with TLC gone. A first signal while TLC writes a checkpoint waits for the checkpoint; a second
   stops at once. In a parsed run the JVM has a process group of its own, so a Ctrl-C at the terminal reaches tlaup
-  alone (design 11 R2 and R6, 20 G3, decisions D52 and D60; inventory row R14). tlaup runs as a real process, and
+  alone. tlaup runs as a real process, and
   the signal goes to the tlaup process alone, so each scenario shows the forwarding. The fake java gets SIGTERM from
   tlaup whichever signal tlaup received.
 
   Background:
     Given the build "v1.7.4" is installed and pinned
 
-  # R2 and G3: one signal, and two
+  # One signal, and two
 
   Scenario Outline: <signal> to tlaup stops a parsed run, keeps what was printed and exits <code>
     Given a spec "Slow" from the golden specs
@@ -69,7 +69,7 @@ Feature: Stopping tlaup tlc with a signal
     And java received SIGTERM
     And the java process has exited
 
-  # R6: an interrupted run under --keep keeps its complete checkpoint
+  # An interrupted run under --keep keeps its complete checkpoint
 
   Scenario Outline: SIGINT to a run under --keep with a complete checkpoint keeps its run folder: <mode>
     Given a spec "Slow" from the golden specs
@@ -90,11 +90,11 @@ Feature: Stopping tlaup tlc with a signal
       | parsed |       |
       | raw    | --raw |
 
-  # R6, G3 and question Q10: the checkpoint deferral. The fake prints 2195 (lines 36 to 38), begins its checkpoint,
+  # The checkpoint deferral. The fake prints 2195 (lines 36 to 38), begins its checkpoint,
   # and commits it before 2196 (lines 39 to 41), after which it hangs. The deferral is shown by the one waiting
-  # line and the kept, complete checkpoint (package 37's note), not by what the fake was sent at any moment. The
+  # line and the kept, complete checkpoint (the runner's note), not by what the fake was sent at any moment. The
   # pause between lines lets tlaup read 2195 before the fake marks its checkpoint, as a real TLC's would: a signal
-  # that comes while 2195 still waits in tlaup's queue is sent on at once (01 T5's window, finding FC8).
+  # that comes while 2195 still waits in tlaup's queue is sent on at once (a known window: the checkpoint is then lost, not trusted).
 
   Scenario: A first SIGINT while TLC writes its checkpoint waits for it, and the complete checkpoint is kept
     Given a spec "Slow" from the golden specs
@@ -127,7 +127,7 @@ Feature: Stopping tlaup tlc with a signal
     And stderr does not contain "Checkpoint kept"
     And the java process has exited
 
-  # D60 on a pseudo-terminal: the keys go to the terminal's foreground group, tlaup's
+  # On a pseudo-terminal: the keys go to the terminal's foreground group, tlaup's
 
   Scenario: Ctrl-C at the terminal during a parsed run reaches tlaup and not TLC, which has a group of its own
     Given a spec "Success" from the golden specs

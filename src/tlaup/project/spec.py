@@ -1,4 +1,4 @@
-"""Turn what the user typed into the paths of a run (design 11 R4 steps 3 to 5, and R5).
+"""Turn what the user typed into the paths of a run (floor plan: docs/architecture/runner.md).
 
 The functions print nothing and read no environment: the working folder is an argument. Links are never resolved
 in a spec path, because TLC never resolves them; only `config_arg` resolves them, to name the file TLC will open.
@@ -24,7 +24,8 @@ def _tried(paths: list[Path]) -> str:
 
 
 def _collapse(path: Path) -> Path:
-    # R4 step 3 needs `..` collapsed as text, without touching the disk or following a link; Path has no such method.
+    # The spec's path needs `..` collapsed as text, without touching the disk or following a link; Path has no such
+    # method.
     return Path(os.path.abspath(path))  # noqa: PTH100
 
 
@@ -44,7 +45,7 @@ def _absolute_form(path: Path, *, platform: str) -> Path | None:
 
 
 def resolve_spec(text: str, cwd: Path, *, platform: str = sys.platform) -> Path:
-    """Find the spec file named by `text` (design 11 R5). The result is absolute, ends in `.tla` and is a file."""
+    """Find the spec file named by `text`. The result is absolute, ends in `.tla` and is a file."""
     if text in ("", ".", ".."):
         raise UsageError("SPEC must be a TLA+ file or its name")  # noqa: TRY003
     typed = cwd / text  # an absolute text replaces cwd
@@ -70,7 +71,7 @@ def resolve_spec(text: str, cwd: Path, *, platform: str = sys.platform) -> Path:
 
 
 def resolve_cfg(text: str, spec: Path, cwd: Path, project_root: Path | None) -> Path:
-    """Find the cfg file named by `--cfg` (design 11 R4 step 5): only a name ending in `.cfg` is tried.
+    """Find the cfg file named by `--cfg`: only a name ending in `.cfg` is tried.
 
     An absolute name is tried alone; otherwise beside the spec, in the working folder, then in the project root.
     The path returned keeps any `..` as typed, because `config_arg` needs the path the operating system reads.
@@ -98,7 +99,7 @@ def resolve_cfg(text: str, spec: Path, cwd: Path, project_root: Path | None) -> 
 
 
 def config_arg(cfg: Path, spec: Path, *, platform: str = sys.platform) -> str:
-    """The text given to TLC as `-config`: the cfg relative to the spec's folder (design 11 R4 step 4)."""
+    """The text given to TLC as `-config`: the cfg relative to the spec's folder."""
     if _is_windows(platform):
         try:
             return os.path.relpath(_collapse(cfg), _collapse(spec.parent))

@@ -1,4 +1,4 @@
-"""`tlaup module remove NAME` (design 13 M1, M2, 23 C1)."""
+"""`tlaup module remove NAME`."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The `config` commands' helpers (design 14 F1): the text of a value, and `show` read back."""
+"""The `config` commands' helpers: the text of a value, and `show` read back."""
 
 import os
 

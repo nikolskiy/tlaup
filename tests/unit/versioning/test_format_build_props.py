@@ -1,4 +1,4 @@
-"""X3's round trip: every printed form finds exactly the build it was printed for (design 02 X3, T7).
+"""The round trip of the printed form: every printed form finds exactly the build it was printed for.
 
 The stores are made with ``ToolStore.add`` on a jar file and a ``JarInfo`` of the test's own,
 so that commits, build times and digests come from small pools and collide often.

@@ -1,4 +1,4 @@
-"""What a user types as a version, and how a build is printed so that it can be typed back (design 02 X3).
+"""What a user types as a version, and how a build is printed so that it can be typed back.
 
 No store, no network, no release list: `format_build` is given the installed builds.
 """
@@ -37,7 +37,7 @@ class VersionSpec:
 
 
 def latest_refused(stable_tag: str | None = None) -> UsageError:
-    """X3's refusal of `latest`; the tag after `stable` is left out when the caller does not know it."""
+    """The refusal of `latest`; the tag after `stable` is left out when the caller does not know it."""
     stable = f"`stable` ({stable_tag})" if stable_tag else "`stable`"
     return UsageError(
         "`latest` is not a version here",
@@ -90,7 +90,7 @@ def _shortest(value: str, start: int, taken: list[str]) -> str:
 
 
 def format_build(build: Build, others: Sequence[Build] = ()) -> str:
-    """X3's printing table: a form that finds exactly this build among ``others``, every installed build.
+    """The printing rule: a form that finds exactly this build among ``others``, every installed build.
 
     Only the other builds with the build's name are looked at, and the rows are tried in order.
     """

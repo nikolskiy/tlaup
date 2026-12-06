@@ -1,4 +1,4 @@
-"""TLA+ values as TLC prints them, and their parser (design 10 P7).
+"""TLA+ values as TLC prints them, and their parser.
 
 ``parse_value`` is a recursive-descent parser over one string. It is total: any failure, at any depth, gives
 the whole input back as one ``raw`` value, and no exception leaves it.
@@ -89,7 +89,7 @@ def _with_text(value: Value, text: str) -> Value:
 
 
 class _Parser:
-    """The grammar of P7 over one string; ``pos`` is the next character to read."""
+    """The value grammar over one string; ``pos`` is the next character to read."""
 
     def __init__(self, text: str) -> None:
         self.text = text

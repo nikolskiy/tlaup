@@ -1,8 +1,8 @@
-"""Running the PlusCal translator and routing what it prints (design 21 S2, decisions D9, D29, D30 and D67).
+"""Running the PlusCal translator and routing what it prints (floor plan: docs/architecture/other-tools.md).
 
-Domain code returns values and does not print (00): the command gives the run a sink to print through. The run reads
-the translator's two streams through one pipe, feeds each line to one `PcalParser` and hands on what the parser
-recognised in the translator's order; nothing here matches the translator's text.
+Domain code returns values and does not print: the command gives the run a sink to print through. The run reads the
+translator's two streams through one pipe, feeds each line to one `PcalParser` and hands on what the parser recognised
+in the translator's order; nothing here matches the translator's text.
 """
 
 from __future__ import annotations
@@ -26,20 +26,20 @@ if TYPE_CHECKING:
 
 class PcalSink(Protocol):
     def other(self, line: str) -> None:
-        """A line the parser did not recognise: stdout, as the translator wrote it (D9)."""
+        """A line the parser did not recognise: stdout, as the translator wrote it."""
 
     def diagnostic(self, diagnostic: Diagnostic) -> None:
         """One completed diagnostic, its file set to the spec and the doubled full stop trimmed."""
 
     def label(self, name: str, line: int, column: int) -> None:
-        """A label the translator added (D67)."""
+        """A label the translator added."""
 
 
 @dataclass(frozen=True)
 class PcalOutcome:
     result: PcalResult
     process: ProcessOutcome
-    exit_code: int  # process.exit_code: the translator's own (D29), or a signal's
+    exit_code: int  # process.exit_code: the translator's own, or a signal's
 
 
 def trim_full_stop(message: str) -> str:
@@ -60,7 +60,7 @@ def written_notes(files_written: Sequence[str], spec: Path, cwd: Path) -> list[s
 
 
 def label_line(name: str, line: int, column: int, spec: Path, cwd: Path) -> str:
-    """``PcalNoLabel.tla:7:3: label Lbl_1 added``: the position form lets an editor jump to the label (D67)."""
+    """``PcalNoLabel.tla:7:3: label Lbl_1 added``: the position form lets an editor jump to the label."""
     return f"{format_path(spec, cwd)}:{line}:{column}: label {name} added"
 
 

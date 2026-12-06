@@ -1,7 +1,6 @@
 ------------------------------ MODULE ToolStore ------------------------------
 (***************************************************************************)
-(* K2 of docs/design/03-run-stages-and-specs.md: the tools store of        *)
-(* docs/design/12-tools-and-downloads.md (V1, V3, V4, V5, V11, V12).       *)
+(* The tools store of src/tlaup/versioning/ (store.py, install.py).        *)
 (* Several tlaup processes install, upgrade, uninstall and pin under the   *)
 (* store lock, download outside it into their own folder under .tmp/, and  *)
 (* read the pin and a jar without any lock.  A process can be killed at    *)
@@ -21,11 +20,11 @@ CONSTANTS
     MaxVer,          \* upstream publishes versions 1..MaxVer of each name's bytes
     MaxKills,        \* how many times a tlaup is killed with SIGKILL
     ReadUnderLock,   \* TRUE: what a mutation decides on (the pin, whether a build is
-                     \* installed) is read again once the store lock is held (finding K2-1)
+                     \* installed) is read again once the store lock is held
     UnpinFirst,      \* TRUE: uninstall clears the pin before it removes the pinned build
-                     \* (finding K2-2, the option not taken: decision D50 keeps FALSE)
-    CheckInstalled   \* TRUE: Add looks whether the build is installed already (V1); FALSE
-                     \* is the mutation that shows NoDuplicate is not vacuous (finding FC3)
+                     \* (the order not taken; FALSE as built)
+    CheckInstalled   \* TRUE: Add looks whether the build is installed already; FALSE
+                     \* is the mutation that shows NoDuplicate is not vacuous
 
 ASSUME /\ MaxVer \in Nat \ {0} /\ MaxKills \in Nat
        /\ ReadUnderLock \in BOOLEAN /\ UnpinFirst \in BOOLEAN /\ CheckInstalled \in BOOLEAN
@@ -53,7 +52,7 @@ VARIABLES
                  \*   rd       a reader: the pin it read
     kills,
     killedRemoved \* the build an uninstall had removed when it was killed under the lock, until
-                 \* the pin is next written (ghost; finding FC4 of the 2026-11-20 review)
+                 \* the pin is next written (ghost)
 
 vars == <<published, copies, pin, storeLock, tmpd, tmpo, left, pc, loc, kills, killedRemoved>>
 
@@ -105,7 +104,7 @@ Done(p) == pc' = [pc EXCEPT ![p] = "idle"] /\ loc' = [loc EXCEPT ![p] = NoLoc]
 -----------------------------------------------------------------------------
 (* Commands start without the lock: they look at the store and at GitHub.  *)
 
-\* `tool install NAME` (V12).  What upstream publishes is already installed: nothing is
+\* `tool install NAME`.  What upstream publishes is already installed: nothing is
 \* downloaded, and the command goes on to pin it if nothing is pinned.
 StartInstall(p, n) ==
     /\ pc[p] = "idle"
@@ -114,7 +113,7 @@ StartInstall(p, n) ==
     /\ Goto(p, IF Installed(Current(n)) THEN "sLock" ELSE "tLock")
     /\ UNCHANGED <<published, copies, pin, storeLock, tmpd, tmpo, left, kills, killedRemoved>>
 
-\* `tool upgrade NAME` (V4): compare the newest installed build of the name with upstream.
+\* `tool upgrade NAME`: compare the newest installed build of the name with upstream.
 StartUpgrade(p, n) ==
     /\ pc[p] = "idle"
     /\ InstalledOf(n) # {}
@@ -124,7 +123,7 @@ StartUpgrade(p, n) ==
     /\ Goto(p, "tLock")
     /\ UNCHANGED <<published, copies, pin, storeLock, tmpd, tmpo, left, kills, killedRemoved>>
 
-\* `tool uninstall BUILD` (V3) and `tool pin BUILD` (V4): the build is found first.
+\* `tool uninstall BUILD` and `tool pin BUILD`: the build is found first.
 StartUninstall(p, b) ==
     /\ pc[p] = "idle"
     /\ Installed(b)
@@ -140,7 +139,7 @@ StartPin(p, b) ==
     /\ UNCHANGED <<published, copies, pin, storeLock, tmpd, tmpo, left, kills, killedRemoved>>
 
 -----------------------------------------------------------------------------
-(* The download, outside the store lock (V5, V11).                         *)
+(* The download, outside the store lock.                                   *)
 
 \* The folder's lock file is created and its lock taken before the folder is made.
 TmpLock(p) ==
@@ -188,7 +187,7 @@ StoreLock(p) ==
     /\ Goto(p, "locked")
     /\ UNCHANGED <<published, copies, pin, tmpd, tmpo, left, loc, kills, killedRemoved>>
 
-\* V11: whoever holds the store lock goes through .tmp/ and removes each folder whose own
+\* Whoever holds the store lock goes through .tmp/ and removes each folder whose own
 \* lock it can take, which means its owner is gone.
 CleanupLeft(p) ==
     /\ pc[p] = "locked"
@@ -213,7 +212,7 @@ CleanupLive(p, q) ==
 FoundInstalled(p) == loc[p].cmd = "install" /\ tmpd[p].st = "none"
 
 \* store.add: a build with the same name and bytes is there, and the copy is discarded;
-\* or the folder is moved into place with one rename.  Always decided under the lock (V1).
+\* or the folder is moved into place with one rename.  Always decided under the lock.
 \* An install that downloaded nothing has nothing to add.
 Add(p) ==
     /\ pc[p] = "locked"
@@ -226,7 +225,7 @@ Add(p) ==
     /\ UNCHANGED <<published, pin, storeLock, tmpo, left, loc, kills, killedRemoved>>
 
 \* The build an install found installed has been removed by the time it holds the lock:
-\* it lets the lock go and starts again, this time with a download (finding K2-5).
+\* it lets the lock go and starts again, this time with a download.
 StartAgain(p) ==
     /\ pc[p] = "locked"
     /\ ReadUnderLock /\ FoundInstalled(p) /\ ~Installed(loc[p].bld)
@@ -238,7 +237,7 @@ StartAgain(p) ==
 PinNow(p) == IF ReadUnderLock THEN pin ELSE loc[p].seenPin
 
 \* Nothing is pinned, for the first-install rule: no pin, or a pin that names a build that is
-\* not installed (V12; so that the state D50 accepts is put right by an install, as V3 says).
+\* not installed (so that the dangling pin a killed uninstall leaves is put right by an install).
 NothingPinned(b) == b = None \/ ~Installed(b)
 
 \* The ghost is forgotten once the pin is written.
@@ -279,7 +278,7 @@ DeleteOut(p) ==
     /\ Goto(p, IF loc[p].cmd = "uninstall" /\ ~UnpinFirst THEN "unpin" ELSE "sUnlock")
     /\ UNCHANGED <<published, copies, pin, storeLock, tmpd, left, loc, kills, killedRemoved>>
 
-\* uninstall: clear the pin if the pinned build is the one removed (V3, step 2).
+\* uninstall: clear the pin if the pinned build is the one removed (its second step).
 ClearPin(p) ==
     /\ \/ pc[p] = "unpin"
        \/ pc[p] = "locked" /\ loc[p].cmd = "uninstall" /\ UnpinFirst
@@ -305,7 +304,7 @@ StoreUnlock(p) ==
     /\ UNCHANGED <<published, copies, pin, tmpd, tmpo, left, kills, killedRemoved>>
 
 -----------------------------------------------------------------------------
-(* A reader: the preflight of a run, `tool path`.  No lock (V1).           *)
+(* A reader: the preflight of a run, `tool path`.  No lock.                *)
 
 \* With no pin the reader ends at once (NoPinnedBuild, or the first-run prompt).
 ReadPin(p) ==
@@ -322,7 +321,7 @@ ReadCheck(p) ==
     /\ UNCHANGED <<published, copies, pin, storeLock, tmpd, tmpo, left, kills, killedRemoved>>
 
 \* Java opens the jar.  If the build was removed after the check, Java, not tlaup, reports
-\* that it cannot load its main class (finding K2-3).
+\* that it cannot load its main class.
 ReadOpen(p) ==
     /\ pc[p] = "rOpen"
     /\ Done(p)
@@ -366,16 +365,16 @@ Next ==
 Spec == Init /\ [][Next]_vars
 
 -----------------------------------------------------------------------------
-(* Properties (03, K2).                                                    *)
+(* Properties.                                                             *)
 
 \* Whenever the store lock is free, the pin is absent or names an installed build, or it names
 \* the one build an uninstall had removed when it was killed, until the pin is next written
-\* (the state D50 accepts).  Before the 2026-11-20 review the exception was a flag that, once
-\* set, switched the property off for the rest of the behaviour (finding FC4).
+\* (the state an uninstall killed between its two steps leaves, which is accepted).  A flag
+\* that, once set, switched the property off for the rest of the behaviour was too wide.
 PinConsistent ==
     storeLock = NoProc => (pin = None \/ Installed(pin) \/ pin = killedRemoved)
 
-\* The same without the exception.  As V3 orders the steps it does not hold (finding K2-2).
+\* The same without the exception.  With the uninstall's order of steps it does not hold.
 PinConsistentAfterKill == storeLock = NoProc => (pin = None \/ Installed(pin))
 
 \* A reader never sees a half-moved or half-deleted build: every folder that is not a whole
@@ -385,7 +384,7 @@ NoPartialBuild ==
     [][\A b \in Builds : copies'[b] # copies[b] => \E p \in Procs : Add(p) \/ RenameOut(p)]_vars
 
 \* A reader ends with a jar it opened or with PinnedBuildMissing: when Java opens the jar,
-\* the build is there.  It does not hold (finding K2-3).  That the jar it opens is the build
+\* the build is there.  It does not hold.  That the jar it opens is the build
 \* the pin named when it read it is so because an id stands for one build.
 ReaderOutcome == [][\A p \in Procs : ReadOpen(p) => Installed(loc[p].rd)]_vars
 

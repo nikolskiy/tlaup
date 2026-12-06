@@ -1,4 +1,4 @@
-"""A store in the test's folder and small real jars put into it the way a download does (design 12 V1)."""
+"""A store in the test's folder and small real jars put into it the way a download does."""
 
 from __future__ import annotations
 
@@ -116,7 +116,7 @@ def make_build(name: str, build_id: str | None = None, **fields: object) -> Buil
     return Build(id=build_id, name=name, path=Path("/nowhere") / build_id, **values)
 
 
-# --- the GitHub client (design 12 V7) ---
+# --- the GitHub client ------------------------------------------------------------------------------------------------
 
 TOKEN = "test-token-not-a-secret-0123"  # a made-up value; tests assert on it through the helpers below
 USER_AGENT = "tlaup/0.0.0-test"
@@ -164,7 +164,7 @@ def recorded_list() -> list[dict[str, object]]:
     return data
 
 
-# --- what upstream publishes, for install() (design 12 V12) ---
+# --- what upstream publishes, for install() ---------------------------------------------------------------------------
 
 TAGS = f"{BASE}/releases/tags/"
 DOWNLOADS = "https://github.com/tlaplus/tlaplus/releases/download"

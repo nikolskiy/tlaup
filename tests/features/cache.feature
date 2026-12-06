@@ -1,7 +1,7 @@
 Feature: The cache commands
   "cache dir" prints the cache folder, "cache list" shows the run folders, and "cache clean" removes what nothing
-  will use again: run folders by the rules of design 11 R6, the remembered GitHub lookups and, with "--all" and no
-  kind named, the remembered Java check. Installed tools and modules are never touched (design 23 C1).
+  will use again: run folders by the runner's rules, the remembered GitHub lookups and, with "--all" and no
+  kind named, the remembered Java check. Installed tools and modules are never touched.
 
   # cache dir and the group
 

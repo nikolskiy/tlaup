@@ -1,4 +1,4 @@
-"""`tlaup module dir` (design 23 C1, 14 F2): the modules folder in effect, whether or not it exists."""
+"""`tlaup module dir`: the modules folder in effect, whether or not it exists."""
 
 from __future__ import annotations
 

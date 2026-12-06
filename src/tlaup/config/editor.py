@@ -1,4 +1,4 @@
-"""The editor of `tlaup config edit` (design 14 F5): which command to run, and running it on the config file.
+"""The editor of `tlaup config edit`: which command to run, and running it on the config file.
 
 Domain code: returns values or raises `TlaupError`, prints nothing.
 """

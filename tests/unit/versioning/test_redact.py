@@ -1,4 +1,4 @@
-"""The debug filter (design 12 V7), alone and through the root handler (14 F10)."""
+"""The debug filter, alone and through the root handler."""
 
 import subprocess
 import sys

@@ -1,6 +1,6 @@
 name: Release
 
-# Every push to main runs this, and its first job decides (design 30 L8): a commit whose project
+# Every push to main runs this, and its first job decides: a commit whose project
 # version has no v* tag is a release. Normally the version is tagged already and the run ends
 # there. A release is built, published to PyPI, and only then gets its tag and release page, so
 # each v* tag names exactly the commit whose build is on PyPI. A release pull request is opened by
@@ -71,7 +71,7 @@ jobs:
 
       - run: uv run poe test
 
-      # Build, twine check and the wheel check (design 30 I4).
+      # Build, twine check and the wheel check.
       - run: uv run poe check-release
 
       - name: Write the release notes from the changelog
@@ -96,7 +96,7 @@ jobs:
           path: release-notes.md
           if-no-files-found: error
 
-  # The pypi environment deploys only from main and has no required reviewer (design 30 L5, L8).
+  # The pypi environment deploys only from main and has no required reviewer: the merge of the release pull request is the go-ahead.
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -165,7 +165,7 @@ jobs:
           exit 1
 
       # No checkout, so gh is told the repository. An annotated tag is a tag object and a ref to
-      # it (decision D21).
+      # it: annotated, not signed.
       - name: Tag the commit
         env:
           GH_TOKEN: ${{ github.token }}

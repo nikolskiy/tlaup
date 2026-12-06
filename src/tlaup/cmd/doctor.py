@@ -1,4 +1,4 @@
-"""`tlaup doctor` (design 23 C1): one line per check, and exit 3 when any is an error."""
+"""`tlaup doctor`: one line per check, and exit 3 when any is an error."""
 
 from __future__ import annotations
 

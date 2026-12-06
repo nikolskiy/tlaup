@@ -1,7 +1,7 @@
-"""The invocation of the tools that are not TLC: ``sany``, ``pcal`` and ``repl`` (design 21, head, and S1).
+"""The invocation of the tools that are not TLC: ``sany``, ``pcal`` and ``repl``.
 
-`resolve_tool_invocation` is the preflight of 11 R11 for them, on the same steps in the same order as
-`resolve_tlc_invocation` (decision D45): the command line, the spec, the tool build, whether the build can run the
+`resolve_tool_invocation` is the preflight for them, on the same steps in the same order as
+`resolve_tlc_invocation`: the command line, the spec, the tool build, whether the build can run the
 tool, then Java. It starts nothing but `java -version` (inside `require_java`) and prints nothing; its warnings come
 back in `ToolInvocation.warnings`. `build_tool_command` is pure.
 """
@@ -34,12 +34,12 @@ if TYPE_CHECKING:
 
 Tool = Literal["sany", "pcal", "repl"]
 
-# The capability a tool needs of the build (00, "What a build can do"); a tool missing here needs none.
+# The capability a tool needs of the build; a tool missing here needs none.
 REQUIRED_CAPABILITY: Mapping[Tool, str] = {"repl": "repl"}
 
 TLA_LIBRARY_PROPERTY = "TLA-Library"
 SPEC_TOOLS: tuple[Tool, ...] = ("sany", "pcal")  # the tools that read a spec, in the spec's folder
-EXPLORER_FLAG = "-d"  # SANY's interactive explorer, exactly (S1, step 7)
+EXPLORER_FLAG = "-d"  # SANY's interactive explorer, exactly
 
 
 @dataclass(frozen=True)
@@ -55,11 +55,11 @@ class ToolInvocation:
     tla_library: tuple[Path, ...]
     jvm_options: tuple[str, ...]
     args: tuple[str, ...]  # the tool's own arguments, after `--`, as typed; the spec is not among them
-    warnings: tuple[str, ...]  # from finding Java (13 J2, J3)
+    warnings: tuple[str, ...]  # from finding Java
 
 
 def _check_explorer(extra_args: Sequence[str]) -> None:
-    """S1, step 7: exactly the argument ``-d``, which waits for input tlaup does not give; nothing looser, since SANY
+    """Exactly the argument ``-d``, which waits for input tlaup does not give; nothing looser, since SANY
     refuses grouped flags such as ``-dl`` and ``-ls`` itself."""
     if EXPLORER_FLAG in extra_args:
         message = "-d starts SANY's interactive explorer, which waits for input that tlaup does not give it"
@@ -76,7 +76,7 @@ def _check_capability(tool: Tool, build: Build) -> None:
 
 
 def check_command_line(tool: Tool, extra_args: Sequence[str], env: Mapping[str, str]) -> None:
-    """Step 0 of 11 R11: what needs only the command line and the environment; reads nothing from the disk.
+    """Step 0 of the preflight: what needs only the command line and the environment; reads nothing from the disk.
 
     The command calls it before it loads the settings, so a broken config file (3) never hides a mistake typed on
     the command line (2).
@@ -86,7 +86,7 @@ def check_command_line(tool: Tool, extra_args: Sequence[str], env: Mapping[str, 
         _check_explorer(extra_args)
 
 
-def resolve_tool_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context (21)
+def resolve_tool_invocation(  # noqa: PLR0913 - the pieces the preflight needs, not the whole context
     tool: Tool,
     spec: str | None,
     *,
@@ -100,7 +100,7 @@ def resolve_tool_invocation(  # noqa: PLR0913 - the pieces the preflight needs, 
     now: Callable[[], datetime],
     get_build: Callable[[], Build],
 ) -> ToolInvocation:
-    """The preflight (11 R11): each step raises a TlaupError and stops; nothing after Java can fail for a reason the
+    """The preflight: each step raises a TlaupError and stops; nothing after Java can fail for a reason the
     user caused on the command line."""
     # 0. What needs only the command line and the environment.
     check_command_line(tool, extra_args, env)

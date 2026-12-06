@@ -1,9 +1,10 @@
-"""The TLC message codes: each code's upstream name and, for errors, its kind (design 10 P4, P5).
+"""The TLC message codes: each code's upstream name and, for errors, its kind.
 
 The names are the constants of upstream's ``tlc2.output.EC``. The table says nothing about whether a message is
-an error, a warning or information: the severity in the message's marker decides that (P4, interpretation rule
-1). A code missing here is still framed and shown; it only has no name. The table is not generated from
-upstream's source (P4, Rejected); a test lists every code the golden files frame and fails on one with no entry.
+an error, a warning or information: the severity in the message's marker decides that. A code
+missing here is still framed and shown; it only has no name. The table is not generated from upstream's source,
+which would be needed at build time for a table that changes a few times a year; instead a test lists every code
+the golden files frame and fails on one with no entry.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class CodeInfo:
     name: str  # the upstream constant's name
-    kind: ErrorKind | None = None  # the kind of the error a message of this code opens (P5); None: "other"
+    kind: ErrorKind | None = None  # the kind of the error a message of this code opens; None: "other"
 
 
 _TABLE: dict[int, CodeInfo] = {
@@ -51,11 +52,11 @@ _TABLE: dict[int, CodeInfo] = {
     2156: CodeInfo("TLC_FEATURE_UNSUPPORTED"),
     2279: CodeInfo("TLC_FEATURE_UNSUPPORTED_LIVENESS_SYMMETRY"),
     2284: CodeInfo("TLC_FEATURE_LIVENESS_CONSTRAINTS"),
-    2285: CodeInfo("TLC_CHECKPOINT_RECOVER_SETTINGS_MISMATCH"),  # added, design 10 P5
+    2285: CodeInfo("TLC_CHECKPOINT_RECOVER_SETTINGS_MISMATCH"),  # added: rolling's -recover settings warning
     1000: CodeInfo("GENERAL", ErrorKind.EXCEPTION),
     1001: CodeInfo("SYSTEM_OUT_OF_MEMORY"),
     1002: CodeInfo("SYSTEM_OUT_OF_MEMORY_TOO_MANY_INIT"),
-    1003: CodeInfo("SYSTEM_OUT_OF_MEMORY_LIVENESS"),  # added, design 10 P4
+    1003: CodeInfo("SYSTEM_OUT_OF_MEMORY_LIVENESS"),  # added: missing from the 0.8 table
     1005: CodeInfo("SYSTEM_STACK_OVERFLOW", ErrorKind.EXCEPTION),
     1101: CodeInfo("WRONG_COMMANDLINE_PARAMS_SIMULATOR"),
     1102: CodeInfo("WRONG_COMMANDLINE_PARAMS_TLC", ErrorKind.USAGE),
@@ -102,7 +103,7 @@ _TABLE: dict[int, CodeInfo] = {
     2167: CodeInfo("SYSTEM_UNABLE_TO_OPEN_FILE"),
     2128: CodeInfo("TLC_BUG"),
     2147: CodeInfo("TLC_FINGERPRINT_EXCEPTION", ErrorKind.EXCEPTION),
-    2148: CodeInfo("TLC_STATE_NOT_COMPLETELY_SPECIFIED_LIVE"),  # added, design 10 P4
+    2148: CodeInfo("TLC_STATE_NOT_COMPLETELY_SPECIFIED_LIVE"),  # added: missing from the 0.8 table
     2129: CodeInfo("SYSTEM_DISKGRAPH_ACCESS"),
     2130: CodeInfo("TLC_AAAAAAA"),
     2131: CodeInfo("TLC_REGISTRY_INIT_ERROR"),
@@ -114,8 +115,8 @@ _TABLE: dict[int, CodeInfo] = {
     2400: CodeInfo("TLC_MODULE_VALUE_JAVA_METHOD_OVERRIDE_MISMATCH"),
     2402: CodeInfo("TLC_MODULE_VALUE_JAVA_METHOD_OVERRIDE_MODULE_MISMATCH"),
     2403: CodeInfo("TLC_MODULE_VALUE_JAVA_METHOD_OVERRIDE_IDENTIFIER_MISMATCH"),
-    2404: CodeInfo("TLC_POSTCONDITION_FALSE", ErrorKind.POSTCONDITION),  # added, design 10 P4
-    2405: CodeInfo("TLC_POSTCONDITION_EVALUATION_ERROR", ErrorKind.POSTCONDITION),  # added, design 10 P4
+    2404: CodeInfo("TLC_POSTCONDITION_FALSE", ErrorKind.POSTCONDITION),  # added: missing from the 0.8 table
+    2405: CodeInfo("TLC_POSTCONDITION_EVALUATION_ERROR", ErrorKind.POSTCONDITION),  # added: missing from the 0.8 table
     20000: CodeInfo("TLC_MODULE_OVERRIDE_STDOUT"),
     2133: CodeInfo("TLC_FP_NOT_IN_SET"),
     2166: CodeInfo("TLC_FP_VALUE_ALREADY_ON_DISK"),
@@ -210,9 +211,9 @@ _TABLE: dict[int, CodeInfo] = {
     2251: CodeInfo("TLC_LIVE_CANNOT_EVAL_FORMULA"),
     2252: CodeInfo("TLC_LIVE_ENCOUNTERED_NONBOOL_PREDICATE"),
     2253: CodeInfo("TLC_LIVE_FORMULA_TAUTOLOGY"),
-    2254: CodeInfo("SYSTEM_FINGERPRINT_OVERFLOW_ERROR"),  # added, design 10 P4
+    2254: CodeInfo("SYSTEM_FINGERPRINT_OVERFLOW_ERROR"),  # added: missing from the 0.8 table
     2255: CodeInfo("TLC_LIVE_FORMULA_STATE_LEVEL"),
-    2256: CodeInfo("TLC_NO_STATES_SATISFYING_INIT_AND_CONSTRAINT"),  # added, design 10 P4
+    2256: CodeInfo("TLC_NO_STATES_SATISFYING_INIT_AND_CONSTRAINT"),  # added: missing from the 0.8 table
     2257: CodeInfo("TLC_CONFIG_NO_SPEC_BUT_PROPERTY"),
     2258: CodeInfo("TLC_LIVE_FORMULA_AND_FAIRNESS_TAUTOLOGY"),
     2259: CodeInfo("TLC_CONFIG_NO_FAIRNESS_BUT_LIVE_PROPERTY"),
@@ -278,5 +279,5 @@ _TABLE: dict[int, CodeInfo] = {
     2502: CodeInfo("TLC_TE_SPEC_GENERATION_ERROR"),
 }
 
-# Read-only: the table is public (reporters read it, D8), and nothing outside this module may change it.
+# Read-only: the table is public (reporters read a code's kind in it), and nothing outside this module may change it.
 CODES: Mapping[int, CodeInfo] = MappingProxyType(_TABLE)

@@ -1,3 +1,0 @@
----- MODULE PcalNoAlg ----
-EXTENDS Naturals
-====

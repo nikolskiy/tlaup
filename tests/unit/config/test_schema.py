@@ -1,4 +1,4 @@
-"""The schema's one-value check and its helpers (design 14 F1, F3)."""
+"""The schema's one-value check and its helpers."""
 
 import pytest
 
