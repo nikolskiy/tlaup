@@ -1,9 +1,9 @@
 Feature: Listing the releases and the installed builds
-  "tool list" shows the releases that have a tla2tools.jar, in the order of 02 X4, each followed by the installed
+  "tool list" shows the releases that have a tla2tools.jar, rolling first and then by version number, each followed by the installed
   builds of its name, then the builds upstream no longer lists; "--installed" shows the installed builds alone,
-  with no request (design 12 V8, 02 X4, 23 C1; decisions D64, D65).
+  with no request.
 
-  # The four states of the release list (inventory rows T18 and T22)
+  # The four states of the release list, and 0.8's table
 
   Scenario: Online, the list is asked for and the table shows every release with a jar
     Given the build "v1.7.4" is installed and pinned
@@ -55,7 +55,7 @@ Feature: Listing the releases and the installed builds
     Then the exit code is 0
     And stdout matches the expected file "tool_list/update-available.txt"
 
-  Scenario: Rows follow 02 X4: rolling first, then versions by number, each followed by its installed builds
+  Scenario: Rows follow the version order: rolling first, then versions by number, each followed by its installed builds
     Given the build "v1.7.4" is installed
     And the build "v1.8.0" is installed
     And the build "rolling" is installed and pinned

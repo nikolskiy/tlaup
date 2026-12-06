@@ -1,4 +1,4 @@
-"""``read_jar`` on the recorded manifests packed into small jars (design 12 V5)."""
+"""``read_jar`` on the recorded manifests packed into small jars."""
 
 from __future__ import annotations
 

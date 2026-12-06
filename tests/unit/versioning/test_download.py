@@ -1,9 +1,9 @@
-"""Download and verify (design 12 V5, the download rows of 01 T6, inventory row T9).
+"""Download and verify (the download failure cases; a failed download leaves no half-installed build).
 
-Against the real client and ``fetch_build`` with ``responses`` serving the ``releases`` recording (01 T1, T4).
+Against the real client and ``fetch_build`` with ``responses`` serving the ``releases`` recording.
 Each test holds a real store with a build of the tag already in it, downloads into a temporary folder of
-that store, and asserts the error type and the state afterwards, never the message (T12 rule 4). The
-state assertions of the failing rows are row T9's test: ``store.builds()`` is what it was, the earlier
+that store, and asserts the error type and the state afterwards, never the message. The
+state assertions of the failing rows: ``store.builds()`` is what it was, the earlier
 build's jar keeps its SHA-256, and nothing was written outside the folder ``fetch_build`` was given.
 """
 
@@ -103,7 +103,7 @@ class Setup:
         return found
 
     def assert_unchanged(self) -> None:
-        """Row T9: the store as it was, the earlier jar intact, nothing written outside ``dest``."""
+        """The store as it was, the earlier jar intact, nothing written outside ``dest``."""
         assert self.store.builds() == self.builds_before
         assert sha256(self.earlier.jar.read_bytes()) == self.earlier.sha256
         assert self._outside() == self.outside_before

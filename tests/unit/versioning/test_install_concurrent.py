@@ -1,6 +1,6 @@
-"""Two rows of 01 T6 and V11's ``.tmp/`` tests, against ``install()`` with the real client and ``fetch_build``.
+"""Two concurrency cases and the ``.tmp/`` tests, against ``install()`` with the real client and ``fetch_build``.
 
-``responses`` serves the ``releases`` recording (01 T4). Inventory row T9, with package 26: after a failed
+``responses`` serves the ``releases`` recording. After a failed
 download nothing of the command is left under ``.tmp/``, and a ``--force`` reinstall that fails leaves the
 store as it was.
 """
@@ -58,7 +58,7 @@ def pin_text(isolated: Isolated) -> str | None:
 def test_a_failed_force_reinstall_leaves_the_store_as_it_was(
     store: ToolStore, upstream: Upstream, isolated: Isolated
 ) -> None:
-    """T6, "``--force`` reinstall fails"."""
+    """A ``--force`` reinstall that fails."""
     installed = run(store, upstream, "v1.7.4").build
     before = store.builds()
     cut_short(upstream, "v1.7.4")
@@ -72,7 +72,7 @@ def test_a_failed_force_reinstall_leaves_the_store_as_it_was(
 
 
 def test_nothing_of_an_install_is_left_under_tmp(store: ToolStore, upstream: Upstream) -> None:
-    """V11: neither folder nor lock file, after an install that downloaded and after one that did not."""
+    """Neither folder nor lock file, after an install that downloaded and after one that did not."""
     run(store, upstream, "rolling")
     assert tmp_entries(store) == []
     run(store, upstream, "rolling")
@@ -80,7 +80,7 @@ def test_nothing_of_an_install_is_left_under_tmp(store: ToolStore, upstream: Ups
 
 
 def test_nothing_of_a_failed_download_is_left_under_tmp(store: ToolStore, upstream: Upstream) -> None:
-    """V11 and row T9: a download that fails leaves neither folder nor lock file, and adds no build."""
+    """A download that fails leaves neither folder nor lock file, and adds no build."""
     cut_short(upstream, "rolling")
     with pytest.raises(DownloadVerificationError):
         run(store, upstream, "rolling")
@@ -109,7 +109,7 @@ def test_two_installs_of_one_build_at_once_end_with_one_build(
     make_client: Callable[..., GitHubClient],
     tmp_path: Path,
 ) -> None:
-    """T6, "Two installs of one build at once": each thread its own store object, so its own lock."""
+    """Two installs of one build at once: each thread its own store object, so its own lock."""
     barrier = threading.Barrier(2)
     reports: list[InstallReport] = []
     errors: list[Exception] = []

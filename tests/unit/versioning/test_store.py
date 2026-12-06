@@ -1,9 +1,7 @@
-"""The tool store on real files and real locks (design 12 V1, V11).
+"""The tool store on real files and real locks.
 
-Inventory rows owned here: T4, the store half (``test_an_empty_pin_file_is_no_pin_row_t4``),
-T14 (``test_two_builds_of_one_commit_coexist_row_t14`` and
-``test_two_jars_of_one_name_and_commit_without_build_time_coexist_row_t14``) and T30
-(``test_a_pinned_folder_without_a_jar_is_pinned_build_missing_row_t30``).
+Kept from 0.8: an empty pin file is no pin; two builds of one tag live side by side; a pinned folder with no jar is
+an error.
 """
 
 from __future__ import annotations
@@ -159,7 +157,7 @@ def test_pinned_raises_when_the_pinned_folder_is_removed(store: ToolStore, downl
     assert caught.value.hint == "run `tlaup tool install ...` or `tlaup tool pin ...`"
 
 
-def test_a_pinned_folder_without_a_jar_is_pinned_build_missing_row_t30(store: ToolStore, downloads: Downloads) -> None:
+def test_a_pinned_folder_without_a_jar_is_pinned_build_missing(store: ToolStore, downloads: Downloads) -> None:
     build = downloads.add(manifest(ROLLING))
     with store.locked(timeout=0):
         store.pin(build)
@@ -195,9 +193,7 @@ def test_a_pin_naming_no_folder_of_the_store_is_the_bare_message(
 
 
 @pytest.mark.parametrize("text", ["", "\n", "  \n\n"])
-def test_an_empty_pin_file_is_no_pin_row_t4(
-    store: ToolStore, downloads: Downloads, isolated: Isolated, text: str
-) -> None:
+def test_an_empty_pin_file_is_no_pin(store: ToolStore, downloads: Downloads, isolated: Isolated, text: str) -> None:
     build = downloads.add(manifest(ROLLING))
     isolated.paths.pin.write_text(text, encoding="utf-8")
     assert store.pinned() is None
@@ -233,16 +229,14 @@ def test_ids_of_names_with_a_hyphen_or_a_slash(downloads: Downloads, name: str, 
     assert build.name == name
 
 
-def test_two_builds_of_one_commit_coexist_row_t14(store: ToolStore, downloads: Downloads) -> None:
+def test_two_builds_of_one_commit_coexist(store: ToolStore, downloads: Downloads) -> None:
     first = downloads.add(manifest(ROLLING, STAMP))
     second = downloads.add(manifest(ROLLING, LATER))
     assert first.id != second.id
     assert {build.calver for build in store.builds()} == {"2026.11.15.002146", "2026.11.16.090000"}
 
 
-def test_two_jars_of_one_name_and_commit_without_build_time_coexist_row_t14(
-    store: ToolStore, downloads: Downloads
-) -> None:
+def test_two_jars_of_one_name_and_commit_without_build_time_coexist(store: ToolStore, downloads: Downloads) -> None:
     first = downloads.add(manifest(ROLLING, extra="1"), "v1.7.4")
     second = downloads.add(manifest(ROLLING, extra="2"), "v1.7.4")
     assert first.sha256 != second.sha256
@@ -411,7 +405,7 @@ def read_only() -> Iterator[list[Path]]:
 
 
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root deletes read-only folders")
-@pytest.mark.skipif(sys.platform == "win32", reason="the read-only folder is a POSIX permission (D15)")
+@pytest.mark.skipif(sys.platform == "win32", reason="the read-only folder is a POSIX permission")
 def test_remove_leaves_nothing_outside_tmp_when_the_delete_fails(
     store: ToolStore, downloads: Downloads, isolated: Isolated, read_only: list[Path]
 ) -> None:
@@ -508,7 +502,7 @@ def test_readers_never_see_a_build_without_both_files(isolated: Isolated, clock:
     assert temporary == [], "no temporary file of a write is left"
 
 
-# ---------------------------------------------------------------------- the store lock (V11)
+# ---------------------------------------------------------------------- the store lock
 
 HOLDER = """
 import sys
@@ -575,7 +569,7 @@ def test_locked_releases_on_an_error(isolated: Isolated, store: ToolStore, clock
     ToolStore(isolated.paths, now=clock.now).acquire(timeout=0)
 
 
-# ---------------------------------------------------------------------- temporary folders (V11)
+# ---------------------------------------------------------------------- temporary folders
 
 
 def test_releasing_a_tmp_folder_never_locked_leaves_its_lock_file(store: ToolStore) -> None:

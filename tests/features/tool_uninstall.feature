@@ -1,7 +1,7 @@
 Feature: Uninstalling TLA+ tools builds
   Every argument is resolved before anything is removed; a name matching several builds asks which on a
   terminal and removes them all with --yes or without one; removing the pinned build clears the pin, which
-  never moves to another build (design 12 V3, 23 C1, C2). No scenario here asks GitHub.
+  never moves to another build. No scenario here asks GitHub.
 
   Scenario: --all --yes removes every build and the pin
     Given the build "rolling" is installed
@@ -61,7 +61,7 @@ Feature: Uninstalling TLA+ tools builds
     Then the exit code is 3
     And stdout is empty
 
-  # Several builds of one name (V3's table)
+  # Several builds of one name
 
   Scenario: On a terminal a wrong answer asks again, and the number chosen is removed
     Given the build "rolling" is installed
@@ -142,7 +142,7 @@ Feature: Uninstalling TLA+ tools builds
       | build           |
       | rolling@bc1b506 |
 
-  # --all (V3's second table)
+  # --all
 
   Scenario: --all on a terminal answered n removes nothing
     Given the build "v1.7.4" is installed and pinned

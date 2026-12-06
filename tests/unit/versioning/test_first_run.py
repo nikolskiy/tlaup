@@ -1,4 +1,4 @@
-"""The first run: ``ensure_tools``, ``choose_first_build`` and ``read_auto_install`` (design 12 V9).
+"""The first run: ``ensure_tools``, ``choose_first_build`` and ``read_auto_install``.
 
 Each test builds a ``Ui`` on in-memory streams, a real store in the test's folder with an injected clock, and
 GitHub served by the ``upstream`` fixture (``responses`` over the ``releases`` recording). Assertions are on state:

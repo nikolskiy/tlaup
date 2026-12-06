@@ -117,7 +117,7 @@ def test_a_link_to_the_file_keeps_the_path_the_user_named(tmp_path: Path) -> Non
     assert resolve_spec("Lf/Spec", tmp_path) == tmp_path / "Lf" / "Spec.tla"
 
 
-def test_dotdot_is_removed_as_text_when_it_names_the_same_file_row_f10(tmp_path: Path) -> None:
+def test_dotdot_is_removed_as_text_when_it_names_the_same_file(tmp_path: Path) -> None:
     spec = _touch(tmp_path / "rootproj" / "spec" / "Spec.tla")
     work = tmp_path / "work"
     work.mkdir(exist_ok=True)

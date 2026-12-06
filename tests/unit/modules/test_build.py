@@ -141,7 +141,7 @@ def test_a_module_of_tla_files_only(env: Env, tmp_path: Path) -> None:
     assert env.tmp_entries() == []
 
 
-def test_the_compile_classpath_is_narrow_row_m5(env: Env, tmp_path: Path) -> None:
+def test_the_compile_classpath_is_narrow(env: Env, tmp_path: Path) -> None:
     other = make_source(tmp_path / "Other")
     (other / "lib").mkdir()
     (other / "lib" / "other.jar").write_bytes(b"jar")

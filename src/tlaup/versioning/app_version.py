@@ -1,4 +1,4 @@
-"""App version discovery and git commit resolution for development installations (design 14 F9)."""
+"""App version discovery and git commit resolution for development installations."""
 
 import importlib.metadata
 import json

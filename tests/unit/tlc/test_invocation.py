@@ -272,7 +272,7 @@ def test_a_cfg_outside_the_project_is_the_one_tlc_gets(world: World) -> None:
     assert build_tlc_command(inv).args[-3:] == ("-config", inv.config_arg, str(inv.spec))
 
 
-def test_without_cfg_nothing_is_checked_and_no_config_is_passed_row_s7(world: World) -> None:
+def test_without_cfg_nothing_is_checked_and_no_config_is_passed(world: World) -> None:
     assert not (world.cwd / "project" / "Spec.cfg").exists()
     inv = world.resolve()
     assert inv.cfg is None
@@ -528,7 +528,7 @@ def test_no_suppress_te_spec_with_a_trace_spec_flag(world: World, flag: str) -> 
 # --- Java options and warnings -------------------------------------------------------------------------------------
 
 
-def test_the_default_java_options_reach_the_command_line_row_r25(world: World) -> None:
+def test_the_default_java_options_reach_the_command_line(world: World) -> None:
     assert not world.isolated.paths.config_file.exists()
     assert "TLAUP_JAVA_OPTS" not in world.env
     inv = world.resolve()
@@ -579,7 +579,7 @@ def test_registered_modules_come_in_name_order(world: World) -> None:
     assert inv.override_classes == ()
 
 
-def test_a_relative_module_path_is_read_against_cwd_row_c6(world: World) -> None:
+def test_a_relative_module_path_is_read_against_cwd(world: World) -> None:
     started = world.tmp_path / "started-here"
     (started / "project").mkdir(parents=True)
     (started / "project" / "Spec.tla").write_text("---- MODULE Spec ----\n====\n", encoding="utf-8")
@@ -611,7 +611,7 @@ def working_folder_with_every_marker(world: World, spec_folder: str) -> Path:
     return folder
 
 
-def test_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13(world: World) -> None:
+def test_a_spec_with_no_project_root_adds_nothing_of_the_working_folders(world: World) -> None:
     """A spec with no project root adds nothing of the working folder's: `loose` is not one of the four folder names, so
     the working folder is not its root."""
     working_folder_with_every_marker(world, "loose")
@@ -625,7 +625,7 @@ def test_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13
     assert argv[argv.index("-cp") + 1].split(os.pathsep) == [str(world.build.jar)]
 
 
-def test_the_same_working_folder_is_taken_when_the_spec_has_a_project_root_row_s13_control(world: World) -> None:
+def test_the_same_working_folder_is_taken_when_the_spec_has_a_project_root_control(world: World) -> None:
     """The control of the test above: the tree of the test above with the spec in `spec/` has a root, so that test can
     fail."""
     working_folder_with_every_marker(world, "spec")

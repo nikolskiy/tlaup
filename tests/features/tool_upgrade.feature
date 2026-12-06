@@ -1,6 +1,6 @@
 Feature: Upgrading a name to what upstream publishes now
   "tool upgrade" compares the newest installed build of a name with the published one, looked up fresh; a new
-  build replaces it, and the pin follows only the build it replaced (design 12 V4, 23 C2).
+  build replaces it, and the pin follows only the build it replaced.
 
   Scenario: A build that is what upstream publishes is up to date, after one request despite the cache
     Given the build "rolling" is installed and pinned

@@ -1,11 +1,11 @@
-"""Install, upgrade, uninstall and pin as steps, and the functions that run them (design 12 V1, V3, V4, V11, V12).
+"""Install, upgrade, uninstall and pin as steps, and the functions that run them.
 
 Each command is a class whose methods are the actions of ``specs/ToolStore.tla``, one call each, and a
 function that calls them in order. The stateful test calls the steps one at a time from several objects,
 each with its own store object and so its own locks, so a step object keeps no lock alive past itself.
 
-The rule a step must keep: what a mutation decides on is read under the store lock (V1, findings K2-1
-and K2-5). What is read before ``take_store_lock`` decides only whether to download.
+The rule a step must keep: what a mutation decides on is read under the store lock (the TLA+ spec
+found what goes wrong otherwise). What is read before ``take_store_lock`` decides only whether to download.
 """
 
 from __future__ import annotations
@@ -44,8 +44,8 @@ if TYPE_CHECKING:
     from tlaup.versioning.remote import Remote
     from tlaup.versioning.store import Build, TmpFolder, ToolStore
 
-Lookup = Callable[[str], Release]  # what upstream publishes under a name now (V8)
-Fetch = Callable[[Release, Path], tuple[Path, JarInfo]]  # fetch_build with the client bound (V5)
+Lookup = Callable[[str], Release]  # what upstream publishes under a name now
+Fetch = Callable[[Release, Path], tuple[Path, JarInfo]]  # fetch_build with the client bound
 
 
 class _Identity(Protocol):
@@ -59,8 +59,8 @@ class _Identity(Protocol):
     def sha256(self) -> str: ...
 
 
-LOCK_TIMEOUT = 60.0  # seconds (V11)
-_CANNOT_ASK = (NetworkError, RateLimited, RemoteDataError)  # "GitHub cannot be asked" (V12)
+LOCK_TIMEOUT = 60.0  # seconds
+_CANNOT_ASK = (NetworkError, RateLimited, RemoteDataError)  # "GitHub cannot be asked"
 
 
 def _out_of_order(what: str) -> InternalError:
@@ -68,7 +68,7 @@ def _out_of_order(what: str) -> InternalError:
 
 
 def same_as_published(build: Build, release: Release) -> bool:
-    """Whether ``build`` is what upstream publishes in ``release`` (V12, shared with upgrade, V4).
+    """Whether ``build`` is what upstream publishes in ``release`` (shared with upgrade).
 
     By the release's ``sha256:`` digest where it has one; otherwise by the asset's size and upload time.
     A release with no jar is never the same.
@@ -106,7 +106,7 @@ def _installed(store: ToolStore, build: Build) -> Build | None:
 
 
 def _pinned(store: ToolStore) -> Build | None:
-    """The pinned build; None when nothing is pinned, which includes a pin naming a missing build (FC5)."""
+    """The pinned build; None when nothing is pinned, which includes a pin naming a missing build."""
     try:
         return store.pinned()
     except PinnedBuildMissing:
@@ -155,7 +155,7 @@ class _Download(_Locked):
         self._repair = False
 
     def _installed_of_name(self) -> list[Build]:
-        return [build for build in self.store.builds() if build.name == self.name]  # newest first (V2)
+        return [build for build in self.store.builds() if build.name == self.name]  # newest first
 
     def lock_tmp(self) -> None:
         self.tmp = self.store.new_tmp()
@@ -210,11 +210,12 @@ class _Download(_Locked):
         )
         self.already_installed = (build.name, build.sha256) in before
         if build.prerelease != release.prerelease or build.source != source:
-            build = self.store.update(build, prerelease=release.prerelease, source=source)  # V12, row 4
+            # installed, but upstream's flag or source record changed
+            build = self.store.update(build, prerelease=release.prerelease, source=source)
         self.build = build
 
     def _refresh(self, build: Build, release: Release) -> Build:
-        """Write upstream's ``prerelease`` flag and source record when they changed (V12, row 2)."""
+        """Write upstream's ``prerelease`` flag and source record when they changed."""
         if release.asset is None:
             return build
         source = _source(release)
@@ -256,20 +257,20 @@ class Install(_Download):
         return True
 
     def pin_if_none(self) -> None:
-        """Pin the build when nothing is pinned, read now, under the lock (V12, "The pin")."""
+        """Pin the build when nothing is pinned, read now, under the lock."""
         if self.build is not None and _pinned(self.store) is None:
             self.store.pin(self.build)
             self.pinned = True
 
 
 class Upgrade(_Download):
-    """As ``Install``, with move_pin, move_old_out and delete_old in place of pin_if_none (V4).
+    """As ``Install``, with move_pin, move_old_out and delete_old in place of pin_if_none.
 
     With ``old`` given (an upgrade of ``stable`` to a tag not installed yet), ``look()`` always downloads,
     the pin moves only if it names ``old``, and nothing is removed. With ``keep_old`` nothing is removed.
     """
 
-    def __init__(  # noqa: PLR0913 (the steps' arguments and V4's two options)
+    def __init__(  # noqa: PLR0913 (the steps' arguments and upgrade's two options)
         self,
         store: ToolStore,
         name: str,
@@ -280,7 +281,7 @@ class Upgrade(_Download):
         old: Build | None = None,
     ) -> None:
         super().__init__(store, name, lookup, fetch)
-        self.old: Build | None = old  # the build that was compared (V4, step 3)
+        self.old: Build | None = old  # the build that was compared
         self.keep_old = keep_old or old is not None
         self._given_old = old is not None
         self.pin_moved = False
@@ -297,7 +298,7 @@ class Upgrade(_Download):
         return self.old is None or not same_as_published(self.old, self.release)
 
     def move_pin(self) -> None:
-        """Move the pin to the new build only if, read now, it names ``old`` (V1, V4)."""
+        """Move the pin to the new build only if, read now, it names ``old``."""
         if self.build is None or self.old is None:
             return
         pinned = _pinned(self.store)
@@ -324,7 +325,7 @@ class Uninstall(_Locked):
 
     ``groups`` holds one group per argument the user gave, each with the builds that argument matched;
     with None, each build is a group of its own. Under the lock, a group none of whose builds is still
-    installed is ``missing``, and then nothing at all is removed (V3, question Q8).
+    installed is ``missing``, and then nothing at all is removed.
     """
 
     def __init__(
@@ -334,7 +335,7 @@ class Uninstall(_Locked):
         self.builds = list({build.id: build for build in builds}.values())
         self.groups = [list(group) for group in groups] if groups is not None else [[build] for build in self.builds]
         self.removed: list[Build] = []
-        self.failed: list[tuple[Build, TlaupError]] = []  # could not be moved out (V3, step 1)
+        self.failed: list[tuple[Build, TlaupError]] = []  # could not be moved out
         self.missing: list[Build] = []  # the builds of a group with none left under the lock
         self.unpinned: Build | None = None  # the pinned build, when it was removed and the pin cleared
         self._pinned: Build | None = None  # the pinned build, read under the lock before the removals
@@ -369,7 +370,7 @@ class Uninstall(_Locked):
             self.store.delete_out(self._out.pop(0))
 
     def clear_pin(self) -> None:
-        """Clear the pin if, read now, it names a build this command removed; it never moves (V3, step 2)."""
+        """Clear the pin if, read now, it names a build this command removed; it never moves."""
         try:
             self.store.pinned()  # an installed build, or nothing: not one this command removed
         except PinnedBuildMissing:
@@ -389,7 +390,7 @@ class Pin(_Locked):
         self.build = build
 
     def write_pin(self) -> bool:
-        """False: the build is no longer installed, read now (V1, finding K2-1)."""
+        """False: the build is no longer installed, read now."""
         current = _installed(self.store, self.build)
         if current is None:
             return False
@@ -430,7 +431,7 @@ class _Restart(Exception):  # noqa: N818 (a signal inside install(), never raise
     """The build that was found has gone under the lock: start again."""
 
 
-def install(  # noqa: PLR0913 (V12's signature)
+def install(  # noqa: PLR0913 (each argument is needed)
     store: ToolStore,
     remote: Remote,
     client: GitHubClient,
@@ -439,7 +440,7 @@ def install(  # noqa: PLR0913 (V12's signature)
     force: bool = False,
     progress: Progress | None = None,
 ) -> InstallReport:
-    """Install what ``spec`` names (V12): already there, downloaded and added, or repaired with ``force``.
+    """Install what ``spec`` names: already there, downloaded and added, or repaired with ``force``.
 
     The first build installed is pinned; an existing pin never moves. ``latest`` and addresses never get
     here: ``parse_version_spec`` refuses them.
@@ -492,7 +493,7 @@ def _install_once(  # noqa: PLR0913 (install()'s arguments)
 
 
 def _first_then_fresh(remote: Remote, first: Release) -> Lookup:
-    """A lookup that answers its first call with ``first`` and asks upstream again on a restart (K2-5)."""
+    """A lookup that answers its first call with ``first`` and asks upstream again on a restart."""
     answers = [first]
 
     def lookup(name: str) -> Release:
@@ -549,7 +550,7 @@ def _install_name(store: ToolStore, remote: Remote, name: str, fetch: Fetch, *, 
 
 
 def _repair(store: ToolStore, remote: Remote, build: Build, fetch: Fetch, every: Sequence[Build]) -> InstallReport:
-    """``--force`` on one named build: repaired only if upstream still publishes its bytes (V12)."""
+    """``--force`` on one named build: repaired only if upstream still publishes its bytes."""
     release = remote.resolve(_name_only(build.name))
 
     def check(info: _Identity) -> None:
@@ -585,7 +586,7 @@ def _install_build_of_name(store: ToolStore, remote: Remote, spec: VersionSpec, 
 
 
 def _run(step: Install, check: Callable[[_Identity], None] | None = None) -> InstallReport:
-    """The steps in order (V12, step 5); on any error after lock_tmp, give_up before the error leaves.
+    """The steps in order; on any error after lock_tmp, give_up before the error leaves.
 
     ``check`` is applied to the verified jar, or, when nothing is downloaded, to the build found installed.
     """
@@ -609,7 +610,7 @@ def _run(step: Install, check: Callable[[_Identity], None] | None = None) -> Ins
             step.clean_tmp()
             if not step.add():
                 step.release_store_lock()
-                continue  # the build that was found has gone (K2-5): start again, downloading this time
+                continue  # the build that was found has gone: start again, downloading this time
             step.pin_if_none()
         except BaseException:
             step.give_up()
@@ -635,11 +636,11 @@ class UpgradeReport:
     installed: InstallReport | None  # set when no build of the name was installed and upgrade was install
     pin_moved: bool  # the pin named `old` under the lock and now names `build`
     removed: Build | None  # `old`, when this call removed it
-    remaining: tuple[Build, ...]  # the other builds of the name still installed, for the note (V4, step 4)
-    failed: TlaupError | None = None  # `old` could not be removed; the upgrade itself is done (V4 step 4, V3)
+    remaining: tuple[Build, ...]  # the other builds of the name still installed, for the note
+    failed: TlaupError | None = None  # `old` could not be removed; the upgrade itself is done
 
 
-def upgrade(  # noqa: PLR0913 (install()'s arguments and V4's option)
+def upgrade(  # noqa: PLR0913 (install()'s arguments and upgrade's option)
     store: ToolStore,
     remote: Remote,
     client: GitHubClient,
@@ -648,7 +649,7 @@ def upgrade(  # noqa: PLR0913 (install()'s arguments and V4's option)
     keep_old: bool = False,
     progress: Progress | None = None,
 ) -> UpgradeReport:
-    """Move a name forward to what upstream publishes now (V4): the pin follows only the build compared.
+    """Move a name forward to what upstream publishes now: the pin follows only the build compared.
 
     ``None`` is the pinned build's name. A build spec is a usage error: a build does not move.
     """
@@ -660,7 +661,7 @@ def upgrade(  # noqa: PLR0913 (install()'s arguments and V4's option)
 
 
 def upgrade_name(store: ToolStore, spec: VersionSpec | None) -> str:
-    """The name to upgrade (V4, step 1), before any request; a command calls it before reading settings."""
+    """The name to upgrade, before any request; a command calls it before reading settings."""
     if spec is None:
         pinned = store.pinned()  # PinnedBuildMissing for a pin naming a missing build
         if pinned is not None:
@@ -696,17 +697,17 @@ def _upgrade_once(  # noqa: PLR0913 (upgrade()'s arguments)
         return fetch_build(client, release, dest, progress)
 
     if name == STABLE:
-        release = remote.resolve(_name_only(STABLE))  # a fresh list (V8)
+        release = remote.resolve(_name_only(STABLE))  # a fresh list
         lookup = _first_then_fresh(remote, release)
         if not any(build.name == release.tag for build in store.builds()):
             return _stable_beside(store, release, lookup, fetch)
         name = release.tag
     else:
-        installed = store.find(_name_only(name))  # a tag as typed, then with `v` (V2)
+        installed = store.find(_name_only(name))  # a tag as typed, then with `v`
         if not installed:
             return _installed_by_upgrade(install(store, remote, client, _name_only(name), progress=progress))
         name = installed[0].name
-        lookup = remote.release  # fresh, never the lookup cache (V4, step 2)
+        lookup = remote.release  # fresh, never the lookup cache
     step = Upgrade(store, name, lookup, fetch, keep_old=keep_old)
     if step.look():
         return _run_upgrade(step)
@@ -714,7 +715,7 @@ def _upgrade_once(  # noqa: PLR0913 (upgrade()'s arguments)
 
 
 def _stable_beside(store: ToolStore, release: Release, lookup: Lookup, fetch: Fetch) -> UpgradeReport:
-    """``stable`` resolved to a tag with no build installed: beside the installed stable builds (V4, step 1)."""
+    """``stable`` resolved to a tag with no build installed: beside the installed stable builds."""
     stable = store.find(_name_only(STABLE))
     tag_key, old_key = version_key(release.tag), version_key(stable[0].name) if stable else None
     if stable and tag_key is not None and old_key is not None and tag_key > old_key:
@@ -725,7 +726,7 @@ def _stable_beside(store: ToolStore, release: Release, lookup: Lookup, fetch: Fe
 
 
 def _installed_by_upgrade(report: InstallReport) -> UpgradeReport:
-    """No build of the name was installed, so upgrade was install (V4, step 1); the name is upstream's tag."""
+    """No build of the name was installed, so upgrade was install; the name is upstream's tag."""
     return UpgradeReport(
         name=report.build.name, build=report.build, old=None, up_to_date=False,
         installed=report, pin_moved=False, removed=None, remaining=(),
@@ -733,7 +734,7 @@ def _installed_by_upgrade(report: InstallReport) -> UpgradeReport:
 
 
 def _up_to_date(step: Upgrade) -> UpgradeReport:
-    """Nothing to download: under the lock, refresh the ``prerelease`` flag and the source record (V4, step 3)."""
+    """Nothing to download: under the lock, refresh the ``prerelease`` flag and the source record."""
     step.build = step.old
     step.take_store_lock()
     try:
@@ -751,7 +752,7 @@ def _up_to_date(step: Upgrade) -> UpgradeReport:
 
 
 def _run_upgrade(step: Upgrade, *, beside_stable: bool = False) -> UpgradeReport:
-    """The steps after a ``look()`` that was true (V4, step 4); on any error after lock_tmp, give_up first."""
+    """The steps after a ``look()`` that was true; on any error after lock_tmp, give_up first."""
     step.lock_tmp()
     try:
         step.make_tmp()
@@ -797,7 +798,7 @@ def _remaining(step: Upgrade) -> tuple[Build, ...]:
 
 
 def _stable_remaining(step: Upgrade) -> tuple[Build, ...]:
-    """Beside ``stable``: every installed stable build but the new one, read under the lock (V4, "them")."""
+    """Beside ``stable``: every installed stable build but the new one, read under the lock."""
     kept = step.build.id if step.build is not None else None
     return tuple(
         build
@@ -813,14 +814,14 @@ def _stable_remaining(step: Upgrade) -> tuple[Build, ...]:
 class UninstallReport:
     removed: tuple[Build, ...]
     failed: tuple[tuple[Build, TlaupError], ...]  # each failure, in the order of the builds given
-    missing: tuple[Build, ...]  # non-empty: nothing was removed (V3, under the lock)
+    missing: tuple[Build, ...]  # non-empty: nothing was removed, as read under the lock
     unpinned: Build | None  # the pinned build, when it was removed and the pin cleared
 
 
 def uninstall(
     store: ToolStore, builds: Sequence[Build], *, groups: Sequence[Sequence[Build]] | None = None
 ) -> UninstallReport:
-    """Remove every build given, with no short circuit, under the lock (V3, D50's order).
+    """Remove every build given, with no short circuit, under the lock: remove, then clear the pin.
 
     ``groups`` is one group per argument the user gave; with None each build is its own. A group none of
     whose builds is still installed removes nothing at all. The pin is cleared, never moved, when it named
@@ -844,7 +845,7 @@ def uninstall(
 
 
 def pin(store: ToolStore, spec: VersionSpec, ui: Ui) -> Build:
-    """Pin the build ``spec`` names (V4); several: ask on a terminal, else ``AmbiguousVersion``."""
+    """Pin the build ``spec`` names; several: ask on a terminal, else ``AmbiguousVersion``."""
     found = store.find(spec)
     if not found:
         message = f"{_spec_text(spec)} is not installed"
@@ -877,10 +878,10 @@ def choose_build(  # noqa: PLR0913 (the question's parts, and the default uninst
     every: Sequence[Build],
     default: str | None = None,
 ) -> list[Build]:
-    """List ``builds`` numbered from 1 in their printed form, on stderr, and ask which (V3's table).
+    """List ``builds`` numbered from 1 in their printed form, on stderr, and ask which.
 
     The answer is a whole number in range, or ``all`` when ``allow_all``; anything else asks again, and an
-    empty line too when there is no ``default`` (``tool uninstall`` gives ``all``, inventory row T33; ``pin``
+    empty line too when there is no ``default`` (``tool uninstall`` gives ``all``, as 0.8 did; ``pin``
     gives none). ``every`` is every installed build, for the printed form.
     """
     for number, build in enumerate(builds, start=1):

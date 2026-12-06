@@ -1,12 +1,12 @@
-"""``install()``, ``upgrade()``, ``uninstall()``, ``pin()`` and their steps (design 12 V1, V3, V4, V12).
+"""``install()``, ``upgrade()``, ``uninstall()``, ``pin()`` and their steps.
 
 On a real store in the test's folder, with small real jars, the real client and ``fetch_build``, and
-``responses`` serving the ``releases`` recording (01 T4). Each test asserts state: the builds, the pin, the
-report's fields and the number of requests and downloads, never wording (T12 rule 4).
+``responses`` serving the ``releases`` recording. Each test asserts state: the builds, the pin, the
+report's fields and the number of requests and downloads, never wording.
 
-Inventory rows: T2 (the first build is pinned; later installs never move a pin), T3 (a missing pin, or one
-naming a gone folder, is nothing pinned), T4's ``install`` half (an empty pin file is nothing pinned), T40
-(upgrade replaces the old build and moves the pin) and T41 (upgrade with nothing pinned is an error).
+Kept from 0.8: the first build is pinned and later installs never move a pin; a missing pin, one naming a gone
+folder, or an empty pin file is nothing pinned; upgrade replaces the old build and moves the pin; upgrade with
+nothing pinned is an error.
 """
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ def test_same_as_published_is_false_for_a_release_without_the_jar() -> None:
     assert not same_as_published(BUILD, dataclasses.replace(release_with(None), asset=None))
 
 
-# ---------------------------------------------------------------------- install, by row of V12's table
+# ---------------------------------------------------------------------- install, case by case
 
 
 def test_not_installed_downloads_adds_and_pins(store: ToolStore, upstream: Upstream, isolated: Isolated) -> None:
@@ -327,7 +327,7 @@ def test_name_at_build_not_installed_and_upstream_publishes_another_installs_not
 def test_name_at_build_not_installed_with_another_build_of_the_name_installed_is_version_not_found(
     store: ToolStore, upstream: Upstream, isolated: Isolated, build: str, force: bool
 ) -> None:
-    """V12, "NAME@COMMIT or NAME@CALVER, not installed": the installed build upstream publishes is not it."""
+    """NAME@COMMIT or NAME@CALVER, not installed: the installed build upstream publishes is not it."""
     installed = run(store, upstream, "rolling").build
     before = store.builds()
     upstream.fake.clear()
@@ -423,10 +423,10 @@ def test_github_failing_with_force_is_the_network_error(store: ToolStore, upstre
     assert store.builds() == [first.build]
 
 
-# ---------------------------------------------------------------------- install and the pin (rows T2, T3, T4)
+# ---------------------------------------------------------------------- install and the pin
 
 
-def test_the_first_install_pins_and_the_second_does_not_row_t2(
+def test_the_first_install_pins_and_the_second_does_not(
     store: ToolStore, upstream: Upstream, isolated: Isolated
 ) -> None:
     first = run(store, upstream, "rolling")
@@ -436,7 +436,7 @@ def test_the_first_install_pins_and_the_second_does_not_row_t2(
     assert pin_text(isolated) == first.build.id
 
 
-def test_force_never_moves_the_pin_row_t2(store: ToolStore, upstream: Upstream, isolated: Isolated) -> None:
+def test_force_never_moves_the_pin(store: ToolStore, upstream: Upstream, isolated: Isolated) -> None:
     pinned = run(store, upstream, "rolling").build
     other = run(store, upstream, "v1.7.4", force=True)
     assert not other.pinned
@@ -448,7 +448,7 @@ def test_force_never_moves_the_pin_row_t2(store: ToolStore, upstream: Upstream, 
     assert pin_text(isolated) == pinned.id
 
 
-def test_with_no_pin_file_an_install_pins_row_t3(store: ToolStore, upstream: Upstream, isolated: Isolated) -> None:
+def test_with_no_pin_file_an_install_pins(store: ToolStore, upstream: Upstream, isolated: Isolated) -> None:
     run(store, upstream, "v1.7.4")
     unpin(store)
     assert not isolated.paths.pin.exists()
@@ -457,7 +457,7 @@ def test_with_no_pin_file_an_install_pins_row_t3(store: ToolStore, upstream: Ups
     assert pin_text(isolated) == report.build.id
 
 
-def test_a_pin_naming_a_missing_build_is_nothing_pinned_row_t3(
+def test_a_pin_naming_a_missing_build_is_nothing_pinned(
     store: ToolStore, upstream: Upstream, isolated: Isolated
 ) -> None:
     isolated.paths.pin.parent.mkdir(parents=True, exist_ok=True)
@@ -467,12 +467,12 @@ def test_a_pin_naming_a_missing_build_is_nothing_pinned_row_t3(
     assert pin_text(isolated) == report.build.id
 
 
-def test_a_pin_naming_a_removed_build_is_nothing_pinned_row_t3(
+def test_a_pin_naming_a_removed_build_is_nothing_pinned(
     store: ToolStore, upstream: Upstream, isolated: Isolated
 ) -> None:
     gone = run(store, upstream, "v1.7.4").build
     with store.locked(timeout=0):
-        store.remove(gone)  # the state a killed uninstall leaves (D50)
+        store.remove(gone)  # the state a killed uninstall leaves
     assert pin_text(isolated) == gone.id
     report = run(store, upstream, "rolling")
     assert report.pinned
@@ -480,7 +480,7 @@ def test_a_pin_naming_a_removed_build_is_nothing_pinned_row_t3(
 
 
 @pytest.mark.parametrize("text", ["", "\n"])
-def test_an_empty_pin_file_is_nothing_pinned_and_install_pins_over_it_row_t4(
+def test_an_empty_pin_file_is_nothing_pinned_and_install_pins_over_it(
     store: ToolStore, upstream: Upstream, isolated: Isolated, text: str
 ) -> None:
     isolated.paths.pin.parent.mkdir(parents=True, exist_ok=True)
@@ -500,7 +500,7 @@ def test_an_installed_build_found_with_no_request_is_pinned_when_nothing_is(
     assert pin_text(isolated) == first.build.id
 
 
-# ---------------------------------------------------------------------- the Uninstall steps under the lock (V3)
+# ---------------------------------------------------------------------- the Uninstall steps under the lock
 
 
 @pytest.fixture
@@ -588,7 +588,7 @@ def test_uninstall_leaves_a_pin_on_a_build_a_killed_uninstall_removed(
     other_build = downloads.add(manifest(commit("b2")))
     with store.locked(timeout=0):
         store.pin(gone)
-        store.remove(gone)  # killed before it cleared the pin (D50)
+        store.remove(gone)  # killed before it cleared the pin
     step = Uninstall(store, [other_build])
     run_uninstall(step)
     assert step.removed == [other_build]
@@ -596,7 +596,7 @@ def test_uninstall_leaves_a_pin_on_a_build_a_killed_uninstall_removed(
     assert pin_text(isolated) == gone.id
 
 
-# ---------------------------------------------------------------------- the build found has gone (K2-5)
+# ---------------------------------------------------------------------- the build found has gone
 
 
 class RemovedBeforeTheLock(ToolStore):
@@ -631,7 +631,7 @@ def test_install_starts_again_when_the_build_it_found_has_gone(
     assert upstream.tag_requests == (2 if text == "rolling" else 1)  # the lookup again, never the first answer
 
 
-# ---------------------------------------------------------------------- upgrade (V4; rows T40 and T41)
+# ---------------------------------------------------------------------- upgrade
 
 
 def run_upgrade(store: ToolStore, upstream: Upstream, text: str | None, *, keep_old: bool = False) -> UpgradeReport:
@@ -669,7 +669,7 @@ def test_upgrade_up_to_date_writes_a_changed_prerelease_flag(store: ToolStore, u
     assert upstream.downloads == 0
 
 
-def test_upgrade_with_another_digest_replaces_the_old_build_and_moves_the_pin_row_t40(
+def test_upgrade_with_another_digest_replaces_the_old_build_and_moves_the_pin(
     store: ToolStore, upstream: Upstream, isolated: Isolated
 ) -> None:
     old = run(store, upstream, "rolling").build
@@ -763,9 +763,7 @@ def test_upgrade_with_no_spec_upgrades_the_pinned_name(store: ToolStore, upstrea
     assert (report.name, report.removed, report.pin_moved) == ("rolling", old, True)
 
 
-def test_upgrade_with_no_spec_and_nothing_pinned_is_no_pinned_build_row_t41(
-    store: ToolStore, upstream: Upstream
-) -> None:
+def test_upgrade_with_no_spec_and_nothing_pinned_is_no_pinned_build(store: ToolStore, upstream: Upstream) -> None:
     run(store, upstream, "rolling")
     unpin(store)
     before = store.builds()
@@ -776,9 +774,7 @@ def test_upgrade_with_no_spec_and_nothing_pinned_is_no_pinned_build_row_t41(
     assert store.builds() == before
 
 
-def test_upgrade_with_no_spec_and_nothing_installed_is_no_tools_installed_row_t41(
-    store: ToolStore, upstream: Upstream
-) -> None:
+def test_upgrade_with_no_spec_and_nothing_installed_is_no_tools_installed(store: ToolStore, upstream: Upstream) -> None:
     with pytest.raises(NoToolsInstalled):
         run_upgrade(store, upstream, None)
     assert upstream.fake.requests == []
@@ -906,7 +902,7 @@ def test_upgrade_starts_again_when_the_build_it_compared_has_gone(
     assert pin_text(isolated) == report.build.id
 
 
-# ---------------------------------------------------------------------- uninstall (V3)
+# ---------------------------------------------------------------------- uninstall
 
 
 def test_uninstall_reports_a_failure_goes_on_and_leaves_the_pin_on_the_build_that_failed(
@@ -980,7 +976,7 @@ def test_uninstall_of_a_group_with_nothing_left_removes_nothing(
     assert pin_text(isolated) == kept.id
 
 
-# ---------------------------------------------------------------------- pin and the which-build question (V3, V4)
+# ---------------------------------------------------------------------- pin and the which-build question
 
 
 class Answers(io.StringIO):

@@ -248,7 +248,7 @@ def test_repl_has_no_spec_no_folder_and_the_paths_of_a_run_with_no_project_root(
     assert inv.classpath == (alpha / "modules", alpha / "classes", world.build.jar)
 
 
-def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folders_row_s13(world: World) -> None:
+def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folders(world: World) -> None:
     """S13 (11 R10 rule 4) for SANY; pcal takes the tool jar alone whatever the folders hold, `loose` is no root."""
     (world.cwd / "classes").mkdir()
     (world.cwd / "lib").mkdir()
@@ -263,7 +263,7 @@ def test_sany_with_a_spec_with_no_project_root_adds_nothing_of_the_working_folde
         assert build_tool_command(inv).system_properties == ()
 
 
-def test_sany_with_the_spec_in_spec_takes_the_working_folders_row_s13_control(world: World) -> None:
+def test_sany_with_the_spec_in_spec_takes_the_working_folders_control(world: World) -> None:
     """The control of S13: with the spec in `spec/` the working folder is the root, so the test above can fail."""
     (world.cwd / "classes").mkdir()
     (world.cwd / "lib").mkdir()

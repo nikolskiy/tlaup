@@ -1,7 +1,7 @@
 Feature: The first run with no tools installed
   With no tools installed, a run asks whether to install the stable release or the rolling build, or takes the
   answer from --auto-install or TLAUP_AUTO_INSTALL, installs it and carries on. The spec is checked first, and
-  --show-command never asks or installs (design 12 V9, decision D45). In-process the streams are not terminals,
+  --show-command never asks or installs. In-process the streams are not terminals,
   so nothing is ever asked.
 
   Background:

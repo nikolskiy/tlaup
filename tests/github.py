@@ -1,4 +1,4 @@
-"""The fake GitHub: recordings served through ``responses`` (design 01 T4, "Network")."""
+"""The fake GitHub: recordings served through ``responses`` (the network fake of the test harness)."""
 
 from __future__ import annotations
 

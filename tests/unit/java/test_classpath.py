@@ -89,7 +89,7 @@ def test_the_runtime_classpath_in_the_five_steps(isolated: Isolated, tmp_path: P
     assert not any("Old" in entry.parts for entry in classpath)
 
 
-def test_relative_module_paths_are_read_against_cwd_row_c6(isolated: Isolated, tmp_path: Path) -> None:
+def test_relative_module_paths_are_read_against_cwd(isolated: Isolated, tmp_path: Path) -> None:
     cwd = tmp_path / "started-here"
     (cwd / "mods").mkdir(parents=True)
     touch(cwd / "jars" / "j.jar")

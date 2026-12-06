@@ -1,4 +1,4 @@
-"""``format_build``, one test per row of the printing table (design 02 X3)."""
+"""``format_build``, one test per row of the printing table."""
 
 from __future__ import annotations
 

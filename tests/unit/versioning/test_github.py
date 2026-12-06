@@ -1,7 +1,8 @@
-"""The GitHub client's address and token rules, netrc, secrecy and inventory row T12 (design 12 V7, 01 T6).
+"""The GitHub client's address and token rules, netrc, secrecy, and the User-Agent, timeout and trust store kept from
+0.8.
 
-Against the real client with ``responses`` (01 T1). Each test asserts the error type and the requests made,
-never the message (T12 rule 4). The token is asserted on through ``has_token`` and ``has_authorization``, which
+Against the real client with ``responses``. Each test asserts the error type and the requests made,
+never the message. The token is asserted on through ``has_token`` and ``has_authorization``, which
 return a bool, so a failing assert never prints a header value.
 """
 
@@ -52,7 +53,7 @@ def serve_redirect(fake: GitHubFake, source: str, target: str, status: int = 302
     fake.mock.replace(responses.GET, source, status=status, headers={"Location": target}, body=b"")
 
 
-# --- the token's hosts (D41) ---
+# --- the token's hosts ------------------------------------------------------------------------------------------------
 
 
 def test_with_a_token_the_api_gets_it_and_the_download_does_not(github: GitHub, make_client: MakeClient) -> None:
@@ -316,7 +317,7 @@ def test_a_404_off_the_token_hosts_hints_at_the_setting(github: GitHub, make_cli
     assert secret_free(caught.value, TOKEN)
 
 
-# --- inventory row T12: User-Agent, the timeout, the system's trust store ---
+# --- Kept from 0.8: User-Agent, the timeout, the system's trust store -------------------------------------------------
 
 
 def test_every_request_carries_the_user_agent_and_the_timeout(github: GitHub, make_client: MakeClient) -> None:

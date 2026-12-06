@@ -79,7 +79,7 @@ def test_install_with_no_version_asks_and_installs_the_build_chosen(
     assert out.getvalue() == ""
 
 
-def test_the_download_shows_a_bar_with_the_size_and_a_speed_on_a_terminal_row_t11(
+def test_the_download_shows_a_bar_with_the_size_and_a_speed_on_a_terminal(
     isolated: Isolated, github: Callable[..., GitHubFake], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("TERM", "xterm-256color")  # under TERM=dumb Rich's live display writes nothing (T2)

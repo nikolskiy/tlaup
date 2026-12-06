@@ -101,7 +101,7 @@ def test_a_bare_default_class_in_a_folder(tmp_path: Path) -> None:
     assert collect_override_classes([folder]) == [OverrideClass("tlc2.overrides.TLCOverrides", folder, None)]
 
 
-def test_a_bare_default_class_in_a_jar_row_r7_fixed(tmp_path: Path) -> None:
+def test_a_bare_default_class_in_a_jar(tmp_path: Path) -> None:
     jar = make_jar(tmp_path / "lib" / "own.jar", {"tlc2/overrides/TLCOverrides.class": class_bytes()})
     assert collect_override_classes([jar]) == [OverrideClass("tlc2.overrides.TLCOverrides", jar, None)]
 
@@ -154,7 +154,7 @@ def registered(registry: Registry, name: str) -> Path:
     return folder
 
 
-def test_a_registered_modules_service_file_and_a_projects_own_default_class_both_count_row_r24(tmp_path: Path) -> None:
+def test_a_registered_modules_service_file_and_a_projects_own_default_class_both_count(tmp_path: Path) -> None:
     registry = Registry(tmp_path / "modules", now=FakeClock(START).now)
     module = registered(registry, "Queue")
     put_service(module / "classes", "tlc2.overrides.QueueOverrides\n")

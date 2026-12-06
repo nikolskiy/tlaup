@@ -1,6 +1,6 @@
 """What build a run uses when the user has not said: the pin, an error naming the next command, or the first install.
 
-Design 12 V9. Everything printed goes through the ``Ui`` given.
+Everything printed goes through the ``Ui`` given.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def choose_first_build(
 
     Asks only when ``ui`` is interactive, after one fresh fetch of the release list; whatever that raises (the
     network error, no stable release) comes out before any question is written. Otherwise CannotAsk.
-    ``heading`` is the question's first line; ``tool install`` with builds installed gives its own (V12).
+    ``heading`` is the question's first line; ``tool install`` with builds installed gives its own.
     """
     if auto_install is not None:
         return VersionSpec(name=auto_install, commit=None, calver=None, sha256=None)
@@ -88,7 +88,7 @@ def choose_first_build(
     return VersionSpec(name="stable" if answer == "1" else "rolling", commit=None, calver=None, sha256=None)
 
 
-def ensure_tools(  # noqa: PLR0913 (V9's signature and the caller's progress bar)
+def ensure_tools(  # noqa: PLR0913 (each argument is needed, with the caller's progress bar)
     store: ToolStore,
     remote: Remote,
     client: GitHubClient,

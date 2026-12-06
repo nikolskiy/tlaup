@@ -195,7 +195,7 @@ def test_an_empty_name_is_a_usage_error(tmp_path: Path) -> None:
         resolve_cfg("", tmp_path / "Spec.tla", tmp_path, None)
 
 
-def test_the_order_is_the_specs_folder_then_the_working_folder_then_the_root_row_s5(tmp_path: Path) -> None:
+def test_the_order_is_the_specs_folder_then_the_working_folder_then_the_root(tmp_path: Path) -> None:
     for folder in ("proj", "work", "root"):
         _make(tmp_path, f"{folder}/same.cfg")
     spec = tmp_path / "proj" / "Spec.tla"

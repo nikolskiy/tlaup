@@ -1,6 +1,7 @@
-"""The release list, its cache and the fresh lookups (design 12 V8, 01 T6, inventory rows T7, T21, T22, T23, T26).
+"""The release list, its cache and the fresh lookups , with what 0.8 did kept: stable is never a prerelease,
+only releases with the jar are listed, the list works offline, a damaged cache is ignored, flags and dates are kept.
 
-Against the real client with ``responses`` serving the recordings (01 T1) and the injected clock (T4).
+Against the real client with ``responses`` serving the recordings and the injected clock.
 """
 
 from __future__ import annotations
@@ -69,9 +70,7 @@ def jarless_entry() -> dict[str, Any]:
 # ---------------------------------------------------------------------- the list and its cache
 
 
-def test_the_cache_serves_at_59_minutes_and_asks_again_at_61_row_t22(
-    github: GitHub, remote: Remote, clock: FakeClock
-) -> None:
+def test_the_cache_serves_at_59_minutes_and_asks_again_at_61(github: GitHub, remote: Remote, clock: FakeClock) -> None:
     fake = github()
     first, freshness = remote.releases()
     assert (len(first), freshness) == (17, Freshness.ONLINE)
@@ -97,7 +96,7 @@ def test_max_age_zero_always_asks(github: GitHub, remote: Remote) -> None:
 @pytest.mark.parametrize(
     "content", ["not json", "[1, 2]", '{"schema": 2, "url": "u", "fetched_at": "x", "data": []}', ""]
 )
-def test_a_damaged_cache_file_is_absent_row_t23(
+def test_a_damaged_cache_file_is_absent(
     github: GitHub, remote: Remote, cache_dir: Path, clock: FakeClock, content: str
 ) -> None:
     fake = github()
@@ -110,7 +109,7 @@ def test_a_damaged_cache_file_is_absent_row_t23(
     assert remote.cached() == releases  # the next successful fetch replaced the file
 
 
-def test_a_cache_file_with_an_unreadable_release_is_absent_row_t23(
+def test_a_cache_file_with_an_unreadable_release_is_absent(
     github: GitHub, remote: Remote, cache_dir: Path, clock: FakeClock
 ) -> None:
     github()
@@ -131,7 +130,7 @@ def test_two_base_addresses_do_not_share_a_cache_file(
     assert len(files(cache_dir)) == 1
 
 
-def test_the_network_failing_with_a_cache_gives_the_old_list_stale_row_t22(
+def test_the_network_failing_with_a_cache_gives_the_old_list_stale(
     github: GitHub, remote: Remote, cache_dir: Path, clock: FakeClock
 ) -> None:
     fake = github()
@@ -141,7 +140,7 @@ def test_the_network_failing_with_a_cache_gives_the_old_list_stale_row_t22(
     assert (len(releases), freshness) == (17, Freshness.STALE)
 
 
-def test_the_network_failing_with_no_cache_gives_an_empty_list_unavailable_row_t22(
+def test_the_network_failing_with_no_cache_gives_an_empty_list_unavailable(
     github: GitHub, remote: Remote, cache_dir: Path
 ) -> None:
     github().unreachable()
@@ -149,7 +148,7 @@ def test_the_network_failing_with_no_cache_gives_an_empty_list_unavailable_row_t
     assert files(cache_dir) == []
 
 
-def test_the_list_is_cached_as_it_came_back_row_t21(github: GitHub, remote: Remote, cache_dir: Path) -> None:
+def test_the_list_is_cached_as_it_came_back(github: GitHub, remote: Remote, cache_dir: Path) -> None:
     github()
     releases, _ = remote.releases()
     (path,) = files(cache_dir)
@@ -244,7 +243,7 @@ def test_the_paged_recording_gives_the_same_releases(
     assert len(paged_fake.requests) >= 2
 
 
-def test_flags_and_dates_are_those_of_the_recording_row_t26(github: GitHub, remote: Remote) -> None:
+def test_flags_and_dates_are_those_of_the_recording(github: GitHub, remote: Remote) -> None:
     github()
     fresh, _ = remote.releases()
     clock_cached = remote.cached()
@@ -273,7 +272,7 @@ def test_flags_and_dates_are_those_of_the_recording_row_t26(github: GitHub, remo
 # ---------------------------------------------------------------------- one release, fresh
 
 
-def test_a_404_on_a_tag_is_version_not_found_and_writes_nothing_row_t6(
+def test_a_404_on_a_tag_is_version_not_found_and_writes_nothing(
     github: GitHub, remote: Remote, cache_dir: Path
 ) -> None:
     github().answer(404, "/releases/tags/nosuch")
@@ -385,7 +384,8 @@ def test_the_closest_tag_hint_falls_back_to_the_old_one_with_no_request(github: 
 
 
 def test_resolve_a_tag_nobody_published_is_version_not_found_with_one_request(github: GitHub, remote: Remote) -> None:
-    """A name that starts with ``v`` is not tried again with another ``v`` in front (package 27, install step 3)."""
+    """A name that starts with ``v`` is not tried again with another ``v`` in front (install tries a name as typed, then
+    with ``v``)."""
     fake = github()
     fake.answer(404, "/releases/tags/v9.9.9")
     with pytest.raises(VersionNotFound):
@@ -393,7 +393,7 @@ def test_resolve_a_tag_nobody_published_is_version_not_found_with_one_request(gi
     assert [r.url.split("/")[-1] for r in fake.requests] == ["v9.9.9"]
 
 
-def test_a_release_without_the_jar_is_listed_but_never_resolved_row_t6(github: GitHub, remote: Remote) -> None:
+def test_a_release_without_the_jar_is_listed_but_never_resolved(github: GitHub, remote: Remote) -> None:
     fake = github()
     listed, _ = remote.releases()
     without = [r for r in listed if r.asset is None]
@@ -406,7 +406,7 @@ def test_a_release_without_the_jar_is_listed_but_never_resolved_row_t6(github: G
     assert "tla2tools.jar" in error.value.message
 
 
-def test_when_every_release_is_a_prerelease_there_is_no_stable_row_t7(github: GitHub, remote: Remote) -> None:
+def test_when_every_release_is_a_prerelease_there_is_no_stable(github: GitHub, remote: Remote) -> None:
     fake = github()
     everything = [dict(item, prerelease=True) for item in recorded_list()]
     serve(fake, "/releases", everything)
