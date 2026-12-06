@@ -1,4 +1,4 @@
-"""The three sources of the JVM options and their order (design 13 J1)."""
+"""The three sources of the JVM options and their order."""
 
 import pytest
 

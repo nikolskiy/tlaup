@@ -1,7 +1,7 @@
-"""Finding `java` and `javac`, checking their version, and remembering the answer (design 13 J2, J3, M3).
+"""Finding `java` and `javac`, checking their version, and remembering the answer.
 
 Nothing here prints: warnings travel in the values returned, and the caller prints them after every
-check has passed (D45).
+check has passed.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ MACOS_JAVA_HOME_STUB = Path("/usr/libexec/java_home")
 SHEBANG = b"#!"
 LEGACY_MAJOR = 1  # "1.8.0_202" means Java 8
 
-# The two `java` patterns (row J1 of the preserved-behaviour inventory); `javac` has its own (M3).
+# The two `java -version` patterns 0.8 understood; `javac` has its own.
 JAVA_PATTERNS = (
     re.compile(r'version "(\d+(\.\d+)*(_\d+)?(-\w+)?)"'),
     re.compile(r"version (\d+(\.\d+)*)"),
@@ -55,7 +55,7 @@ class Located:
 @dataclass(frozen=True)
 class JavaRuntime:
     tool: JavaTool
-    version: str | None  # "25.0.5"; None when the answer could not be read (J3)
+    version: str | None  # "25.0.5"; None when the answer could not be read
     major: int | None
     warnings: tuple[str, ...]
 
@@ -150,11 +150,11 @@ def _major(version: str) -> int:
     return numbers[0]
 
 
-# ---- the remembered answers (J3) -------------------------------------------------------------
+# ---- the remembered answers -------------------------------------------------------------
 
 
 def _is_remembered(path: Path, platform: str, usr_bin: Path, java_home_stub: Path) -> bool:
-    """Only a plain binary named java or javac is remembered (J3)."""
+    """Only a plain binary named java or javac is remembered."""
     resolved = path.resolve()
     expected = ("java.exe", "javac.exe") if WINDOWS else ("java", "javac")
     name = resolved.name.lower() if WINDOWS else resolved.name
@@ -342,7 +342,7 @@ def require_javac(  # noqa: PLR0913
     usr_bin: Path = MACOS_USR_BIN,
     java_home_stub: Path = MACOS_JAVA_HOME_STUB,
 ) -> JavaRuntime:
-    """As `require_java` for `javac` (M3); raises JavacNotFound instead of JavaNotFound."""
+    """As `require_java` for `javac`; raises JavacNotFound instead of JavaNotFound."""
     return _require(
         "javac",
         env,

@@ -1,4 +1,5 @@
-"""The module build in a temporary folder (design 13 M2, M3; inventory row M5, its unit form), with the fake javac."""
+"""The module build in a temporary folder, with the fake javac. The compile classpath is narrower than 0.8's:
+the tools jar and the module's own lib/ only."""
 
 from __future__ import annotations
 

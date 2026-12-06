@@ -1,7 +1,7 @@
-"""The JVM options of a run (design 13 J1): the setting, then TLAUP_JAVA_OPTS, then each --java-opt.
+"""The JVM options of a run: the setting, then TLAUP_JAVA_OPTS, then each --java-opt.
 
-Under `java/` so that the other tools (package 41) can import it without importing `tlc/`. `JAVA_OPTS` is not read
-(decision D20).
+Under `java/` so that the other tools can import it without importing `tlc/`. `JAVA_OPTS` is not read:
+other Java programs read it too, and a value meant for them would change TLC's heap.
 """
 
 import shlex
@@ -13,7 +13,7 @@ ENV_VARIABLE = "TLAUP_JAVA_OPTS"
 
 
 def env_options(env: Mapping[str, str]) -> list[str]:
-    """`TLAUP_JAVA_OPTS` split as a shell would; reads only the environment, so it is a step-0 check (11 R11).
+    """`TLAUP_JAVA_OPTS` split as a shell would; reads only the environment, so it is a step-0 check.
 
     Raises UsageError, naming the variable, for an unbalanced quote in it.
     """

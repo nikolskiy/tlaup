@@ -1,4 +1,4 @@
-"""Reading a class file's header, and finding the override classes among compiled classes (design 13 M3).
+"""Reading a class file's header, and finding the override classes among compiled classes.
 
 A class file states its superclass and its interfaces exactly, so the override classes are found in
 the compiled output, not in the source text. Standard library only.
@@ -125,7 +125,7 @@ def find_override_classes(classes_dir: Path) -> list[str]:
     """The classes under ``classes_dir`` that implement ``ITLCOverrides``, sorted.
 
     Directly or through a superclass found among them; abstract classes and interfaces are skipped.
-    An interface that extends ``ITLCOverrides`` is not followed (M3). A file that is not a class file
+    An interface that extends ``ITLCOverrides`` is not followed. A file that is not a class file
     is ``ValueError`` naming it; a file that cannot be read is ``OSError``.
     """
     infos: dict[str, ClassInfo] = {}

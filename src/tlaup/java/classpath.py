@@ -22,7 +22,7 @@ class ClasspathResolver:
     Follows a strict Specific-to-General hierarchy: CLI > Project > Config > Global.
     """
 
-    def __init__(  # noqa: PLR0913 - the signature package 30 gives
+    def __init__(  # noqa: PLR0913 - each argument is needed
         self,
         config: Settings,
         project_root: Path | None = None,
@@ -107,7 +107,7 @@ class ClasspathResolver:
 
     def runtime_classpath(self, cwd: Path) -> list[Path]:
         """
-        The classpath of a run (design 13 M2, "The classpath of a run"), each entry an absolute path, each once in
+        The classpath of a run, each entry an absolute path, each once in
         its first place: the project's classes, the TLA+ module folders, the registered modules' classes, the tool
         jar, then the jars. A relative path in the settings is read against `cwd`.
         """
@@ -161,7 +161,7 @@ def run_paths(  # noqa: PLR0913 - the pieces a run's paths come from
     now: Callable[[], datetime],
     cwd: Path,
 ) -> tuple[tuple[Path, ...], tuple[Path, ...]]:
-    """The classpath and the TLA-Library folders of a run (13 M2): the one place a TLC run and the other tools
+    """The classpath and the TLA-Library folders of a run: the one place a TLC run and the other tools
     that read a spec get them from. ``modules`` is ``AppPaths.modules``, whose registered modules are listed in
     name order; ``cwd`` is the folder tlaup was started in, which a relative setting is read against."""
     resolver = ClasspathResolver(

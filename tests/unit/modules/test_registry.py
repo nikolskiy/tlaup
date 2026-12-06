@@ -1,4 +1,4 @@
-"""Module names and the registry of <cache>/module/ (design 13 M1, M2; inventory row M18)."""
+"""Module names and the registry of <cache>/module/, applied in name order as in 0.8."""
 
 from __future__ import annotations
 
