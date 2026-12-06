@@ -1,4 +1,4 @@
-"""scripts/release_check.py on trees the test writes, with PyPI replaced (design 30 L8)."""
+"""scripts/release_check.py on trees the test writes, with PyPI replaced."""
 
 from __future__ import annotations
 

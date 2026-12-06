@@ -236,7 +236,7 @@ def test_a_missing_executable_is_a_start_error(tmp_path: Path) -> None:
         streaming(invocation(missing), Signals())
     assert caught.value.exit_code == 5
     assert str(missing) in caught.value.message
-    assert caught.value.message.startswith(f"{missing} could not be started: ")  # as locate words it (20)
+    assert caught.value.message.startswith(f"{missing} could not be started: ")  # as locate words it
 
 
 def test_a_file_that_is_there_is_not_reported_as_not_found(tmp_path: Path) -> None:

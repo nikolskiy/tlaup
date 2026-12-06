@@ -1,4 +1,4 @@
-"""The fake ``java`` (design 01 T4, package 03's contract).
+"""The fake ``java`` (its script fields are in ``control.py``).
 
 Reads its script from the launcher or ``TLAUP_FAKE_JAVA``, logs ``start``, ``signal``,
 ``checkpoint`` and ``exit`` lines, answers ``-version`` and replays one declared run per start.
@@ -27,10 +27,10 @@ VERSION_REQUEST = "-version"
 DEFAULT_VERSION = "25.0.5"
 POLL_SECONDS = 0.02
 
-# The signals the fake handles, by name, guarded for systems that lack them (D15).
+# The signals the fake handles, by name, guarded for systems that lack them.
 SIGNAL_NAMES = ("SIGINT", "SIGTERM", "SIGQUIT", "SIGHUP")
 SIGHUP_EXIT = 129
-# The signals a handler blocks while it writes its log line (none where the system cannot mask, D15).
+# The signals a handler blocks while it writes its log line (none where the system cannot mask, as on Windows).
 HANDLED_SIGNALS = frozenset(getattr(signal, name) for name in SIGNAL_NAMES if hasattr(signal, name))
 CAN_MASK = hasattr(signal, "pthread_sigmask")
 
@@ -63,7 +63,7 @@ def parse_args(args: list[str]) -> JavaArgs:
 
 
 def banner(version: str) -> str:
-    """The real three-line form, as research 28 captured it on a GitHub runner."""
+    """The real three-line form, as captured on a GitHub runner."""
     return (
         f'openjdk version "{version}" 2026-10-20\n'
         f"OpenJDK Runtime Environment Temurin-{version}+10 (build {version}+10)\n"
@@ -105,7 +105,7 @@ def _handler(name: str, action: Any, log: Log) -> Callable[[int, FrameType | Non
     def handle(_signum: int, _frame: FrameType | None) -> None:
         previous = signal.pthread_sigmask(signal.SIG_BLOCK, HANDLED_SIGNALS) if CAN_MASK else None
         # The other signals wait while the line is written: a handler that ran inside this one and raised would
-        # leave this signal unlogged (seen in package 39b with a terminal's SIGINT and tlaup's SIGTERM together).
+        # leave this signal unlogged (seen with a terminal's SIGINT and tlaup's SIGTERM together).
         try:
             log.write("signal", name=name)
         finally:
@@ -255,7 +255,7 @@ def act(script: Mapping[str, Any], log: Log) -> int:
         log.write("start", **_fakelib.start_fields(main=VERSION_REQUEST, run=None, ignored_signals=ignored))
         return answer_version(script)
     if args.main is None:
-        # Written by stage 4: a start tlaup did not plan fails loudly, like every unscripted start (127).
+        # A start tlaup did not plan fails loudly, like every unscripted start (127).
         log.write("start", **_fakelib.start_fields(main=None, run=None, ignored_signals=[]))
         message = "no main class among the arguments"
         raise ScriptError(message)

@@ -1,8 +1,9 @@
-"""The When steps of design 01 T5 that package 18 owns; each wraps a runner.
+"""The When steps; each wraps a runner.
 
-In-process unless one of T5's five situations applies (T12 rule 10); the in-process step refuses two
-of them itself. The real-process steps are in ``_process.py``, the terminal steps in ``_terminal.py``.
-Every command group is ``[^"]+``, so no form matches a longer one (each pair is tested in test_harness.py).
+In-process unless one of the five situations that need a real process (docs/architecture/testing.md) applies; the
+in-process step refuses two of them itself. The real-process steps are in ``_process.py``, the terminal steps in
+``_terminal.py``. Every command group is ``[^"]+``, so no form matches a longer one (each pair is tested in
+test_harness.py).
 """
 
 from __future__ import annotations
@@ -138,7 +139,7 @@ def i_start_in_a_terminal_and_press_ctrl_c_once_shown(
 def i_start_in_a_terminal_and_press_ctrl_c_once_elapsed(
     scenario: Scenario, command: str, width: int, height: int, first: str, seconds: int
 ) -> None:
-    # Package 40: it reads the layout's elapsed value, for the display that updates while TLC is silent (22 O4).
+    # It reads the layout's elapsed value, for the display that updates while TLC is silent.
     argv = _process.tlaup_argv(scenario, command)
     _terminal.ctrl_c_once_elapsed(scenario, argv, (width, height), scenario.expand(first), seconds)
 
@@ -160,6 +161,6 @@ def i_start_in_a_terminal_and_press_ctrl_c_at_the_checkpoint(
 def i_start_in_a_terminal_and_press_ctrl_backslash_once_shown(
     scenario: Scenario, command: str, width: int, height: int, first: str, second: str
 ) -> None:
-    # Package 39's form, outside T5's table: D60's Ctrl-\ reaches tlaup, which passes SIGQUIT to a parsed run's JVM.
+    # The Ctrl-\ form: it reaches tlaup, which passes SIGQUIT to a parsed run's JVM.
     argv = _process.tlaup_argv(scenario, command)
     _terminal.quit_once_shown(scenario, argv, (width, height), scenario.expand(first), scenario.expand(second))

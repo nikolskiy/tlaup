@@ -1,5 +1,5 @@
-"""`signals_held`, each case in a child Python process so that the test runner's own dispositions are untouched
-(design 20 G3, 21 S3). Each child prints what it saw as JSON on its last line; the test kills it by process id if it
+"""`signals_held`, each case in a child Python process so that the test runner's own dispositions are untouched.
+Each child prints what it saw as JSON on its last line; the test kills it by process id if it
 has not ended."""
 
 from __future__ import annotations

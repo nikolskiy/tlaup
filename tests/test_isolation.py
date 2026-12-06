@@ -1,4 +1,4 @@
-"""The isolation fixture's own tests (design 01 T2, "Tests")."""
+"""The isolation fixture's own tests."""
 
 from __future__ import annotations
 

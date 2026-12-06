@@ -1,7 +1,7 @@
-"""The store and GitHub steps of design 01 T5 that package 29 owns, as helpers over the store and the fake GitHub.
+"""The store and GitHub steps, as helpers over the store and the fake GitHub.
 
 ``given.py`` and ``then.py`` wrap these. The store is read and written through ``ToolStore`` only, with an
-injected clock; GitHub is package 05's ``github`` fixture, started by the first GitHub step of a scenario.
+injected clock; GitHub is the ``github`` fixture, started by the first GitHub step of a scenario.
 """
 
 from __future__ import annotations
@@ -203,8 +203,8 @@ def one_build(scenario: Scenario, spec_text: str) -> Build:
 def build_folder(scenario: Scenario, path: str) -> str | None:
     """``{tools}/<version>`` naming exactly one installed build: that build's folder; else None.
 
-    A build's folder is named from its jar's digest, which no feature file can know, and never a bare version
-    (V1), so the form cannot mean a folder of that name.
+    A build's folder is named from its jar's digest, which no feature file can know, and never a bare version,
+    so the form cannot mean a folder of that name.
     """
     prefix = "{tools}/"
     if not path.startswith(prefix) or "/" in path[len(prefix) :]:
@@ -219,7 +219,7 @@ def build_folder(scenario: Scenario, path: str) -> str | None:
 def build_jar(scenario: Scenario, text: str) -> str | None:
     """``{tools}/<version>/tla2tools.jar`` with ``{tools}/<version>`` naming one installed build: its jar; else None.
 
-    The same reading as ``build_folder``, for the one line ``tool path`` prints (package 29b).
+    The same reading as ``build_folder``, for the one line ``tool path`` prints.
     """
     suffix = "/tla2tools.jar"
     if not text.endswith(suffix):
@@ -236,7 +236,7 @@ def truncate(scenario: Scenario, spec_text: str) -> None:
 
 
 def cache_releases(scenario: Scenario, request: Any, recording: str, minutes: int) -> None:
-    """``the release list is cached from "<recording>", <n> minutes old``, through package 25's ``write_cache``.
+    """``the release list is cached from "<recording>", <n> minutes old``, through ``write_cache``.
 
     Starts the fake GitHub first, so that the address is the one the commands will use.
     """
@@ -245,7 +245,7 @@ def cache_releases(scenario: Scenario, request: Any, recording: str, minutes: in
     repository = load_settings(folder, os.environ).settings.tool.repository.rstrip("/")
     jars = published_jars(scenario.folder / "published")
     # A command reads the cache with the real clock, so the age is counted back from it; the ages the scenarios
-    # use are far from the one-hour limit (T5's note), which is a unit test with an injected clock (25).
+    # use are far from the one-hour limit, which is a unit test with an injected clock.
     fetched = datetime.now(UTC) - timedelta(minutes=minutes)
     write_cache(folder.remote, f"{repository}/releases", recorded_releases(recording, jars), fetched)
 
@@ -254,7 +254,7 @@ def cache_releases(scenario: Scenario, request: Any, recording: str, minutes: in
 
 
 def github(scenario: Scenario, request: Any, recording: str | None = None) -> GitHubFake:
-    """The scenario's fake GitHub, started once; ``I run`` forgets its requests before each run (T5)."""
+    """The scenario's fake GitHub, started once; ``I run`` forgets its requests before each run."""
     tool_state = state(scenario)
     if tool_state.github is None:
         start: Callable[..., GitHubFake] = request.getfixturevalue("github")

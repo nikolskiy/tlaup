@@ -1,7 +1,7 @@
-"""The real-process runner of the feature steps: pipes, closed pipes, signals, the foreground group (01 T5).
+"""The real-process runner of the feature steps: pipes, closed pipes, signals, the foreground group.
 
 ``when.py`` wraps ``run_as_process`` and ``start_and_signal``; the unit tests call them with small programs
-as ``argv``. Every wait is for a condition with a timeout (T12 rule 5); a process that outlives its wait is
+as ``argv``. Every wait is for a condition with a timeout; a process that outlives its wait is
 killed by its process id (or its group) and the step fails with what it printed.
 """
 
@@ -30,9 +30,9 @@ if TYPE_CHECKING:
 
 WAIT_SECONDS = 60.0  # every real-process step waits this long for the process to end
 LOG_WAIT_SECONDS = 10.0  # and this long for a line of the fake's log or a text on stderr
-# The signals a send step may name: 11 R2's three and 39's SIGQUIT for its Ctrl-\ form.
+# The signals a send step may name: the three tlaup acts on, and SIGQUIT for the Ctrl-\ form.
 SIGNAL_NAMES = ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT")
-# The part both wordings of 11 R2's waiting line share.
+# The part both wordings of the waiting line share.
 WAITING_LINE = "waiting for TLC to finish writing its checkpoint"
 POSIX = os.name != "nt"
 
@@ -63,15 +63,16 @@ def start(
     reset_sigint: bool = True,
     env: Mapping[str, str] | None = None,
 ) -> subprocess.Popen[bytes]:
-    """Start ``argv`` with the isolation fixture's environment (T2), SIGINT at its default (research 23's rule).
+    """Start ``argv`` with the isolation fixture's environment, SIGINT at its default, which a child started from a
+    background shell would not have.
 
     ``new_group`` makes the child the leader of a new process group, for the foreground-group forms.
     """
     if new_group and not POSIX:
-        pytest.skip("process groups are POSIX; no Windows CI (D15)")
+        pytest.skip("process groups are POSIX; no Windows CI")
     environment = dict(os.environ if env is None else env)
     setup = _child_setup(reset_sigint=reset_sigint, new_group=new_group)
-    # Test code only: the rule against preexec_fn is the launcher's (20 G3).
+    # Test code only: the rule against preexec_fn is the launcher's.
     return subprocess.Popen(
         list(argv),
         stdin=stdin,
@@ -95,11 +96,11 @@ def exit_code_of(returncode: int) -> int:
 
 
 def signal_number(name: str) -> int:
-    """The signal a step names; skips where the platform lacks it (D15)."""
+    """The signal a step names; skips where the platform lacks it."""
     if name not in SIGNAL_NAMES:
         fail(f"a send step takes {', '.join(SIGNAL_NAMES)}, not {name}")
     if not POSIX or not hasattr(signal, name):
-        pytest.skip(f"{name} does not exist on this platform; no Windows CI (D15)")
+        pytest.skip(f"{name} does not exist on this platform; no Windows CI")
     number: int = getattr(signal, name)
     return number
 
@@ -149,7 +150,7 @@ def wait_for_log(
 def reap_fakes(fakes: Fakes | None, after: int) -> None:
     """SIGKILL, by process id, every fake java started since line ``after`` that is still alive.
 
-    For a run that was killed: a JVM in a group of its own (D60) is not reached by killing tlaup's group.
+    For a run that was killed: a JVM in a group of its own is not reached by killing tlaup's group.
     """
     if fakes is None or not POSIX:
         return
@@ -171,7 +172,7 @@ def kill_group(pgid: int) -> None:
 
 
 def is_tool_start(line: dict[str, Any]) -> bool:
-    """A ``start`` line of a tool's main class, not the version check that comes first (T5)."""
+    """A ``start`` line of a tool's main class, not the version check that comes first."""
     return line.get("event") == "start" and line.get("main") not in (None, VERSION_START)
 
 
@@ -379,7 +380,7 @@ def run_as_process(
     lines: int = 0,
     timeout: float = WAIT_SECONDS,
 ) -> Outcome:
-    """The ``I run ... as a process`` forms (T5's table); stdin is the null device unless ``input``."""
+    """The ``I run ... as a process`` forms; stdin is the null device unless ``input``."""
     after = prepare(scenario)
     stdout: Literal["file", "pipe", "closed", "null"] = "file"
     stderr: Literal["file", "closed"] = "file"
@@ -459,7 +460,7 @@ def start_and_signal(
     again_once: str | None = None,
     timeout: float = WAIT_SECONDS,
 ) -> Outcome:
-    """The ``I start ... and send <signal> ...`` forms (T5's table); stdin a pipe held open to the end."""
+    """The ``I start ... and send <signal> ...`` forms; stdin a pipe held open to the end."""
     number = signal_number(signal_name)
     after = prepare(scenario)
     run = launch(scenario, argv, stdin="pipe", stdout="file", stderr="file", new_group=group, after=after)

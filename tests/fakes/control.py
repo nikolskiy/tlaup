@@ -1,4 +1,4 @@
-"""The launchers for the fakes and the ``Fakes`` object the ``fakes`` fixture returns (01 T4)."""
+"""The launchers for the fakes and the ``Fakes`` object the ``fakes`` fixture returns."""
 
 from __future__ import annotations
 

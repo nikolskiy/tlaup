@@ -1,4 +1,4 @@
-"""The fake ``git`` (design 01 T4): prints a fixed short hash. Standard library only."""
+"""The fake ``git``: prints a fixed short hash. Standard library only."""
 
 from __future__ import annotations
 

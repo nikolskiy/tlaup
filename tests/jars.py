@@ -1,4 +1,4 @@
-"""A small real ``tla2tools.jar`` for tests (design 01 T4, "Network")."""
+"""A small real ``tla2tools.jar`` for tests."""
 
 from __future__ import annotations
 

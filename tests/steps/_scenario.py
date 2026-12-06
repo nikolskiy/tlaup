@@ -1,4 +1,4 @@
-"""The state one feature scenario carries between its steps, and the helpers the steps wrap (design 01 T5).
+"""The state one feature scenario carries between its steps, and the helpers the steps wrap.
 
 ``given.py``, ``when.py`` and ``then.py`` are thin wrappers over the methods of ``Scenario``, so that
 ``tests/unit/test_harness.py`` can call the helpers without a feature file. The real-process and terminal
@@ -49,10 +49,10 @@ GOLDEN_DIR = TESTS_DIR / "parse" / "golden"
 SPECS_DIR = GOLDEN_DIR / "specs"
 EXPECTED_DIR = TESTS_DIR / "features" / "expected"
 
-# The main class of a golden case, from the tool its folder names (package 18, "Declaring runs").
-# The synthetic cases are TLC output (07), so their folder names TLC's class too (package 39).
+# The main class of a golden case, from the tool its folder names.
+# The synthetic cases are TLC output, so their folder names TLC's class too.
 TOOL_MAINS = {"tlc": "tlc2.TLC", "synthetic": "tlc2.TLC", "sany": "tla2sany.SANY", "pcal": "pcal.trans"}
-# The fake java's script fields for the signals it can be told about (T4).
+# The fake java's script fields for the signals it can be told about.
 SIGNAL_FIELDS = {"SIGINT": "on_sigint", "SIGTERM": "on_sigterm"}
 VERSION_START = "-version"
 EXIT_WAIT_SECONDS = 10.0
@@ -63,7 +63,7 @@ PASSTHROUGH = 'this command passes the terminal through; use "as a process"'
 _STARTUP_ONLY_NAMES = frozenset({"LC_ALL", "LC_CTYPE", "LANG"})
 _PLACEHOLDER = re.compile(r"\{(home|work|tools|modules|runs|config|kept-id|kept)\}")
 _AGENT_PID = re.compile(r"(=pid=)\d+$")
-# The folder of the installed package that holds the lifeline agent's jar, written as <tlaup> (D51).
+# The folder of the installed package that holds the lifeline agent's jar, written as <tlaup>.
 TLAUP_JAVA_DIR = Path(tlaup.java.__file__).resolve().parent
 _WRITE_BITS = stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH
 
@@ -72,7 +72,7 @@ def _is_startup_only(name: str) -> bool:
     return name.startswith("PYTHON") or name in _STARTUP_ONLY_NAMES
 
 
-# The variables the interpreter reads only when it starts (T12 rule 10): set in-process they do nothing.
+# The variables the interpreter reads only when it starts: set in-process they do nothing.
 STARTUP_ONLY: Callable[[str], bool] = _is_startup_only
 
 
@@ -94,7 +94,7 @@ class Outcome:
 
 
 def _new_run(main: str, **fields: Any) -> dict[str, Any]:
-    """One entry of the fake java's ``runs``, with every field of T4 at its default."""
+    """One entry of the fake java's ``runs``, with every script field at its default."""
     run: dict[str, Any] = {
         "main": main,
         "stdout": None,
@@ -229,7 +229,8 @@ class Scenario:
     # When: in-process
 
     def run_in_process(self, command: str, *, app: typer.Typer | None = None) -> Outcome:
-        """``I run "<command>"``: the app through ``CliRunner``, with T12 rule 10's two refusals."""
+        """``I run "<command>"``: the app through ``CliRunner``, refusing the two real-process situations its words do
+        not show."""
         words = self.words(command)
         startup = sorted(name for name in self.env_set if STARTUP_ONLY(name))
         if startup:
@@ -275,7 +276,7 @@ class Scenario:
     def read_only(self, path: str) -> None:
         """Remove the folder's write bits and give them back when the scenario ends."""
         if os.name == "nt":
-            pytest.skip("folder permissions do not stop writes on Windows (D15)")
+            pytest.skip("folder permissions do not stop writes on Windows")
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             pytest.skip("permissions do not bind when the suite runs as root")
         folder = self.path(path)
@@ -367,7 +368,7 @@ class Scenario:
         self.change_run(write_into_metadir=[name.strip() for name in names.split(",") if name.strip()])
 
     def checkpoint(self, begin_after: int, commit_before: int) -> None:
-        """T4's ``checkpoint``, its release file in the scenario's folder and not there yet."""
+        """The fake's ``checkpoint`` field, its release file in the scenario's folder and not there yet."""
         run = self.last_run()
         releases = self.folder / "releases"
         releases.mkdir(parents=True, exist_ok=True)
@@ -381,7 +382,7 @@ class Scenario:
         self.write_java()
 
     def replace_output(self, old: str, new: str) -> None:
-        """One entry of T4's ``replace``: ``old`` as written, ``new`` with the placeholders expanded."""
+        """One entry of the fake's ``replace`` field: ``old`` as written, ``new`` with the placeholders expanded."""
         run = self.last_run()
         run["replace"] = {**run["replace"], old: self.expand(new)}
         self.write_java()
@@ -389,7 +390,7 @@ class Scenario:
     def on_signal(self, name: str, action: int | str) -> None:
         field = SIGNAL_FIELDS.get(name)
         if field is None:
-            fail(f"the fake java can be told what to do on SIGINT or SIGTERM only, not on {name} (T4)")
+            fail(f"the fake java can be told what to do on SIGINT or SIGTERM only, not on {name}")
         self.change_run(**{field: action})
 
     # Given: which Java there is
@@ -413,7 +414,8 @@ class Scenario:
         self.write_java()
 
     def java_version_answer(self, text: str, stream: str, exit_code: int) -> None:
-        """T4's object form of ``version``: the text and a newline on the stream named, nothing on the other."""
+        """The object form of the fake's ``version`` field: the text and a newline on the stream named, nothing on the
+        other."""
         line = self.expand(text) + "\n"
         answer = {"stdout": line if stream == "stdout" else "", "stderr": line if stream == "stderr" else ""}
         self.java_version({**answer, "exit": exit_code})
@@ -591,8 +593,8 @@ class Scenario:
 
         The scenario's folders become their placeholders (longest path first), the lifeline agent's process
         id ``<pid>``, the folder of the agent's jar ``<tlaup>``, the run id of the ``-metadir`` path
-        ``<run-id>`` (T5's note; T8's helper is untouched), and an installed build's folder ``{tools}/<version>``,
-        the form ``the folder ... is read-only`` and ``stdout is exactly`` read (package 39), so no expected file
+        ``<run-id>`` (the expected-file helper is untouched), and an installed build's folder ``{tools}/<version>``,
+        the form ``the folder ... is read-only`` and ``stdout is exactly`` read, so no expected file
         holds a build id.
         """
         args = [str(arg) for arg in self.last_tool_start()["args"]]
@@ -629,7 +631,7 @@ class Scenario:
     def check_java_exited(self, timeout: float = EXIT_WAIT_SECONDS) -> None:
         """Every process id of a java ``start`` line no longer exists, waited for up to ``timeout``."""
         if os.name == "nt" or sys.platform == "win32":
-            pytest.skip("process ids are checked the POSIX way; no Windows CI (D15)")
+            pytest.skip("process ids are checked the POSIX way; no Windows CI")
         pids = {int(line["pid"]) for line in self.starts("java")}
         deadline = time.monotonic() + timeout
         alive = sorted(pid for pid in pids if _process_alive(pid))

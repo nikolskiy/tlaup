@@ -1,4 +1,4 @@
-"""The fake editor (design 01 T4): writes its text into the file it is given, or leaves it alone.
+"""The fake editor: writes its text into the file it is given, or leaves it alone.
 
 Standard library only.
 """

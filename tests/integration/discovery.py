@@ -1,8 +1,8 @@
-"""The real jars of the integration tests and the Java they run on (design 01 T9; package 52).
+"""The real jars of the integration tests and the Java they run on.
 
 ``TLAUP_TEST_JARS`` names a folder whose direct subfolders each hold one ``tla2tools.jar``: a folder made by hand
 (``<root>/v1.7.4/tla2tools.jar``) or the store's own tool folder, whose build folders carry a ``build.json``. Each jar
-is matched to a TLC golden folder by release line (T3). Shared by ``tests/integration/conftest.py``, the
+is matched to a TLC golden folder by release line. Shared by ``tests/integration/conftest.py``, the
 ``test-integration`` task and the REPL case of ``tests/lifeline/``; it reads the variable only when asked, so the
 callers read it at collection time, before the isolation fixture removes every ``TLAUP_*`` variable.
 """
@@ -34,10 +34,10 @@ if TYPE_CHECKING:
 
 VARIABLE = "TLAUP_TEST_JARS"
 JAR = "tla2tools.jar"
-RECORD = "build.json"  # a store's build folder (12 V1)
+RECORD = "build.json"  # a store's build folder
 
 # Removed before every test, besides every TLAUP_* variable: the root isolation fixture's list without JAVA_HOME,
-# and the JVM's own option variables, which would reach every real JVM (T2). Used by this folder's fixture and by
+# and the JVM's own option variables, which would reach every real JVM. Used by this folder's fixture and by
 # the REPL case of tests/lifeline/.
 REMOVED_VARIABLES = (
     "JAVA_OPTS",
@@ -80,7 +80,7 @@ class TestJar:
     build: str  # the build's name: build.json's "name" when the folder has one (a store's), else the folder's name
     jar: Path  # <TLAUP_TEST_JARS>/<folder>/tla2tools.jar
     info: JarInfo  # read_jar(jar)
-    golden: Path  # the tlc/ golden folder matched by release line (T3, T9)
+    golden: Path  # the tlc/ golden folder matched by release line
     line: str  # "stable" or "rolling", line_of(golden)
 
 
@@ -131,7 +131,7 @@ def find_test_jars(root: Path) -> list[TestJar]:
 
 
 def find_java(env: Mapping[str, str]) -> str | None:
-    """``java`` as tlaup finds it, by tlaup's own ``locate``: ``JAVA_HOME/bin`` first, then ``PATH`` (13 J2)."""
+    """``java`` as tlaup finds it, by tlaup's own ``locate``: ``JAVA_HOME/bin`` first, then ``PATH``."""
     tool = locate("java", env).tool
     return None if tool is None else str(tool.path)
 
@@ -152,7 +152,7 @@ def missing(env: Mapping[str, str]) -> str | None:
 
 
 def install(paths: AppPaths, jar: TestJar) -> Build:
-    """Copy ``jar`` into the store of ``paths`` through the store's own API and pin it (12 V1, package 23).
+    """Copy ``jar`` into the store of ``paths`` through the store's own API and pin it.
 
     ``add`` takes only a jar inside one of the store's temporary folders and needs the store lock, as ``pin`` does.
     """
@@ -174,7 +174,7 @@ def install(paths: AppPaths, jar: TestJar) -> Build:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """``uv run poe test-integration``: refuse with nothing to run, else run ``tests/integration`` (package 52).
+    """``uv run poe test-integration``: refuse with nothing to run, else run ``tests/integration``.
 
     A plain ``pytest tests/integration`` skips the folder with the reason instead; the task fails, so that a job
     whose jars or Java are missing cannot pass with nothing run.

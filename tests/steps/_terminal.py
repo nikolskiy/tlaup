@@ -1,4 +1,4 @@
-"""The terminal runner of the feature steps: a pty read through ``pyte`` (design 01 T5, 22 O4).
+"""The terminal runner of the feature steps: a pty read through ``pyte``.
 
 The child is the leader of a new session with the pty as its controlling terminal, so the interrupt
 character typed into the pty is the terminal's own SIGINT to the foreground group. ``pyte`` does not model
@@ -37,7 +37,7 @@ from tests.steps._process import (
 )
 from tests.steps._scenario import POLL_SECONDS, Outcome, fail
 
-try:  # POSIX only; none on Windows, where the terminal steps skip (D15)
+try:  # POSIX only; none on Windows, where the terminal steps skip
     import fcntl
     import termios
 except ImportError:  # pragma: no cover - Windows
@@ -53,12 +53,12 @@ if TYPE_CHECKING:
 ENTER_ALT = b"\x1b[?1049h"
 LEAVE_ALT = b"\x1b[?1049l"
 INTERRUPT = "\x03"  # Ctrl-C, which the terminal turns into SIGINT for its foreground group
-QUIT = "\x1c"  # Ctrl-\, which the terminal turns into SIGQUIT for its foreground group (package 39)
+QUIT = "\x1c"  # Ctrl-\, which the terminal turns into SIGQUIT for its foreground group
 TERMINAL_TYPE = "xterm-256color"
 FEED_SECONDS = 10.0
 HISTORY_LINES = 100_000
-HOME = b"\x1b[H"  # the cursor to the top left: where each frame of the layout starts (package 40)
-# The layout's panel titles (22 O4); the header has none, it is the lines above the Status panel.
+HOME = b"\x1b[H"  # the cursor to the top left: where each frame of the layout starts
+# The layout's panel titles; the header has none, it is the lines above the Status panel.
 PANEL_TITLES = ("── Status ", "── State space progress ", "── Output ")
 ELAPSED = re.compile(r"elapsed (\d+):(\d\d):(\d\d)")
 # Escape sequences, for "the whole output with escape sequences removed": CSI, OSC, and the two-byte forms.
@@ -98,7 +98,7 @@ def main_screen(data: bytes) -> bytes:
     """The bytes written to the main screen: ``data`` without each part from ``ENTER_ALT`` to its ``LEAVE_ALT``.
 
     ``?1049h`` saves the cursor and ``?1049l`` restores it with the main screen, so the bytes before the enter
-    sequence and after the leave sequence follow on from each other (package 40: the header written before the
+    sequence and after the leave sequence follow on from each other (the header written before the
     layout opens is still on the terminal after it closes). An enter sequence never left keeps what follows it.
     """
     kept = bytearray()
@@ -185,7 +185,7 @@ class TerminalRun:
         """Read what is there within ``wait``; end of output is EIO on Linux, an empty read on macOS.
 
         With ``each_frame`` the bytes are fed in parts that start at ``HOME``, where the layout starts each frame,
-        and it is called after each part, so no screen of several read at once is missed (package 40).
+        and it is called after each part, so no screen of several read at once is missed.
         """
         if self.ended:
             return
@@ -296,10 +296,10 @@ def run_on_terminal(
     """Start ``argv`` on a new pty of ``size`` (columns, lines), as the leader of a new session.
 
     stdin and both streams are on the pty unless redirected to a file; ``TERM=xterm-256color`` and no
-    ``COLUMNS`` or ``LINES``, which Rich would take over the terminal's own size (T2).
+    ``COLUMNS`` or ``LINES``, which Rich would take over the terminal's own size.
     """
     if not POSIX or fcntl is None or termios is None:
-        pytest.skip("no pty on this platform; no Windows CI (D15)")
+        pytest.skip("no pty on this platform; no Windows CI")
     columns, lines = size
     master, slave = os.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", lines, columns, 0, 0))
@@ -316,7 +316,7 @@ def run_on_terminal(
         fcntl.ioctl(0, termios.TIOCSCTTY, 0)  # stdin is the pty: it becomes the controlling terminal
 
     try:
-        # Test code only: the rule against preexec_fn is the launcher's (20 G3).
+        # Test code only: the rule against preexec_fn is the launcher's.
         process = subprocess.Popen(
             list(argv),
             stdin=slave,
@@ -343,7 +343,7 @@ def run_in_terminal(
     redirect: Mapping[str, Path] | None = None,
     answers: str | None = None,
 ) -> Outcome:
-    """``I run ... in a terminal <w> by <h>``, redirected or answered: the answers typed at once (T5's note)."""
+    """``I run ... in a terminal <w> by <h>``, redirected or answered: the answers typed at once."""
     after = prepare(scenario)
     run = run_on_terminal(argv, size=size, redirect=redirect).watch(scenario.fakes, after)
     try:
@@ -384,11 +384,11 @@ def ctrl_c_once_elapsed(
     *,
     found: list[int | None] | None = None,
 ) -> Outcome:
-    """``... press Ctrl-C once the terminal has shown "<text>" and then an elapsed time <n> seconds later`` (40).
+    """``... press Ctrl-C once the terminal has shown "<text>" and then an elapsed time <n> seconds later``.
 
     The second wait is for a screen that still shows the text and whose ``elapsed`` value is at least ``seconds``
     greater than the one on the screen where the text was first seen: two values read from the screen, so the
-    step does not depend on how long the process took to get there (01 T5, 22 O4). Each frame's screen is looked
+    step does not depend on how long the process took to get there. Each frame's screen is looked
     at, also of frames read together. Each wait has ``FEED_SECONDS``. ``found``, if given, receives the two
     elapsed values the step read (for its own test).
     """
@@ -426,7 +426,8 @@ def ctrl_c_once_elapsed(
 
 
 def quit_once_shown(scenario: Scenario, argv: Sequence[str], size: tuple[int, int], first: str, second: str) -> Outcome:
-    """``... and press Ctrl-\\ once the terminal has shown "<a>" and then "<b>"`` (package 39, D60's SIGQUIT)."""
+    """``... and press Ctrl-\\ once the terminal has shown "<a>" and then "<b>"`` (the SIGQUIT tlaup passes to a parsed
+    run's JVM)."""
     after = prepare(scenario)
     run = run_on_terminal(argv, size=size).watch(scenario.fakes, after)
     try:
@@ -508,7 +509,7 @@ def check_terminal_not_contains(scenario: Scenario, text: str) -> None:
 
 def check_showed_the_layout(scenario: Scenario) -> None:
     """``the terminal showed the layout``: the enter sequence, a screen with the panel titles, the leave sequence;
-    nothing about how the run ended (22 O4)."""
+    nothing about how the run ended."""
     data, size = _terminal(scenario)
     if ENTER_ALT not in data:
         fail(f"the alternate screen was never entered; the terminal ends with:\n{final_screen(data, size)}")

@@ -1,4 +1,4 @@
-"""Comparison against a stored expected file (design 01 T8)."""
+"""Comparison against a stored expected file."""
 
 from __future__ import annotations
 

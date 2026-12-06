@@ -1,4 +1,4 @@
-"""The module steps of design 01 T5 that package 31 owns, as helpers over the registry and the fake sources.
+"""The module steps, as helpers over the registry and the fake sources.
 
 ``given.py`` and ``then.py`` wrap these. The registry is read and written through ``Registry`` and
 ``build_module`` only, with the scenario's injected clock (the one the store steps use).

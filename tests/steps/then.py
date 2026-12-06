@@ -1,6 +1,6 @@
-"""The Then steps of design 01 T5 that package 18 owns; each wraps a method of ``Scenario``.
+"""The Then steps; each wraps a method of ``Scenario``.
 
-The result steps speak about the last run; the fakes' steps read the whole log of the scenario (T5).
+The result steps speak about the last run; the fakes' steps read the whole log of the scenario.
 Later packages add their own functions here (29, 31, 39, 40) and edit none of these.
 """
 
@@ -50,7 +50,7 @@ def stream_does_not_contain(scenario: Scenario, stream: str, text: str) -> None:
 @then(parsers.re(rf'{STREAM} is exactly "(?P<text>.*)"'))
 def stream_is_exactly(scenario: Scenario, stream: str, text: str) -> None:
     # "{tools}/<version>/tla2tools.jar" naming one installed build is that build's jar, whose folder name holds
-    # its digest (package 29b, as the read-only folder step reads "{tools}/<version>").
+    # its digest (as the read-only folder step reads "{tools}/<version>").
     scenario.check_exactly(stream, _store.build_jar(scenario, text) or text)
 
 
@@ -180,17 +180,17 @@ def the_terminal_does_not_contain(scenario: Scenario, text: str) -> None:
 
 @then(parsers.re(r"the terminal showed the layout"))
 def the_terminal_showed_the_layout(scenario: Scenario) -> None:
-    _terminal.check_showed_the_layout(scenario)  # package 40
+    _terminal.check_showed_the_layout(scenario)
 
 
 @then(parsers.re(r'the last layout frame contains "(?P<text>.*)"'))
 def the_last_layout_frame_contains(scenario: Scenario, text: str) -> None:
-    _terminal.check_last_frame_contains(scenario, text)  # package 40
+    _terminal.check_last_frame_contains(scenario, text)
 
 
 @then(parsers.re(r"the terminal stayed on the main screen"))
 def the_terminal_stayed_on_the_main_screen(scenario: Scenario) -> None:
-    _terminal.check_stayed_on_the_main_screen(scenario)  # package 40
+    _terminal.check_stayed_on_the_main_screen(scenario)
 
 
 @then(parsers.re(r'the terminal ends with the expected file "(?P<name>[^"]+)"'))
@@ -198,7 +198,7 @@ def the_terminal_ends_with_the_expected_file(scenario: Scenario, name: str) -> N
     scenario.check_matches(_terminal.terminal_end(scenario), name)
 
 
-# Then: the store (package 29)
+# Then: the store
 
 
 @then(parsers.re(r'the pinned build is "(?P<spec>[^"]+)"'))
@@ -221,7 +221,7 @@ def the_registered_modules_are(scenario: Scenario, datatable: list[list[str]]) -
     _modules.check_registered(scenario, datatable)
 
 
-# Then: GitHub (package 29; the last run only, T5's "Counting")
+# Then: GitHub (the last run only)
 
 
 @then(
@@ -245,7 +245,7 @@ def no_request_carried_a_token_to(scenario: Scenario, host: str) -> None:
     _store.check_no_token_to(scenario, host)
 
 
-# Then: the signals java received and its process group (package 39, outside T5's table; reasons in _signals.py)
+# Then: the signals java received and its process group (reasons in _signals.py)
 
 
 @then(parsers.re(r"java received (?P<names>SIG[A-Z]+(?:, then SIG[A-Z]+)*)"))

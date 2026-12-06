@@ -1,4 +1,4 @@
-"""``make_tools_jar`` (design 01 T4)."""
+"""``make_tools_jar``."""
 
 from __future__ import annotations
 

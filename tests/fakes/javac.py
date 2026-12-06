@@ -1,4 +1,4 @@
-"""The fake ``javac`` (design 01 T4, package 03's contract).
+"""The fake ``javac`` (its script fields are in ``control.py``).
 
 Answers ``-version``, copies prepared class files for the sources it is given into the ``-d``
 folder, or prints a recorded compiler error and exits 1. Standard library only.
@@ -76,7 +76,7 @@ def act(script: Mapping[str, Any], log: Log) -> int:
         return 1
     dest, sources = read_args(args)
     if dest is None:
-        # Written by stage 4: tlaup always passes -d, so a compile without it fails loudly (127).
+        # tlaup always passes -d, so a compile without it fails loudly (127).
         message = "no -d folder among the arguments"
         raise ScriptError(message)
     classes = Path(script.get("classes") or CLASSES_DIR)

@@ -9,7 +9,7 @@ javac --release 11 -d tests/fakes/classes tests/fakes/java-src/plain/Plain.java
 javac --release 11 -d tests/fakes/classes tests/fakes/java-src/tlc2/overrides/*.java
 ```
 
-The second line (package 30, also `javac 25.0.5`) compiles against the stub `ITLCOverrides.java` beside the others, so no `tla2tools.jar` is needed.
+The second line (also `javac 25.0.5`) compiles against the stub `ITLCOverrides.java` beside the others, so no `tla2tools.jar` is needed.
 
 | Class | Source | What |
 | --- | --- | --- |
