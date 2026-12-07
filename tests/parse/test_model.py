@@ -197,6 +197,8 @@ def test_every_field_is_written_even_when_empty() -> None:
         "tool",
         "mode",
         "workers",
+        "seed",
+        "fp",
         "phase",
         "status",
         "verdict",

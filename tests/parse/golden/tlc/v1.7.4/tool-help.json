@@ -2,6 +2,8 @@
   "tool": null,
   "mode": null,
   "workers": null,
+  "seed": null,
+  "fp": null,
   "phase": "not-started",
   "status": "running",
   "verdict": "incomplete",

@@ -8,6 +8,8 @@
   },
   "mode": "depth-first",
   "workers": 1,
+  "seed": "-7289024341929573027",
+  "fp": 24,
   "phase": "finished",
   "status": "success",
   "verdict": "no-error-bounded",
