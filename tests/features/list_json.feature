@@ -32,6 +32,35 @@ Feature: The tool and module lists as JSON
     And the JSON on stdout has "builds.0.build" equal to "v1.7.4@5a47802"
     And 0 requests were sent to GitHub
 
+  Scenario: With GitHub unreachable a cached list is used and marked stale
+    Given the build "v1.7.4" is installed and pinned
+    And the release list is cached from "releases", 180 minutes old
+    And GitHub is unreachable
+    When I run "tlaup tool list --json"
+    Then the exit code is 0
+    And the JSON on stdout has "release_list" equal to "stale"
+    And the JSON on stdout has "builds.0.upstream" equal to "same"
+    And stderr contains "cached earlier"
+
+  Scenario: A build of a release with no jar differs from upstream, and one upstream no longer lists is not listed
+    Given the build "v1.7.4" is installed and pinned
+    And the build "v1.5.5" is installed
+    And the build "v1.9.9" is installed
+    And GitHub answers from "releases"
+    When I run "tlaup tool list --json"
+    Then the exit code is 0
+    And the JSON on stdout has "builds.0.name" equal to "v1.7.4"
+    And the JSON on stdout has "builds.1.upstream" equal to "differs"
+    And the JSON on stdout has "builds.2.name" equal to "v1.9.9"
+    And the JSON on stdout has "builds.2.upstream" equal to "not-listed"
+
+  Scenario: With nothing installed the JSON list is empty and a note on stderr says so
+    Given no build is installed
+    When I run "tlaup tool list --installed --json"
+    Then the exit code is 0
+    And the JSON on stdout has "builds" equal to []
+    And stderr is exactly "no builds are installed"
+
   # tool path
 
   Scenario: tool path gives the jar and the build it belongs to

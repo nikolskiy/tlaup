@@ -78,6 +78,15 @@ Feature: The result of a TLC run as JSON
     And the JSON on stdout has "tlaup_error.exit_code" equal to 3
     And stderr contains "error:" 1 times
 
+  Scenario: A spec that does not exist is named as typed in the not-checked document
+    Given the build "v1.7.4" is installed and pinned
+    When I run "tlaup tlc Nosuch --json"
+    Then the exit code is 4
+    And the JSON on stdout has "spec" equal to "Nosuch"
+    And the JSON on stdout has "build" equal to null
+    And the JSON on stdout has "tlaup_error.exit_code" equal to 4
+    And java was not started
+
   Scenario: A usage error stays a plain message, with nothing on stdout
     Given the build "v1.7.4" is installed and pinned
     And a spec "Violation" from the golden specs
