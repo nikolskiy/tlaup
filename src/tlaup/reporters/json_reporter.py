@@ -55,15 +55,22 @@ class JsonReporter:
         write_document(self._stdout, run_document(self._run, outcome))
 
     def close(self) -> None:
-        try:
-            self._stderr.flush()
-        except OSError as error:
-            if self.write_error is None:
+        if self.write_error is None:
+            try:
+                self._stderr.flush()
+            except OSError as error:
                 self.write_error = error
 
     def _line(self, line: str) -> None:
-        self._stderr.write(line + "\n")
-        self._stderr.flush()
+        """A line on stderr. A failed write is kept for `close` and stderr is left alone after it, so the run goes on
+        to write its document on stdout; the runner raises the error after that."""
+        if self.write_error is not None:
+            return
+        try:
+            self._stderr.write(line + "\n")
+            self._stderr.flush()
+        except OSError as error:
+            self.write_error = error
 
 
 def _is_a_reporter(reporter: JsonReporter) -> Reporter:

@@ -73,7 +73,7 @@ Options:
 - `--auto-install stable|rolling`: With no tools installed, install this build without asking:
   stable or rolling.
 - `--json`: Write the result as one JSON document on stdout when the run ends; progress and the
-  spec's own output go to stderr. Not with --raw.
+  spec's own output go to stderr. Not with --raw or --show-command.
 - `--help`: Show this message and exit.
 
 ```text

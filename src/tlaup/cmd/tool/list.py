@@ -98,6 +98,8 @@ def list_json(store: ToolStore, remote: Remote | None, ui: Ui) -> None:
     from tlaup.versioning.remote import Freshness
 
     builds = store.builds()
+    if not builds and remote is None:
+        ui.note(NOTHING_INSTALLED)
     pinned = _pinned_id(store)
     document: ToolListDocument = {
         "schema": SCHEMA_VERSION,

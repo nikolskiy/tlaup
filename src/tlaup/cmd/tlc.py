@@ -55,7 +55,7 @@ REFRESH_VARIABLE = "TLAUP_TLC_REFRESH_INTERVAL"
 REFRESH_MIN, REFRESH_MAX = 0.1, 60.0
 JSON_HELP = (
     "Write the result as one JSON document on stdout when the run ends; progress and the spec's own output go to "
-    "stderr. Not with --raw."
+    "stderr. Not with --raw or --show-command."
 )
 AUTO_INSTALL_HELP = "With no tools installed, install this build without asking: stable or rolling."
 
@@ -115,6 +115,7 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with thirteen options takes them 
         coverage=coverage,
         raw=raw,
         json=json_output,
+        show_command=show_command,
         keep=True if keep else None,
         java_opts=tuple(java_opt or ()),
         extra_args=tuple(tlc_args or ()),
@@ -125,7 +126,8 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with thirteen options takes them 
     inv: TlcInvocation | None = None
     reporter = None
     try:
-        interval = read_refresh_interval(refresh_interval, app)  # the first read of the settings
+        # The first read of the settings. The interval only paces the layout, which --json never draws.
+        interval = 1.0 if json_output else read_refresh_interval(refresh_interval, app)
         inv = resolve_tlc_invocation(
             request,
             paths=app.paths,
@@ -249,7 +251,10 @@ def _write_not_checked(
             "calver": found.calver,
             "tlc_version": None,
         }
-    write_document(app.ui.out.file, not_checked_document(spec, cfg, build, java, error))
+    document = not_checked_document(spec, cfg, build, java, error)
+    if inv is not None:
+        document["warnings"] = list(inv.warnings)  # the preflight finished; its warnings were printed too
+    write_document(app.ui.out.file, document)
 
 
 def print_run_notes(outcome: RunOutcome, ui: Ui) -> None:

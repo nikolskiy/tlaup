@@ -72,6 +72,7 @@ class TlcRequest:
     coverage: bool = False
     raw: bool = False
     json: bool = False  # --json
+    show_command: bool = False  # --show-command
     keep: bool | None = None  # --keep; None = take the setting tlc.keep
     java_opts: tuple[str, ...] = ()
     extra_args: tuple[str, ...] = ()  # TLC's own arguments
@@ -158,6 +159,9 @@ def check_command_line(request: TlcRequest, env: Mapping[str, str]) -> str | Non
     if request.json and request.raw:
         message = "--json and --raw cannot be used together"
         raise ConflictingOptions(message, hint="a raw run parses nothing; give one of them")
+    if request.json and request.show_command:
+        message = "--json and --show-command cannot be used together"
+        raise ConflictingOptions(message, hint="--show-command prints a command line, not a document; give one of them")
     workers = None if request.workers is None else _check_workers(request.workers)
     env_options(env)  # only the quoting of TLAUP_JAVA_OPTS; the setting java.opts is read after this step
     return workers
