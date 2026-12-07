@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "command": "tool list",
+  "release_list": "online",
+  "releases": [
+    {
+      "name": "rolling",
+      "published": "2026-11-19T18:12:31Z",
+      "prerelease": true,
+      "installed": false
+    },
+    {
+      "name": "v1.8.0",
+      "published": "2026-11-19T18:05:24Z",
+      "prerelease": true,
+      "installed": false
+    },
+    {
+      "name": "v1.7.4",
+      "published": "2024-08-08T13:30:40Z",
+      "prerelease": false,
+      "installed": true
+    },
+    {
+      "name": "v1.7.3",
+      "published": "2024-08-02T17:12:32Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.7.2",
+      "published": "2022-02-02T22:16:29Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.7.1",
+      "published": "2022-02-23T00:19:44Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.7.0",
+      "published": "2020-04-25T19:21:07Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.6.0",
+      "published": "2019-07-11T16:29:32Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.5.7",
+      "published": "2018-07-18T06:27:28Z",
+      "prerelease": false,
+      "installed": false
+    },
+    {
+      "name": "v1.5.6",
+      "published": "2018-07-06T15:14:39Z",
+      "prerelease": false,
+      "installed": false
+    }
+  ],
+  "builds": [
+    {
+      "name": "rolling",
+      "build": "rolling@bc1b506",
+      "commit": "bc1b506bdcad80bb518bf3776a9161c34ff0fc4c",
+      "calver": "2026.11.01.000000",
+      "published": "2026-01-01T00:00:00Z",
+      "pinned": false,
+      "upstream": "differs"
+    },
+    {
+      "name": "v1.7.4",
+      "build": "v1.7.4@5a47802",
+      "commit": "5a47802b5c391f59ecdd44117981f4ff8c0656ba",
+      "calver": null,
+      "published": "2024-08-08T13:30:40Z",
+      "pinned": true,
+      "upstream": "same"
+    }
+  ]
+}
