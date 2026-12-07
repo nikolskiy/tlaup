@@ -21,7 +21,7 @@
   "exit_code": 0,
   "stopped_by": null,
   "resumed": true,
-  "counts_approximate": false,
+  "counts_approximate": true,
   "errors": [],
   "warnings": [
     "Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the \"-XX:+UseParallelGC\" property."

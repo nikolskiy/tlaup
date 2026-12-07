@@ -8,8 +8,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from tlaup.reporters.document import run_document, write_document
+from tlaup.reporters.text import progress_line
+from tlaup_parse import OutputLine, ProgressMade
+
 if TYPE_CHECKING:
-    from typing import TextIO
+    from typing import IO
 
     from tlaup.reporters.base import Reporter, RunInfo
     from tlaup.tlc.runner import RunOutcome
@@ -22,26 +26,44 @@ class JsonReporter:
 
     write_error: OSError | None
 
-    def __init__(self, stdout: TextIO, stderr: TextIO) -> None:
-        raise NotImplementedError
+    def __init__(self, stdout: IO[str], stderr: IO[str]) -> None:
+        self._stdout = stdout
+        self._stderr = stderr
+        self._run: RunInfo | None = None
+        self.write_error = None
+        self.wrote_document = False  # so a tlaup error after the run does not write a second one
 
     def start(self, run: RunInfo) -> None:
-        raise NotImplementedError
+        self._run = run
 
-    def handle(self, event: Event, result: RunResult) -> None:
-        raise NotImplementedError
+    def handle(self, event: Event, result: RunResult) -> None:  # noqa: ARG002 - the document reads the result at the end
+        if isinstance(event, ProgressMade):
+            self._line(progress_line(event.progress))
+        elif isinstance(event, OutputLine):
+            self._line(event.line)  # the spec's own output: stdout holds the document alone
 
     def stderr_line(self, line: str) -> None:
-        raise NotImplementedError
+        self._line(line)
 
     def notice(self, line: str) -> None:
-        raise NotImplementedError
+        self._line(line)
 
     def finish(self, outcome: RunOutcome) -> None:
-        raise NotImplementedError
+        if self._run is None or outcome.result is None:
+            return
+        self.wrote_document = True
+        write_document(self._stdout, run_document(self._run, outcome))
 
     def close(self) -> None:
-        raise NotImplementedError
+        try:
+            self._stderr.flush()
+        except OSError as error:
+            if self.write_error is None:
+                self.write_error = error
+
+    def _line(self, line: str) -> None:
+        self._stderr.write(line + "\n")
+        self._stderr.flush()
 
 
 def _is_a_reporter(reporter: JsonReporter) -> Reporter:

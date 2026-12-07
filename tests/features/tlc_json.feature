@@ -1,4 +1,3 @@
-@pending
 Feature: The result of a TLC run as JSON
   "tlaup tlc SPEC --json" writes one JSON document on stdout when the run ends, however it ends: tlaup's reading
   of the run, not TLC's messages. Progress, the spec's own output and tlaup's messages go to stderr as plain lines,

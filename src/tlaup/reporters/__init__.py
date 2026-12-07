@@ -24,6 +24,7 @@ class ReporterOptions:
 
     plain: bool = False  # --plain given
     refresh_interval: float | None = None  # --refresh-interval given
+    json: bool = False  # --json given: one document at the end, plain lines on stderr, never the layout
 
 
 def wants_layout(ctx: AppContext, options: ReporterOptions) -> bool:
@@ -38,8 +39,13 @@ def wants_layout(ctx: AppContext, options: ReporterOptions) -> bool:
 
 
 def make_reporter(ctx: AppContext, options: ReporterOptions) -> Reporter:
-    """The `TerminalReporter` on ``ctx.ui`` with the real clock, in layout mode when `wants_layout` says so and in
-    plain mode otherwise; a machine-readable reporter would be chosen here too."""
+    """The `JsonReporter` for ``--json``; otherwise the `TerminalReporter` on ``ctx.ui`` with the real clock, in
+    layout mode when `wants_layout` says so and in plain mode otherwise."""
+    if options.json:
+        from tlaup.reporters.json_reporter import JsonReporter  # noqa: PLC0415
+
+        # The streams under the consoles: the document is written as it is, and the JSON path loads no Rich.
+        return JsonReporter(ctx.ui.out.file, ctx.ui.err.file)
     import time  # noqa: PLC0415 - nothing loaded at import
 
     from tlaup.reporters.terminal import TerminalReporter  # noqa: PLC0415
