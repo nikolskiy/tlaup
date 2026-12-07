@@ -119,7 +119,7 @@ class PrintingSink:
     def _write(console: Console, line: str) -> None:
         from rich.text import Text
 
-        from tlaup.reporters.text import AsPrinted
+        from tlaup.ui import AsPrinted
 
         console.print(AsPrinted(Text(line)), soft_wrap=True, markup=False, highlight=False, emoji=False)
 

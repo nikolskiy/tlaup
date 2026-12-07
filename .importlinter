@@ -41,5 +41,4 @@ layers =
 # Already in tlaup when the contract was written; each wants moving down a layer, not more company.
 ignore_imports =
     tlaup.reporters.terminal -> tlaup.tlc.overrides
-    tlaup.reporters.terminal -> tlaup.versioning.spec
     tlaup.context -> tlaup.config.loader

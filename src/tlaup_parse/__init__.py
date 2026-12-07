@@ -47,6 +47,7 @@ from tlaup_parse.model import (
     VersionSeen,
     WarningFound,
 )
+from tlaup_parse.one_line import one_line
 from tlaup_parse.pcal import PcalParser, PcalResult
 from tlaup_parse.sany import SanyLineClass, SanyParser, SanyResult, SanyStep
 from tlaup_parse.tlc import TlcParser
@@ -104,6 +105,7 @@ __all__ = [
     "VersionSeen",
     "WarningFound",
     "describe_exit_status",
+    "one_line",
     "parse_value",
     "render_framed",
 ]

@@ -31,18 +31,16 @@ from tlaup.reporters.layout import (
     render_layout,
 )
 from tlaup.reporters.text import (
-    AsPrinted,
     diff_values,
     format_count,
     format_diagnostic,
     format_path,
     progress_line,
-    render_value_diff,
     result_line,
     stats_line,
 )
 from tlaup.tlc.overrides import class_version_hint, load_failure_hint
-from tlaup.versioning.spec import format_build
+from tlaup.ui import AsPrinted
 from tlaup_parse import (
     CODES,
     CheckpointStarted,
@@ -75,6 +73,7 @@ if TYPE_CHECKING:
     from rich.console import RenderableType
 
     from tlaup.reporters.base import RunInfo
+    from tlaup.reporters.text import ValueDiff
     from tlaup.tlc.runner import RunOutcome
     from tlaup.ui import Ui
     from tlaup_parse import CoverageItem, Event, Progress, RunResult, TlcError, TlcMessage, ToolInfo, TraceState
@@ -284,7 +283,7 @@ def render_status(event: Event, result: RunResult, run: RunInfo) -> list[Text]:
 def header_lines(run: RunInfo) -> list[Text]:
     """``TLC rolling@bc1b506 (2026.11.15.002146), Java 25.0.5, workers auto``, then the spec and the cfg; a part
     that is not known is left out."""
-    first = f"TLC {format_build(run.build)}"
+    first = f"TLC {run.build_form}"
     if run.build.calver is not None:
         first += f" ({run.build.calver})"
     if run.java.version is not None:
@@ -655,3 +654,11 @@ class TerminalReporter:
         if self._hooked:
             atexit.unregister(self._at_exit)
             self._hooked = False
+
+
+def render_value_diff(text: str, diff: ValueDiff, style: str) -> Text:
+    """``text`` (the value as TLC printed it) as a `Text` with the changed parts in ``style``."""
+    rendered = Text(text)
+    for start, end in diff.spans:
+        rendered.stylize(style, start, end)
+    return rendered

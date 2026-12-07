@@ -22,6 +22,8 @@ class RunInfo:
     spec: Path
     cfg: Path | None
     build: Build
+    build_form: str  # the form a VERSION argument takes to name exactly this build, "v1.7.4@5a47802"; given so a
+    # reporter needs nothing of the versioning code
     java: JavaRuntime
     workers: str | None
     project_root: Path | None
