@@ -217,3 +217,11 @@ repos:
         types: [python]
         pass_filenames: false
         require_serial: true
+
+      - id: lint-imports
+        name: import contracts
+        entry: uv run lint-imports
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
