@@ -8,6 +8,8 @@
   },
   "mode": "simulate",
   "workers": 1,
+  "seed": "2016788118070965586",
+  "fp": null,
   "phase": "finished",
   "status": "failure",
   "verdict": "errors",

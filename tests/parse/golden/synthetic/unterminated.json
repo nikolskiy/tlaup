@@ -8,6 +8,8 @@
   },
   "mode": null,
   "workers": null,
+  "seed": null,
+  "fp": null,
   "phase": "starting",
   "status": "running",
   "verdict": "incomplete",

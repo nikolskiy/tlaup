@@ -432,6 +432,8 @@ class RunResult:
     mode: str | None = None  # "exhaustive search" (2187), "simulate" (2188, also -generate): the Examples
     # manifest's words; "depth-first" (2271, -dfid), tlaup's word. None for another shape.
     workers: int | None = None  # from 2187, 2188 or 2271 "with N worker(s)"
+    seed: str | None = None  # TLC's random seed, as printed: 64-bit, more than a JSON number keeps exactly everywhere
+    fp: int | None = None  # the fingerprint index, "with fp N"; a simulation prints none
     phase: Phase = Phase.NOT_STARTED  # where the run is
     status: Status = Status.RUNNING  # "running", "success", "failure"; the runner may set "interrupted"
     verdict: Verdict = Verdict.INCOMPLETE  # what the run found, from TLC's messages; decided at close()
@@ -462,6 +464,8 @@ class RunResult:
             "tool": None if self.tool is None else self.tool.to_dict(),
             "mode": self.mode,
             "workers": self.workers,
+            "seed": self.seed,
+            "fp": self.fp,
             "phase": self.phase.value,
             "status": self.status.value,
             "verdict": self.verdict.value,
@@ -492,6 +496,8 @@ class RunResult:
             tool=_optional(data["tool"], ToolInfo.from_dict),
             mode=data["mode"],
             workers=data["workers"],
+            seed=data["seed"],
+            fp=data["fp"],
             phase=Phase(data["phase"]),
             status=Status(data["status"]),
             verdict=Verdict(data["verdict"]),
