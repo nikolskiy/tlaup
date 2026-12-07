@@ -62,6 +62,8 @@ The order of the preflight puts what the user typed before the state of the mach
 
 ## Rules that always hold
 
+`lint-imports` checks the first rule below and the layers above against the source, from the contracts in `.importlinter`, as a step of `uv run poe lint` and a pre-commit hook. Three imports that point up a layer predate the contract and are listed there to be moved down, not copied.
+
 - `tlaup_parse` imports nothing from `tlaup` or from a third-party library, and does no I/O.
 - Only `ui.py`, the reporters and the commands print. Domain code returns values or raises a tlaup error.
 - tlaup never exits 1 itself. A 1 always comes from Java or the wrapped tool, so a script can tell the two apart. A wrapped tool's own exit code passes through unchanged.
@@ -82,6 +84,7 @@ The order of the preflight puts what the user typed before the state of the mach
 
 ## Tests that prove it
 
+- `.importlinter`, run by `lint-imports`: the parser imports nothing of `tlaup` or a third-party library, the JSON result loads no Rich, and the layers hold.
 - `tests/parse/test_import_isolation.py`: the parser imports with `tlaup` and the heavy libraries refused, and loads nothing outside the standard library.
 - `tests/unit/test_errors.py`: every error class has its family's code, and the families are exactly the table.
 - `tests/unit/test_no_own_exit_1.py`: no exit with a literal 1 anywhere in either package's source, and every exit with a computed code is one that is known and counted.

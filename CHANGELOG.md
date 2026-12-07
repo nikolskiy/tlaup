@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `tlaup tlc --json` writes the result of a run as one JSON document on stdout when the run ends, however it ends: the verdict, TLC's exit code, the counts, each error by name and kind with its trace, SANY's diagnostics, the build and Java. Progress and the spec's own output go to stderr. A run tlaup stops before TLC starts writes a document too, saying the spec was not checked and why. Not with `--raw`.
+- `tool list`, `tool path` and `module list` take `--json` and write one JSON document instead of a table or a line.
+- The documents are versioned by a `schema` number, within which fields are only added; their JSON Schema is in `docs/reference/json-result.schema.json`.
+
 ## [0.9.0] - 2026-11-28
 
 ### Changed

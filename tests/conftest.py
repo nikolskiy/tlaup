@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 # The step vocabulary of the feature files, visible to tests/test_features.py's scenarios.
-pytest_plugins = ["tests.steps.given", "tests.steps.when", "tests.steps.then", "tests.pending"]
+pytest_plugins = ["tests.steps.given", "tests.steps.when", "tests.steps.then"]
 
 # Fixed and reproducible in CI; no example database.
 _QUIET = [HealthCheck.too_slow, HealthCheck.filter_too_much]

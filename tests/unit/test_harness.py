@@ -200,6 +200,9 @@ THEN_FORMS = [
     'the terminal contains "x"',
     'the terminal does not contain "x"',
     'the terminal ends with the expected file "a.txt"',
+    'stdout is the JSON of the expected file "a.json"',
+    'the JSON on stdout has "errors.0.kind" equal to "invariant"',
+    'the JSON on stdout has "stats" equal to {"queue": 0}',
 ]
 
 
