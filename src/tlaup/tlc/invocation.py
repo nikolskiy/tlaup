@@ -71,6 +71,7 @@ class TlcRequest:
     workers: str | None = None  # "auto" or a positive integer, as text; None = take the setting
     coverage: bool = False
     raw: bool = False
+    json: bool = False  # --json
     keep: bool | None = None  # --keep; None = take the setting tlc.keep
     java_opts: tuple[str, ...] = ()
     extra_args: tuple[str, ...] = ()  # TLC's own arguments
@@ -154,6 +155,9 @@ def check_command_line(request: TlcRequest, env: Mapping[str, str]) -> str | Non
     the command line (2). Returns the checked ``--workers`` text, or None.
     """
     _check_passthrough(request)
+    if request.json and request.raw:
+        message = "--json and --raw cannot be used together"
+        raise ConflictingOptions(message, hint="a raw run parses nothing; give one of them")
     workers = None if request.workers is None else _check_workers(request.workers)
     env_options(env)  # only the quoting of TLAUP_JAVA_OPTS; the setting java.opts is read after this step
     return workers
