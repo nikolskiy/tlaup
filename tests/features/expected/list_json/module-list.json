@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "command": "module list",
+  "modules": [
+    {
+      "name": "Alpha",
+      "built_at": "2026-11-15T00:01:00Z",
+      "built_against": null,
+      "override_classes": []
+    },
+    {
+      "name": "Queue",
+      "built_at": "2026-11-15T00:00:00Z",
+      "built_against": null,
+      "override_classes": []
+    }
+  ]
+}

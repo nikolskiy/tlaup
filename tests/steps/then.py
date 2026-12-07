@@ -5,11 +5,13 @@ The result steps speak about the last run; the fakes' steps read the whole log o
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+import json
+from typing import TYPE_CHECKING, Any, cast
 
 from pytest_bdd import parsers, then
 
 from tests.steps import _modules, _signals, _store, _terminal
+from tests.steps._scenario import fail
 
 if TYPE_CHECKING:
     from tests.fakes.control import Tool
@@ -265,3 +267,52 @@ def java_ran_in_its_own_process_group(scenario: Scenario) -> None:
 @then(parsers.re(r"java ran in tlaup's process group"))
 def java_ran_in_tlaups_process_group(scenario: Scenario) -> None:
     _signals.check_group(scenario, own=False)
+
+
+# Then: a JSON document on stdout, compared by value, so its layout (indentation, key order) is not what a
+# scenario states
+
+
+def _document(scenario: Scenario) -> Any:
+    text = scenario.stream("stdout")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as error:
+        fail(f"stdout is not one JSON document ({error}):\n{text}")
+
+
+def _canonical(value: Any) -> str:
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+@then(parsers.re(r'stdout is the JSON of the expected file "(?P<name>[^"]+)"'))
+def stdout_is_the_json_of_the_expected_file(scenario: Scenario, name: str) -> None:
+    actual = _document(scenario)
+    expected = scenario.expected_dir / name
+    if expected.exists() and json.loads(expected.read_text(encoding="utf-8")) == actual:
+        return
+    scenario.check_matches(_canonical(actual), name)  # the diff, or the file written with --update-expected
+
+
+def _at(document: Any, key: str) -> Any:
+    """``errors.0.kind``: object keys and list indexes, separated by dots."""
+    value = document
+    for part in key.split("."):
+        if isinstance(value, list) and part.isdigit() and int(part) < len(value):
+            value = value[int(part)]
+        elif isinstance(value, dict) and part in value:
+            value = value[part]
+        else:
+            fail(f"the document has no {key!r}: {part!r} is missing")
+    return value
+
+
+@then(parsers.re(r'the JSON on stdout has "(?P<key>[^"]+)" equal to (?P<literal>.+)'))
+def the_json_on_stdout_has_equal_to(scenario: Scenario, key: str, literal: str) -> None:
+    wanted = json.loads(literal)
+    if isinstance(wanted, str):
+        # "{tools}/<version>/tla2tools.jar" naming one installed build is that build's jar, as in the stream steps.
+        wanted = _store.build_jar(scenario, wanted) or scenario.expand(wanted)
+    actual = _at(_document(scenario), key)
+    if actual != wanted:
+        fail(f"{key} is {json.dumps(actual)}, not {json.dumps(wanted)}")
