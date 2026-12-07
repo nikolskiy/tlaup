@@ -6,7 +6,8 @@ import sys
 from collections.abc import Mapping, Sequence
 from typing import Any, TextIO
 
-from rich.console import Console
+from rich.console import Console, ConsoleOptions, RenderResult
+from rich.segment import Segment
 from rich.text import Text
 
 from tlaup.errors import CannotAsk
@@ -148,3 +149,15 @@ class Ui:
         if self._interactive is not None:
             return self._interactive
         return _is_terminal(self._stdin) and _is_terminal(self._stderr)
+
+
+class AsPrinted:
+    """One line as it stands: Rich's own printing of a `Text` expands each tab to spaces, which would change TLC's
+    lines exactly as TLC printed them; rendering the segments directly keeps a tab a tab, and the styles."""
+
+    def __init__(self, line: Text) -> None:
+        self.line = line
+
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
+        yield from self.line.render(console)
+        yield Segment.line()

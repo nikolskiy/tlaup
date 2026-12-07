@@ -113,7 +113,9 @@ def test_the_header_leaves_out_what_is_not_known() -> None:
         "Success.tla  cfg: Success.cfg",
     ]
     java = dataclasses.replace(full.java, version=None)
-    bare = dataclasses.replace(full, cfg=None, workers=None, java=java, build=make_build("v1.7.4"))
+    bare = dataclasses.replace(
+        full, cfg=None, workers=None, java=java, build=make_build("v1.7.4"), build_form="v1.7.4@5a47802"
+    )
     assert [line.plain for line in header_lines(bare)] == ["TLC v1.7.4@5a47802", "Success.tla"]
 
 

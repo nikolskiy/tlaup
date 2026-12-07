@@ -21,6 +21,7 @@ from tlaup.reporters.base import RunInfo
 from tlaup.reporters.terminal import TerminalReporter
 from tlaup.tlc.runner import RunOutcome
 from tlaup.ui import Ui
+from tlaup.versioning.spec import format_build
 from tlaup.versioning.store import Build, Source
 from tlaup_parse import RunResult, TlcParser
 
@@ -155,11 +156,13 @@ def make_run(case: Case, *, override_classes: tuple[str, ...] = ()) -> RunInfo:
     """A fixed `RunInfo`; a case whose arguments carry ``-workers`` passed them after ``--``, so tlaup does not know
     the workers and the header leaves them out."""
     args = [str(arg) for arg in case.table.get("args", [])]
+    build = make_build(case.build)
     return RunInfo(
         tool="tlc",
         spec=case.spec,
         cfg=case.cfg,
-        build=make_build(case.build),
+        build=build,
+        build_form=format_build(build),
         java=JavaRuntime(JavaTool(Path("/usr/bin/java"), "PATH"), JAVA_VERSION, 25, ()),
         workers=None if "-workers" in args else "auto",
         project_root=None,

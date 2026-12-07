@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
+from tlaup.reporters.terminal import render_value_diff
 from tlaup.reporters.text import (
     diff_values,
     format_count,
     format_diagnostic,
     format_path,
     progress_line,
-    render_value_diff,
     result_line,
     source_excerpt,
     stats_line,
