@@ -62,7 +62,7 @@ The order of the preflight puts what the user typed before the state of the mach
 
 ## Rules that always hold
 
-`lint-imports` checks the first rule below and the layers above against the source, from the contracts in `.importlinter`, as a step of `uv run poe lint` and a pre-commit hook. Three imports that point up a layer predate the contract and are listed there to be moved down, not copied.
+`lint-imports` checks the first rule below and the layers above against the source, from the contracts in `.importlinter`, as a step of `uv run poe lint` and a pre-commit hook. Two imports that point up a layer predate the contract and are listed there to be moved down, not copied.
 
 - `tlaup_parse` imports nothing from `tlaup` or from a third-party library, and does no I/O.
 - Only `ui.py`, the reporters and the commands print. Domain code returns values or raises a tlaup error.

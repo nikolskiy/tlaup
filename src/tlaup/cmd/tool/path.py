@@ -61,11 +61,21 @@ def show_path(
             raise AmbiguousVersion(message, hint=f"name one: {names}")
         build = found[0]
     if json_output:
-        from tlaup.reporters.document import SCHEMA_VERSION, write_document
+        from tlaup.reporters.document import SCHEMA_VERSION, BuildDoc, ToolPathDocument, write_document
 
         every = store.builds()
-        build_doc = {"name": build.name, "build": printed(build, every), "commit": build.commit, "calver": build.calver}
-        document = {"schema": SCHEMA_VERSION, "command": "tool path", "build": build_doc, "jar": str(build.jar)}
+        build_doc: BuildDoc = {
+            "name": build.name,
+            "build": printed(build, every),
+            "commit": build.commit,
+            "calver": build.calver,
+        }
+        document: ToolPathDocument = {
+            "schema": SCHEMA_VERSION,
+            "command": "tool path",
+            "build": build_doc,
+            "jar": str(build.jar),
+        }
         write_document(ui.out.file, document)
         return 0
     ui.result(str(build.jar))

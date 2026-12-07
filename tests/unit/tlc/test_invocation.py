@@ -29,6 +29,7 @@ from tlaup.tlc.invocation import (
     SEED_MAX,
     TlcInvocation,
     TlcRequest,
+    check_command_line,
     new_run_id,
     resolve_tlc_invocation,
 )
@@ -673,3 +674,9 @@ def test_a_build_without_the_property_warns_and_the_preflight_returns(world: Wor
         "tlc2.overrides.QueueOverrides (module Queue) will not load, and the TLA+ definitions of its operators "
         "will be used"
     ]
+
+
+@pytest.mark.parametrize("other", [{"raw": True}, {"show_command": True}])
+def test_json_is_refused_with_raw_and_with_show_command(other: dict[str, bool]) -> None:
+    with pytest.raises(ConflictingOptions, match="--json and --"):
+        check_command_line(TlcRequest(spec="Spec", json=True, **other), {})

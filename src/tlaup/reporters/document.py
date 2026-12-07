@@ -300,7 +300,8 @@ def write_document(stream: IO[str], document: Mapping[str, Any]) -> None:
     no wrapping."""
     import json  # noqa: PLC0415 - only a run that prints a document pays for it
 
-    stream.write(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    # ASCII with escapes: the stream's encoding is the locale's, which on Windows cannot write every character.
+    stream.write(json.dumps(document, indent=2) + "\n")
     stream.flush()
 
 
