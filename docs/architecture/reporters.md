@@ -31,7 +31,7 @@ One function, `render_event(event, result)`, gives the lines an event adds to th
 
 ## The JSON result
 
-`tlaup tlc --json` writes one JSON document on stdout when the run ends, however it ends: tlaup's reading of the run, built from the same result the text is, not TLC's messages. `tool list`, `tool path` and `module list` take `--json` too. The shapes are `TypedDict`s in `document.py`, which also builds and writes the documents; `docs/reference/json-result.schema.json` is generated from them with pydantic, and a test fails when it drifts.
+`tlaup tlc --json` writes one JSON document on stdout when the run ends, however it ends: tlaup's reading of the run, built from the same result the text is, not TLC's messages. `tool list`, `tool path` and `module list` take `--json` too. The shapes are `TypedDict`s in `document.py`, which also builds and writes the documents; `docs/reference/json-result.schema.json` is generated from them with pydantic, and a test fails when it drifts. The docstrings under the fields and classes become the schema's descriptions; pydantic's titles, which only repeat the names, are dropped, and the definitions lose the classes' `Doc` suffix.
 
 - **The schema only grows within a version.** Every document starts with `schema`, a number; within it a field may be added, never removed or renamed. Every key is always present, `null` when it is not known. A list is always an object with the schema at the top, never a bare array.
 - **The exit code stays TLC's.** The document carries TLC's code beside the verdict (the parser's five words) and the signal that stopped the run, so a script reads both without parsing text.

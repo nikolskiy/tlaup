@@ -58,9 +58,13 @@ StopSignal = Literal["SIGINT", "SIGTERM", "SIGHUP"]
 
 
 # tlaup tlc
+#
+# The docstrings under the fields and classes become the schema's descriptions, so they speak of JSON: null, not None.
 
 
 class LocationDoc(TypedDict):
+    """A place in a module, lines and columns counted from 1."""
+
     module: str
     line: int
     column: int
@@ -69,44 +73,67 @@ class LocationDoc(TypedDict):
 
 
 class StateDoc(TypedDict):
-    index: int  # as TLC numbered it
-    action: str | None  # None for the initial state
+    """One state of a trace."""
+
+    index: int
+    """As TLC numbered it."""
+    action: str | None
+    """The action that led to this state; null for the initial state."""
     location: LocationDoc | None
-    variables: dict[str, str]  # name to value, on one line, in TLC's order
-    changed: list[str] | None  # the variables that differ from the state before; None for the initial state
+    variables: dict[str, str]
+    """Name to value, each value on one line, in TLC's order."""
+    changed: list[str] | None
+    """The variables that differ from the state before; null for the initial state."""
 
 
 class TraceDoc(TypedDict):
+    """The behaviour that leads to an error."""
+
     states: list[StateDoc]
-    loop_to: int | None  # the state a liveness counterexample returns to
-    stuttering: bool  # it ends by stuttering
+    loop_to: int | None
+    """The state a liveness counterexample returns to."""
+    stuttering: bool
+    """The trace ends by stuttering."""
 
 
 class ErrorDoc(TypedDict):
+    """An error TLC found or reported."""
+
     kind: ErrorKind
-    name: str | None  # the invariant or property, where TLC names it
-    message: str  # TLC's opening message
-    details: list[str]  # TLC's later messages that belong to this error
+    name: str | None
+    """The invariant or property, where TLC names it."""
+    message: str
+    """TLC's opening message."""
+    details: list[str]
+    """TLC's later messages that belong to this error."""
     trace: TraceDoc | None
 
 
 class DiagnosticDoc(TypedDict):
+    """A message from the parser (SANY) or the PlusCal translator."""
+
     tool: Literal["sany", "pcal"]
     severity: Literal["error", "warning"]
     message: str
     module: str | None
-    file: str | None  # as in the editor form: relative to the current folder when it is below it
+    file: str | None
+    """Relative to the current folder when it is below it."""
     location: LocationDoc | None
 
 
 class StatsDoc(TypedDict):
+    """State counts; a count is null when TLC did not print it."""
+
     total_states: int | None
     distinct_states: int | None
-    queue: int | None  # states left on the queue
+    queue: int | None
+    """States left on the queue."""
     state_depth: int | None
 
 
 class CoverageDoc(TypedDict):
+    """One line of TLC's coverage report."""
+
     kind: Literal["init", "action", "property", "variable", "expression"]
     name: str | None
     location: LocationDoc
@@ -117,78 +144,119 @@ class CoverageDoc(TypedDict):
 
 
 class BuildDoc(TypedDict):
-    name: str  # "v1.7.4", "rolling"
-    build: str  # the form a VERSION argument takes to name exactly this build: "v1.7.4@5a47802"
+    """A build of tla2tools.jar."""
+
+    name: str
+    """The release it belongs to: "v1.7.4", "rolling"."""
+    build: str
+    """The form a VERSION argument takes to name exactly this build: "v1.7.4@5a47802"."""
     commit: str | None
     calver: str | None
 
 
 class RunBuildDoc(BuildDoc):
-    tlc_version: str | None  # the version TLC printed: "2.19"
+    """The build a run used."""
+
+    tlc_version: str | None
+    """The version TLC printed: "2.19"."""
 
 
 class JavaDoc(TypedDict):
+    """The Java a run used."""
+
     version: str | None
 
 
 class TlaupErrorDoc(TypedDict):
-    exit_code: int  # tlaup's: 3 to 5 (a usage error, 2, writes no document)
+    """Why tlaup stopped before TLC started."""
+
+    exit_code: int
+    """Tlaup's exit code, 3 to 5; a usage error, 2, writes no document."""
     message: str
     hint: str | None
 
 
 class RunDocument(TypedDict):
+    """The result of tlaup tlc."""
+
     schema: int
     command: Literal["tlc"]
-    build: RunBuildDoc | None  # None when tlaup failed before choosing one
+    build: RunBuildDoc | None
+    """Null when tlaup failed before choosing one."""
     java: JavaDoc | None
-    spec: str  # the spec file as resolved, relative to the current folder when it is below it; as typed if unresolved
-    cfg: str | None  # None when none was named and TLC chose its own
+    spec: str
+    """The spec file as resolved, relative to the current folder when it is below it; as typed if unresolved."""
+    cfg: str | None
+    """Null when none was named and TLC chose its own."""
     mode: Mode | None
-    workers: int | None  # as TLC reported them
-    seed: str | None  # TLC's random seed, as text: it is 64-bit, more than a JSON number keeps exactly everywhere
-    fp: int | None  # the fingerprint index; None in simulation, which prints none
+    workers: int | None
+    """As TLC reported them."""
+    seed: str | None
+    """TLC's random seed, as text: it is 64-bit, more than a JSON number keeps exactly everywhere."""
+    fp: int | None
+    """The fingerprint index; null in simulation, which prints none."""
     verdict: Verdict
-    exit_code: int | None  # TLC's; None when TLC did not run
+    exit_code: int | None
+    """TLC's exit code; null when TLC did not run."""
     stopped_by: StopSignal | None
+    """The signal that stopped TLC, if one did."""
     resumed: bool
+    """The run resumed from a checkpoint."""
     counts_approximate: bool
+    """The state counts are not exact: the run resumed, and not with the original fingerprint index and seed."""
     errors: list[ErrorDoc]
     warnings: list[str]
     sany: list[DiagnosticDoc]
-    stats: StatsDoc | None  # TLC's final statistics; from its last progress report when it printed none
+    stats: StatsDoc | None
+    """TLC's final statistics; from its last progress report when it printed none."""
     coverage: list[CoverageDoc]
-    started: str | None  # TLC's local time, "2026-11-14T22:25:56", no zone
+    started: str | None
+    """TLC's local time, "2026-11-14T22:25:56", with no zone."""
     finished: str | None
     duration_ms: int | None
-    tlaup_error: TlaupErrorDoc | None  # set when tlaup failed before TLC started, so only when not checked
+    tlaup_error: TlaupErrorDoc | None
+    """Set when tlaup failed before TLC started, so only when not checked."""
 
 
 # The lists
 
 
 class ReleaseDoc(TypedDict):
+    """A release upstream lists."""
+
     name: str
-    published: str | None  # when the jar was uploaded, UTC
+    published: str | None
+    """When the jar was uploaded, UTC."""
     prerelease: bool
-    installed: bool  # an installed build is the one upstream publishes
+    installed: bool
+    """An installed build is the one upstream publishes."""
 
 
 class InstalledBuildDoc(BuildDoc):
+    """An installed build."""
+
     published: str | None
     pinned: bool
-    upstream: Literal["same", "differs", "not-listed"] | None  # None when the release list was not read
+    upstream: Literal["same", "differs", "not-listed"] | None
+    """How it compares with the build upstream lists under its name; null when the release list was not read."""
 
 
 class ToolListDocument(TypedDict):
+    """The result of tlaup tool list."""
+
     schema: int
     command: Literal["tool list"]
     release_list: Literal["online", "cached", "stale", "unavailable", "not-asked"]
-    releases: list[ReleaseDoc]  # in the version order, rolling first
-    builds: list[InstalledBuildDoc]  # in the same order, newest first within a name
+    """Where the release list came from."""
+    releases: list[ReleaseDoc]
+    """In version order, rolling first."""
+    builds: list[InstalledBuildDoc]
+    """In the same order, newest first within a name."""
 
 
 class ToolPathDocument(TypedDict):
+    """The result of tlaup tool path."""
+
     schema: int
     command: Literal["tool path"]
     build: BuildDoc
@@ -196,16 +264,23 @@ class ToolPathDocument(TypedDict):
 
 
 class ModuleDoc(TypedDict):
+    """A registered module."""
+
     name: str
-    built_at: str  # UTC, ISO 8601 with Z
-    built_against: str | None  # the build its Java was compiled against; None without Java sources
+    built_at: str
+    """UTC, ISO 8601 with Z."""
+    built_against: str | None
+    """The build its Java was compiled against; null without Java sources."""
     override_classes: list[str]
 
 
 class ModuleListDocument(TypedDict):
+    """The result of tlaup module list."""
+
     schema: int
     command: Literal["module list"]
-    modules: list[ModuleDoc]  # in name order
+    modules: list[ModuleDoc]
+    """In name order."""
 
 
 # Building and writing
@@ -311,11 +386,70 @@ def json_schema() -> dict[str, Any]:
 
     documents = RunDocument | ToolListDocument | ToolPathDocument | ModuleListDocument
     schema: dict[str, Any] = TypeAdapter(documents).json_schema()
+    fields = _field_docstrings()
+    definitions = {}
+    for name, definition in schema.pop("$defs").items():
+        for field, description in fields.get(name, {}).items():
+            definition["properties"][field]["description"] = description
+        definitions[name.removesuffix("Doc")] = definition
+    # The definitions take the names of the things they describe, not of the classes; the references follow.
+    schema = _drop_titles(_rename_references({**schema, "$defs": definitions}))
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": f"tlaup --json, schema {SCHEMA_VERSION}",
         **schema,
     }
+
+
+def _field_docstrings() -> dict[str, dict[str, str]]:
+    """The docstring under each field of the shapes above, by class and field; Python keeps none at run time."""
+    import ast  # noqa: PLC0415 - as for json_schema
+    import inspect  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+
+    tree = ast.parse(inspect.getsource(sys.modules[__name__]))
+    found: dict[str, dict[str, str]] = {}
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        fields = found.setdefault(node.name, {})
+        for field, after in zip(node.body, node.body[1:], strict=False):
+            if (
+                isinstance(field, ast.AnnAssign)
+                and isinstance(field.target, ast.Name)
+                and isinstance(after, ast.Expr)
+                and isinstance(after.value, ast.Constant)
+                and isinstance(after.value.value, str)
+            ):
+                fields[field.target.id] = after.value.value
+    return found
+
+
+def _rename_references(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: item.removesuffix("Doc") if key == "$ref" else _rename_references(item) for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_rename_references(item) for item in value]
+    return value
+
+
+def _drop_titles(schema: Any) -> Any:
+    """The schema without pydantic's titles, which only repeat a field's or class's name."""
+    if isinstance(schema, list):
+        return [_drop_titles(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    result: dict[str, Any] = {}
+    for key, item in schema.items():
+        if key == "title":
+            continue
+        if key in {"properties", "$defs"}:  # maps of names to schemas: a name is never a keyword
+            result[key] = {name: _drop_titles(sub) for name, sub in item.items()}
+        else:
+            result[key] = _drop_titles(item)
+    return result
 
 
 def _time(text: str | None) -> str | None:
