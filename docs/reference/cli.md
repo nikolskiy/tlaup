@@ -72,6 +72,8 @@ Options:
 - `--java-opt OPT`: An option for the JVM, repeatable: --java-opt=-Xmx8g.
 - `--auto-install stable|rolling`: With no tools installed, install this build without asking:
   stable or rolling.
+- `--json`: Write the result as one JSON document on stdout when the run ends; progress and the
+  spec's own output go to stderr. Not with --raw.
 - `--help`: Show this message and exit.
 
 ```text
@@ -197,6 +199,7 @@ Newest first with rolling at the top, each followed by its installed builds.
 Options:
 
 - `--installed`: List the installed builds only, without asking GitHub.
+- `--json`: Write the list as one JSON document on stdout instead of a table.
 - `--help`: Show this message and exit.
 
 #### `tlaup tool install`
@@ -317,6 +320,7 @@ Arguments:
 
 Options:
 
+- `--json`: Write the jar and the build it belongs to as one JSON document on stdout.
 - `--help`: Show this message and exit.
 
 #### `tlaup tool dir`
@@ -388,6 +392,7 @@ List the registered modules with the time each was built, in UTC.
 
 Options:
 
+- `--json`: Write the list as one JSON document on stdout instead of a table.
 - `--help`: Show this message and exit.
 
 #### `tlaup module remove`

@@ -25,6 +25,8 @@ lines (str, one per call)
 
 **The verdict** is what the run found, read from the messages, apart from TLC's exit code: errors (a finding about the model), not checked (an error that stopped the check, or a SANY error), incomplete (no finish message), no error within a bound (simulation, `-generate`, depth-first), or no error. TLC can exit 0 with errors found (`-continue`), and exits 0 when `-dfid` stops before an error that exists, so the exit code alone does not say this. What each exit code means is a fixed table in `exit_status.py`, with a stable word for machines and a sentence for people.
 
+**The mode line** (2187, 2188, 2271) gives the mode, the workers, the random seed (kept as printed, since it is 64-bit) and the fingerprint index, which a simulation does not print. **`one_line`** folds a value TLC wrapped across lines onto one, for the JSON result; it changes nothing inside a string literal.
+
 **The result model** (`model.py`) is plain frozen dataclasses with `to_dict()` and `from_dict()`. The dictionary is what the expected files hold and what a machine-readable output will publish, so its field names follow the tlaplus Examples manifest where it has one (`totalStates`, `distinctStates`, `stateDepth`, the two mode words). Events hold the live error or trace object of the result, not a copy; the result keeps the spec's own output up to `max_output_lines`, counting what it dropped.
 
 ## Rules that always hold
@@ -54,6 +56,7 @@ lines (str, one per call)
 - `tests/parse/test_framing.py`, `test_framing_props.py`: the exact rebuild over every file and over generated line sequences, with any line ending.
 - `tests/parse/test_tlc.py`: the synthetic cases, unknown codes by severity, trace cases no capture shows, the SANY window.
 - `tests/parse/test_sany.py`, `test_pcal.py`: the SANY and PlusCal parsers on their own captures.
+- `tests/parse/test_one_line.py`: folding a wrapped value, string literals untouched.
 - `tests/parse/test_values.py`, `test_values_props.py`: every value form, wrapped values, and the properties round trip, white space, total and never partial.
 - `tests/parse/test_codes.py`, `test_exit_status.py`, `test_model.py`: the code table, the exit code table, and the dictionary form of the model.
-- `tests/parse/test_import_isolation.py`: the package imports with `tlaup` and the heavy libraries refused.
+- `tests/parse/test_import_isolation.py`: the package imports with `tlaup` and the heavy libraries refused; `lint-imports` checks the same rule over the source.

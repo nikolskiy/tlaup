@@ -1,4 +1,3 @@
-@pending
 Feature: The tool and module lists as JSON
   "tool list", "module list" and "tool path" take "--json" and write one JSON document on stdout instead of a table
   or a line: an object with the schema number at the top, never a bare array. Notes and warnings stay on stderr.
@@ -26,6 +25,7 @@ Feature: The tool and module lists as JSON
 
   Scenario: With --installed GitHub is not asked
     Given the build "v1.7.4" is installed and pinned
+    And GitHub answers from "releases"
     When I run "tlaup tool list --installed --json"
     Then the exit code is 0
     And the JSON on stdout has "release_list" equal to "not-asked"

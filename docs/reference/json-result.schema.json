@@ -1,0 +1,1069 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tlaup --json, schema 1",
+  "$defs": {
+    "BuildDoc": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "build": {
+          "title": "Build",
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Commit"
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calver"
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver"
+      ],
+      "title": "BuildDoc",
+      "type": "object"
+    },
+    "CoverageDoc": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "init",
+            "action",
+            "property",
+            "variable",
+            "expression"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "location": {
+          "$ref": "#/$defs/LocationDoc"
+        },
+        "sub_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Count"
+        },
+        "distinct": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distinct"
+        },
+        "depth": {
+          "title": "Depth",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "location",
+        "sub_location",
+        "count",
+        "distinct",
+        "depth"
+      ],
+      "title": "CoverageDoc",
+      "type": "object"
+    },
+    "DiagnosticDoc": {
+      "properties": {
+        "tool": {
+          "enum": [
+            "sany",
+            "pcal"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "module": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Module"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "File"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "severity",
+        "message",
+        "module",
+        "file",
+        "location"
+      ],
+      "title": "DiagnosticDoc",
+      "type": "object"
+    },
+    "ErrorDoc": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "invariant",
+            "deadlock",
+            "property",
+            "assertion",
+            "assumption",
+            "postcondition",
+            "evaluation",
+            "config",
+            "parse",
+            "exception",
+            "usage",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "details": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "array"
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TraceDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "message",
+        "details",
+        "trace"
+      ],
+      "title": "ErrorDoc",
+      "type": "object"
+    },
+    "InstalledBuildDoc": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "build": {
+          "title": "Build",
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Commit"
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calver"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published"
+        },
+        "pinned": {
+          "title": "Pinned",
+          "type": "boolean"
+        },
+        "upstream": {
+          "anyOf": [
+            {
+              "enum": [
+                "same",
+                "differs",
+                "not-listed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Upstream"
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver",
+        "published",
+        "pinned",
+        "upstream"
+      ],
+      "title": "InstalledBuildDoc",
+      "type": "object"
+    },
+    "JavaDoc": {
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "JavaDoc",
+      "type": "object"
+    },
+    "LocationDoc": {
+      "properties": {
+        "module": {
+          "title": "Module",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "column": {
+          "title": "Column",
+          "type": "integer"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Line"
+        },
+        "end_column": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Column"
+        }
+      },
+      "required": [
+        "module",
+        "line",
+        "column",
+        "end_line",
+        "end_column"
+      ],
+      "title": "LocationDoc",
+      "type": "object"
+    },
+    "ModuleDoc": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "built_at": {
+          "title": "Built At",
+          "type": "string"
+        },
+        "built_against": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Built Against"
+        },
+        "override_classes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Override Classes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "built_at",
+        "built_against",
+        "override_classes"
+      ],
+      "title": "ModuleDoc",
+      "type": "object"
+    },
+    "ModuleListDocument": {
+      "properties": {
+        "schema": {
+          "title": "Schema",
+          "type": "integer"
+        },
+        "command": {
+          "const": "module list",
+          "title": "Command",
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "$ref": "#/$defs/ModuleDoc"
+          },
+          "title": "Modules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "modules"
+      ],
+      "title": "ModuleListDocument",
+      "type": "object"
+    },
+    "ReleaseDoc": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published"
+        },
+        "prerelease": {
+          "title": "Prerelease",
+          "type": "boolean"
+        },
+        "installed": {
+          "title": "Installed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "published",
+        "prerelease",
+        "installed"
+      ],
+      "title": "ReleaseDoc",
+      "type": "object"
+    },
+    "RunBuildDoc": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "build": {
+          "title": "Build",
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Commit"
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calver"
+        },
+        "tlc_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tlc Version"
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver",
+        "tlc_version"
+      ],
+      "title": "RunBuildDoc",
+      "type": "object"
+    },
+    "RunDocument": {
+      "properties": {
+        "schema": {
+          "title": "Schema",
+          "type": "integer"
+        },
+        "command": {
+          "const": "tlc",
+          "title": "Command",
+          "type": "string"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunBuildDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "java": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JavaDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "title": "Spec",
+          "type": "string"
+        },
+        "cfg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cfg"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "breadth-first",
+                "depth-first",
+                "simulation"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode"
+        },
+        "workers": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Workers"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seed"
+        },
+        "fp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fp"
+        },
+        "verdict": {
+          "enum": [
+            "errors",
+            "no-error",
+            "no-error-bounded",
+            "incomplete",
+            "not-checked"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Code"
+        },
+        "stopped_by": {
+          "anyOf": [
+            {
+              "enum": [
+                "SIGINT",
+                "SIGTERM",
+                "SIGHUP"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stopped By"
+        },
+        "resumed": {
+          "title": "Resumed",
+          "type": "boolean"
+        },
+        "counts_approximate": {
+          "title": "Counts Approximate",
+          "type": "boolean"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/ErrorDoc"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "sany": {
+          "items": {
+            "$ref": "#/$defs/DiagnosticDoc"
+          },
+          "title": "Sany",
+          "type": "array"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StatsDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "items": {
+            "$ref": "#/$defs/CoverageDoc"
+          },
+          "title": "Coverage",
+          "type": "array"
+        },
+        "started": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Started"
+        },
+        "finished": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finished"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Ms"
+        },
+        "tlaup_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TlaupErrorDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "java",
+        "spec",
+        "cfg",
+        "mode",
+        "workers",
+        "seed",
+        "fp",
+        "verdict",
+        "exit_code",
+        "stopped_by",
+        "resumed",
+        "counts_approximate",
+        "errors",
+        "warnings",
+        "sany",
+        "stats",
+        "coverage",
+        "started",
+        "finished",
+        "duration_ms",
+        "tlaup_error"
+      ],
+      "title": "RunDocument",
+      "type": "object"
+    },
+    "StateDoc": {
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Action"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationDoc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Variables",
+          "type": "object"
+        },
+        "changed": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Changed"
+        }
+      },
+      "required": [
+        "index",
+        "action",
+        "location",
+        "variables",
+        "changed"
+      ],
+      "title": "StateDoc",
+      "type": "object"
+    },
+    "StatsDoc": {
+      "properties": {
+        "total_states": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total States"
+        },
+        "distinct_states": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distinct States"
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Queue"
+        },
+        "state_depth": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "State Depth"
+        }
+      },
+      "required": [
+        "total_states",
+        "distinct_states",
+        "queue",
+        "state_depth"
+      ],
+      "title": "StatsDoc",
+      "type": "object"
+    },
+    "TlaupErrorDoc": {
+      "properties": {
+        "exit_code": {
+          "title": "Exit Code",
+          "type": "integer"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hint"
+        }
+      },
+      "required": [
+        "exit_code",
+        "message",
+        "hint"
+      ],
+      "title": "TlaupErrorDoc",
+      "type": "object"
+    },
+    "ToolListDocument": {
+      "properties": {
+        "schema": {
+          "title": "Schema",
+          "type": "integer"
+        },
+        "command": {
+          "const": "tool list",
+          "title": "Command",
+          "type": "string"
+        },
+        "release_list": {
+          "enum": [
+            "online",
+            "cached",
+            "stale",
+            "unavailable",
+            "not-asked"
+          ],
+          "title": "Release List",
+          "type": "string"
+        },
+        "releases": {
+          "items": {
+            "$ref": "#/$defs/ReleaseDoc"
+          },
+          "title": "Releases",
+          "type": "array"
+        },
+        "builds": {
+          "items": {
+            "$ref": "#/$defs/InstalledBuildDoc"
+          },
+          "title": "Builds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "release_list",
+        "releases",
+        "builds"
+      ],
+      "title": "ToolListDocument",
+      "type": "object"
+    },
+    "ToolPathDocument": {
+      "properties": {
+        "schema": {
+          "title": "Schema",
+          "type": "integer"
+        },
+        "command": {
+          "const": "tool path",
+          "title": "Command",
+          "type": "string"
+        },
+        "build": {
+          "$ref": "#/$defs/BuildDoc"
+        },
+        "jar": {
+          "title": "Jar",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "jar"
+      ],
+      "title": "ToolPathDocument",
+      "type": "object"
+    },
+    "TraceDoc": {
+      "properties": {
+        "states": {
+          "items": {
+            "$ref": "#/$defs/StateDoc"
+          },
+          "title": "States",
+          "type": "array"
+        },
+        "loop_to": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Loop To"
+        },
+        "stuttering": {
+          "title": "Stuttering",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "states",
+        "loop_to",
+        "stuttering"
+      ],
+      "title": "TraceDoc",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/RunDocument"
+    },
+    {
+      "$ref": "#/$defs/ToolListDocument"
+    },
+    {
+      "$ref": "#/$defs/ToolPathDocument"
+    },
+    {
+      "$ref": "#/$defs/ModuleListDocument"
+    }
+  ]
+}
