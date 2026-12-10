@@ -11,7 +11,7 @@ uv sync --all-extras --dev     # set up the environment
 uv run poe test                # the test suite with branch coverage, in random order
 uv run poe test-clean          # the suite under an empty temporary home, then fail if tlaup wrote there
 uv run poe test-integration    # tests/integration: real Java and real jars (needs TLAUP_TEST_JARS and a JDK)
-uv run poe lint                # ruff check, bandit, mypy (strict)
+uv run poe lint                # ruff check, bandit, mypy (strict), lint-imports
 uv run poe format              # ruff format, Python files and Python blocks in Markdown
 uv run poe build-lifeline      # rebuild src/tlaup/java/lifeline.jar from its source (needs a JDK)
 uv run poe test-lifeline       # tests/lifeline: the agent with a real JVM (needs a JDK; not part of poe test)

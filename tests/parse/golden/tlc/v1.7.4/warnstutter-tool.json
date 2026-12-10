@@ -8,6 +8,8 @@
   },
   "mode": "exhaustive search",
   "workers": 1,
+  "seed": "-3721527166542288399",
+  "fp": 91,
   "phase": "finished",
   "status": "failure",
   "verdict": "not-checked",

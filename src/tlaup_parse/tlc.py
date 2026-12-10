@@ -73,6 +73,8 @@ _SPAN = r"line ([0-9]+), col ([0-9]+) to line ([0-9]+), col ([0-9]+) of module (
 _VERSION = re.compile(r"TLC2 Version (?P<version>\S+)(?: of (?P<date>.+?))? \(rev: (?P<rev>\w+)\)")
 _CALVER = re.compile(r"[0-9]{4}\.")
 _WORKERS = re.compile(r"\bwith (?P<n>[0-9]+) workers?\b")
+_SEED = re.compile(r"\bseed (?P<seed>-?[0-9]+)\b")
+_FP = re.compile(r"\bwith fp (?P<fp>[0-9]+)\b")
 _STARTED = re.compile(r"Starting\.\.\. \((?P<at>.+)\)")
 _FINISHED = re.compile(r"Finished in (?P<ms>[0-9]+)ms at \((?P<at>.+)\)")
 _PROGRESS = re.compile(
@@ -518,9 +520,16 @@ class TlcParser:
     def _mode(self, message: TlcMessage) -> list[Event] | None:
         result = self._result
         result.mode = _MODES[message.code]
-        workers = _WORKERS.search(_text(message))
+        text = _text(message)
+        workers = _WORKERS.search(text)
         if workers is not None:
             result.workers = int(workers["n"])
+        seed = _SEED.search(text)
+        if seed is not None:
+            result.seed = seed["seed"]
+        fp = _FP.search(text)  # a simulation prints none
+        if fp is not None:
+            result.fp = int(fp["fp"])
         return [ModeSeen(message, result.mode, result.workers)]
 
     def _phase(self, message: TlcMessage) -> list[Event] | None:

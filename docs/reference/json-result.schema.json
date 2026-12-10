@@ -1,0 +1,1017 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tlaup --json, schema 1",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/RunDocument"
+    },
+    {
+      "$ref": "#/$defs/ToolListDocument"
+    },
+    {
+      "$ref": "#/$defs/ToolPathDocument"
+    },
+    {
+      "$ref": "#/$defs/ModuleListDocument"
+    }
+  ],
+  "$defs": {
+    "Build": {
+      "description": "A build of tla2tools.jar.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The release it belongs to: \"v1.7.4\", \"rolling\"."
+        },
+        "build": {
+          "type": "string",
+          "description": "The form a VERSION argument takes to name exactly this build: \"v1.7.4@5a47802\"."
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver"
+      ],
+      "type": "object"
+    },
+    "Coverage": {
+      "description": "One line of TLC's coverage report.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "init",
+            "action",
+            "property",
+            "variable",
+            "expression"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "sub_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distinct": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depth": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "location",
+        "sub_location",
+        "count",
+        "distinct",
+        "depth"
+      ],
+      "type": "object"
+    },
+    "Diagnostic": {
+      "description": "A message from the parser (SANY) or the PlusCal translator.",
+      "properties": {
+        "tool": {
+          "enum": [
+            "sany",
+            "pcal"
+          ],
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "module": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Relative to the current folder when it is below it."
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tool",
+        "severity",
+        "message",
+        "module",
+        "file",
+        "location"
+      ],
+      "type": "object"
+    },
+    "Error": {
+      "description": "An error TLC found or reported.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "invariant",
+            "deadlock",
+            "property",
+            "assertion",
+            "assumption",
+            "postcondition",
+            "evaluation",
+            "config",
+            "parse",
+            "exception",
+            "usage",
+            "other"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The invariant or property, where TLC names it."
+        },
+        "message": {
+          "type": "string",
+          "description": "TLC's opening message."
+        },
+        "details": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "TLC's later messages that belong to this error."
+        },
+        "trace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Trace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "message",
+        "details",
+        "trace"
+      ],
+      "type": "object"
+    },
+    "InstalledBuild": {
+      "description": "An installed build.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "build": {
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "upstream": {
+          "anyOf": [
+            {
+              "enum": [
+                "same",
+                "differs",
+                "not-listed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How it compares with the build upstream lists under its name; null when the release list was not read."
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver",
+        "published",
+        "pinned",
+        "upstream"
+      ],
+      "type": "object"
+    },
+    "Java": {
+      "description": "The Java a run used.",
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "type": "object"
+    },
+    "Location": {
+      "description": "A place in a module, lines and columns counted from 1.",
+      "properties": {
+        "module": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer"
+        },
+        "column": {
+          "type": "integer"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end_column": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "module",
+        "line",
+        "column",
+        "end_line",
+        "end_column"
+      ],
+      "type": "object"
+    },
+    "Module": {
+      "description": "A registered module.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "built_at": {
+          "type": "string",
+          "description": "UTC, ISO 8601 with Z."
+        },
+        "built_against": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The build its Java was compiled against; null without Java sources."
+        },
+        "override_classes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "built_at",
+        "built_against",
+        "override_classes"
+      ],
+      "type": "object"
+    },
+    "ModuleListDocument": {
+      "description": "The result of tlaup module list.",
+      "properties": {
+        "schema": {
+          "type": "integer"
+        },
+        "command": {
+          "const": "module list",
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "$ref": "#/$defs/Module"
+          },
+          "type": "array",
+          "description": "In name order."
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "modules"
+      ],
+      "type": "object"
+    },
+    "Release": {
+      "description": "A release upstream lists.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the jar was uploaded, UTC."
+        },
+        "prerelease": {
+          "type": "boolean"
+        },
+        "installed": {
+          "type": "boolean",
+          "description": "An installed build is the one upstream publishes."
+        }
+      },
+      "required": [
+        "name",
+        "published",
+        "prerelease",
+        "installed"
+      ],
+      "type": "object"
+    },
+    "RunBuild": {
+      "description": "The build a run used.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "build": {
+          "type": "string"
+        },
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "calver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tlc_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version TLC printed: \"2.19\"."
+        }
+      },
+      "required": [
+        "name",
+        "build",
+        "commit",
+        "calver",
+        "tlc_version"
+      ],
+      "type": "object"
+    },
+    "RunDocument": {
+      "description": "The result of tlaup tlc.",
+      "properties": {
+        "schema": {
+          "type": "integer"
+        },
+        "command": {
+          "const": "tlc",
+          "type": "string"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunBuild"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when tlaup failed before choosing one."
+        },
+        "java": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Java"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec": {
+          "type": "string",
+          "description": "The spec file as resolved, relative to the current folder when it is below it; as typed if unresolved."
+        },
+        "cfg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when none was named and TLC chose its own."
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "breadth-first",
+                "depth-first",
+                "simulation"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workers": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "As TLC reported them."
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "TLC's random seed, as text: it is 64-bit, more than a JSON number keeps exactly everywhere."
+        },
+        "fp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The fingerprint index; null in simulation, which prints none."
+        },
+        "verdict": {
+          "enum": [
+            "errors",
+            "no-error",
+            "no-error-bounded",
+            "incomplete",
+            "not-checked"
+          ],
+          "type": "string"
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "TLC's exit code; null when TLC did not run."
+        },
+        "stopped_by": {
+          "anyOf": [
+            {
+              "enum": [
+                "SIGINT",
+                "SIGTERM",
+                "SIGHUP"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The signal that stopped TLC, if one did."
+        },
+        "resumed": {
+          "type": "boolean",
+          "description": "The run resumed from a checkpoint."
+        },
+        "counts_approximate": {
+          "type": "boolean",
+          "description": "The state counts are not exact: the run resumed, and not with the original fingerprint index and seed."
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/$defs/Error"
+          },
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sany": {
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "type": "array"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "TLC's final statistics; from its last progress report when it printed none."
+        },
+        "coverage": {
+          "items": {
+            "$ref": "#/$defs/Coverage"
+          },
+          "type": "array"
+        },
+        "started": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "TLC's local time, \"2026-11-14T22:25:56\", with no zone."
+        },
+        "finished": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tlaup_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TlaupError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Set when tlaup failed before TLC started, so only when not checked."
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "java",
+        "spec",
+        "cfg",
+        "mode",
+        "workers",
+        "seed",
+        "fp",
+        "verdict",
+        "exit_code",
+        "stopped_by",
+        "resumed",
+        "counts_approximate",
+        "errors",
+        "warnings",
+        "sany",
+        "stats",
+        "coverage",
+        "started",
+        "finished",
+        "duration_ms",
+        "tlaup_error"
+      ],
+      "type": "object"
+    },
+    "State": {
+      "description": "One state of a trace.",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "description": "As TLC numbered it."
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The action that led to this state; null for the initial state."
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "variables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object",
+          "description": "Name to value, each value on one line, in TLC's order."
+        },
+        "changed": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The variables that differ from the state before; null for the initial state."
+        }
+      },
+      "required": [
+        "index",
+        "action",
+        "location",
+        "variables",
+        "changed"
+      ],
+      "type": "object"
+    },
+    "Stats": {
+      "description": "State counts; a count is null when TLC did not print it.",
+      "properties": {
+        "total_states": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "distinct_states": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "queue": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "States left on the queue."
+        },
+        "state_depth": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "total_states",
+        "distinct_states",
+        "queue",
+        "state_depth"
+      ],
+      "type": "object"
+    },
+    "TlaupError": {
+      "description": "Why tlaup stopped before TLC started.",
+      "properties": {
+        "exit_code": {
+          "type": "integer",
+          "description": "Tlaup's exit code, 3 to 5; a usage error, 2, writes no document."
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "exit_code",
+        "message",
+        "hint"
+      ],
+      "type": "object"
+    },
+    "ToolListDocument": {
+      "description": "The result of tlaup tool list.",
+      "properties": {
+        "schema": {
+          "type": "integer"
+        },
+        "command": {
+          "const": "tool list",
+          "type": "string"
+        },
+        "release_list": {
+          "enum": [
+            "online",
+            "cached",
+            "stale",
+            "unavailable",
+            "not-asked"
+          ],
+          "type": "string",
+          "description": "Where the release list came from."
+        },
+        "releases": {
+          "items": {
+            "$ref": "#/$defs/Release"
+          },
+          "type": "array",
+          "description": "In version order, rolling first."
+        },
+        "builds": {
+          "items": {
+            "$ref": "#/$defs/InstalledBuild"
+          },
+          "type": "array",
+          "description": "In the same order, newest first within a name."
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "release_list",
+        "releases",
+        "builds"
+      ],
+      "type": "object"
+    },
+    "ToolPathDocument": {
+      "description": "The result of tlaup tool path.",
+      "properties": {
+        "schema": {
+          "type": "integer"
+        },
+        "command": {
+          "const": "tool path",
+          "type": "string"
+        },
+        "build": {
+          "$ref": "#/$defs/Build"
+        },
+        "jar": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "command",
+        "build",
+        "jar"
+      ],
+      "type": "object"
+    },
+    "Trace": {
+      "description": "The behaviour that leads to an error.",
+      "properties": {
+        "states": {
+          "items": {
+            "$ref": "#/$defs/State"
+          },
+          "type": "array"
+        },
+        "loop_to": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The state a liveness counterexample returns to."
+        },
+        "stuttering": {
+          "type": "boolean",
+          "description": "The trace ends by stuttering."
+        }
+      },
+      "required": [
+        "states",
+        "loop_to",
+        "stuttering"
+      ],
+      "type": "object"
+    }
+  }
+}

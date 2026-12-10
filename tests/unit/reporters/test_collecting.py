@@ -24,6 +24,7 @@ def make_run() -> RunInfo:
         spec=Path("Spec.tla"),
         cfg=None,
         build=anything,
+        build_form="v1.7.4@5a47802",
         java=anything,
         workers=None,
         project_root=None,

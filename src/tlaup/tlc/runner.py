@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Literal
 from tlaup.java.launcher import run_passthrough, run_streaming, signals_held
 from tlaup.reporters.base import RunInfo
 from tlaup.tlc.rundirs import kept_note, reminder, run_folder
+from tlaup.versioning.spec import format_build
 from tlaup_parse import CheckpointStarted, CheckpointWritten, Status, TlcParser, Verdict
 
 if TYPE_CHECKING:
@@ -95,6 +96,7 @@ def _run_info(inv: TlcInvocation, java_inv: JavaInvocation) -> RunInfo:
         spec=inv.spec,
         cfg=inv.cfg,
         build=inv.build,
+        build_form=format_build(inv.build),
         java=inv.java,
         workers=inv.workers,
         project_root=inv.project_root,

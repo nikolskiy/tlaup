@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from tlaup.context import AppContext
+    from tlaup.errors import TlaupError
+    from tlaup.tlc.invocation import TlcInvocation, TlcRequest
     from tlaup.tlc.runner import RunOutcome
     from tlaup.ui import Ui
     from tlaup.versioning.store import Build
@@ -51,10 +53,14 @@ REFRESH_INTERVAL_HELP = (
 REFRESH_SETTING = "tlc.refresh_interval"
 REFRESH_VARIABLE = "TLAUP_TLC_REFRESH_INTERVAL"
 REFRESH_MIN, REFRESH_MAX = 0.1, 60.0
+JSON_HELP = (
+    "Write the result as one JSON document on stdout when the run ends; progress and the spec's own output go to "
+    "stderr. Not with --raw or --show-command."
+)
 AUTO_INSTALL_HELP = "With no tools installed, install this build without asking: stable or rolling."
 
 
-def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as parameters
+def tlc(  # noqa: PLR0913, PLR0917 - a command with thirteen options takes them as parameters
     ctx: typer.Context,
     spec: str = typer.Argument(..., metavar="SPEC", help=SPEC_HELP, show_default=False, autocompletion=complete_spec),
     tlc_args: Annotated[
@@ -82,6 +88,7 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
     auto_install: str | None = typer.Option(
         None, "--auto-install", metavar="stable|rolling", help=AUTO_INSTALL_HELP, show_default=False
     ),
+    json_output: bool = typer.Option(False, "--json", help=JSON_HELP),
 ) -> None:
     """Run the TLC model checker on a TLA+ specification."""
     import random
@@ -91,6 +98,7 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
 
     from tlaup.cmd.common import run_build
     from tlaup.cmd.tool._shared import utc_now
+    from tlaup.errors import TlaupError, UsageError
     from tlaup.reporters import ReporterOptions, make_reporter
     from tlaup.tlc.command import build_tlc_command
     from tlaup.tlc.invocation import TlcRequest, check_command_line, resolve_tlc_invocation
@@ -106,36 +114,48 @@ def tlc(  # noqa: PLR0913, PLR0917 - a command with twelve options takes them as
         workers=workers,
         coverage=coverage,
         raw=raw,
+        json=json_output,
+        show_command=show_command,
         keep=True if keep else None,
         java_opts=tuple(java_opt or ()),
         extra_args=tuple(tlc_args or ()),
     )
     check_command_line(request, app.env)  # Step 0 of the preflight: reads nothing from the disk, so no settings yet
-    interval = read_refresh_interval(refresh_interval, app)  # the first read of the settings
-    inv = resolve_tlc_invocation(
-        request,
-        paths=app.paths,
-        settings=app.settings,
-        env=app.env,
-        cwd=Path.cwd(),
-        home=Path.home(),
-        get_build=_pinned_build(app) if show_command else run_build(app, auto),
-        now=utc_now,
-        rng=random.SystemRandom(),
-    )
-    java_inv = build_tlc_command(inv)
-    if show_command:
-        argv = replace(java_inv, lifeline=False).argv()  # the printed command leaves out the lifeline agent
-        line = _join(argv, windows=sys.platform == "win32")
-        ui.out.print(line, markup=False, highlight=False, emoji=False, soft_wrap=True)
-        return  # never wrapped or read as markup; exit 0
-    for text in inv.warnings:
-        ui.warning(text)
-    if request.raw:
-        outcome = run_tlc_raw(inv, java_inv, paths=app.paths, now=utc_now, notice=ui.note)
-    else:
-        reporter = make_reporter(app, ReporterOptions(plain=plain, refresh_interval=interval))
-        outcome = run_tlc(inv, java_inv, reporter, paths=app.paths, now=utc_now, notice=ui.note)
+    # With --json, a tlaup error from here on still writes a document: the spec was not checked, and why.
+    builds: list[Build] = []
+    inv: TlcInvocation | None = None
+    reporter = None
+    try:
+        # The first read of the settings. The interval only paces the layout, which --json never draws.
+        interval = 1.0 if json_output else read_refresh_interval(refresh_interval, app)
+        inv = resolve_tlc_invocation(
+            request,
+            paths=app.paths,
+            settings=app.settings,
+            env=app.env,
+            cwd=Path.cwd(),
+            home=Path.home(),
+            get_build=_recorded(_pinned_build(app) if show_command else run_build(app, auto), builds),
+            now=utc_now,
+            rng=random.SystemRandom(),
+        )
+        java_inv = build_tlc_command(inv)
+        if show_command:
+            argv = replace(java_inv, lifeline=False).argv()  # the printed command leaves out the lifeline agent
+            line = _join(argv, windows=sys.platform == "win32")
+            ui.out.print(line, markup=False, highlight=False, emoji=False, soft_wrap=True)
+            return  # never wrapped or read as markup; exit 0
+        for text in inv.warnings:
+            ui.warning(text)
+        if request.raw:
+            outcome = run_tlc_raw(inv, java_inv, paths=app.paths, now=utc_now, notice=ui.note)
+        else:
+            reporter = make_reporter(app, ReporterOptions(plain=plain, refresh_interval=interval, json=json_output))
+            outcome = run_tlc(inv, java_inv, reporter, paths=app.paths, now=utc_now, notice=ui.note)
+    except TlaupError as error:
+        if json_output and not isinstance(error, UsageError) and not getattr(reporter, "wrote_document", False):
+            _write_not_checked(app, request, inv, builds, error)
+        raise
     print_run_notes(outcome, ui)
     raise typer.Exit(outcome.exit_code)
 
@@ -185,6 +205,56 @@ def _pinned_build(app: AppContext) -> Callable[[], Build]:
         return pinned_build(open_store(app))
 
     return get_build
+
+
+def _recorded(get_build: Callable[[], Build], builds: list[Build]) -> Callable[[], Build]:
+    """``get_build`` that keeps the build it found, for a document written when a later step fails."""
+
+    def get_build_and_keep() -> Build:
+        build = get_build()
+        builds.append(build)
+        return build
+
+    return get_build_and_keep
+
+
+def _write_not_checked(
+    app: AppContext, request: TlcRequest, inv: TlcInvocation | None, builds: list[Build], error: TlaupError
+) -> None:
+    """The document of a run tlaup stopped before TLC started, as far as the preflight got."""
+    import contextlib
+    from pathlib import Path
+
+    from tlaup.errors import TlaupError
+    from tlaup.project.spec import resolve_spec
+    from tlaup.reporters.document import JavaDoc, RunBuildDoc, not_checked_document, write_document
+    from tlaup.reporters.text import format_path
+    from tlaup.versioning.spec import format_build
+
+    cwd = Path.cwd()
+    spec, cfg = request.spec, request.cfg  # as typed, unless the preflight found them
+    java: JavaDoc | None = None
+    if inv is not None:
+        spec = format_path(inv.spec, cwd)
+        cfg = None if inv.cfg is None else format_path(inv.cfg, cwd)
+        java = {"version": inv.java.version}
+    else:
+        with contextlib.suppress(TlaupError):  # a lookup only, as the preflight made it
+            spec = format_path(resolve_spec(request.spec, cwd), cwd)
+    build: RunBuildDoc | None = None
+    if builds:
+        found = builds[-1]
+        build = {
+            "name": found.name,
+            "build": format_build(found),
+            "commit": found.commit,
+            "calver": found.calver,
+            "tlc_version": None,
+        }
+    document = not_checked_document(spec, cfg, build, java, error)
+    if inv is not None:
+        document["warnings"] = list(inv.warnings)  # the preflight finished; its warnings were printed too
+    write_document(app.ui.out.file, document)
 
 
 def print_run_notes(outcome: RunOutcome, ui: Ui) -> None:

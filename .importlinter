@@ -1,0 +1,44 @@
+[importlinter]
+root_packages =
+    tlaup
+    tlaup_parse
+include_external_packages = True
+exclude_type_checking_imports = True
+
+[importlinter:contract:parser-alone]
+name = The parser imports nothing of tlaup and no third-party library
+type = forbidden
+source_modules =
+    tlaup_parse
+forbidden_modules =
+    tlaup
+    rich
+    typer
+    pydantic
+    yaml
+    requests
+
+[importlinter:contract:json-without-rich]
+name = The JSON result loads neither Rich nor the terminal reporter, directly or through another module
+type = forbidden
+source_modules =
+    tlaup.reporters.document
+    tlaup.reporters.json_reporter
+forbidden_modules =
+    rich
+    tlaup.reporters.terminal
+    tlaup.reporters.layout
+
+[importlinter:contract:layers]
+name = Commands above the domain, the domain above reporters, reporters above the shared modules
+type = layers
+layers =
+    tlaup.cli
+    tlaup.cmd
+    tlaup.versioning : tlaup.tools : tlaup.tlc : tlaup.java : tlaup.modules : tlaup.project : tlaup.config : tlaup.doctor
+    tlaup.reporters
+    tlaup.errors : tlaup.paths : tlaup.context : tlaup.stdio : tlaup.ui : tlaup.durations
+# Already in tlaup when the contract was written; each wants moving down a layer, not more company.
+ignore_imports =
+    tlaup.reporters.terminal -> tlaup.tlc.overrides
+    tlaup.context -> tlaup.config.loader
