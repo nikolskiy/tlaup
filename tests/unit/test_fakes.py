@@ -423,6 +423,20 @@ def test_java_sigquit_is_logged_and_survived(fakes: Fakes) -> None:
 
 
 @POSIX_ONLY
+def test_java_hang_logs_after_its_lines(fakes: Fakes) -> None:
+    fakes.script("java", {"runs": [java_run(generate_lines=3, hang_after_line=2, on_sigterm=143)]})
+    proc = start_tool(fakes, "java", "tlc2.TLC")
+    try:
+        hang_line = wait_logged(fakes, "java", "hang", pid=proc.pid)
+        assert hang_line == {"event": "hang", "pid": proc.pid, "after_line": 2}
+        assert read_lines(proc, 2) == [b"line 1\n", b"line 2\n"]
+        proc.send_signal(signal.SIGTERM)
+    finally:
+        code = finish(proc)
+    assert code == 143
+
+
+@POSIX_ONLY
 def test_java_sighup_gives_129(fakes: Fakes) -> None:
     proc = hanging(fakes)
     proc.send_signal(signal.SIGHUP)

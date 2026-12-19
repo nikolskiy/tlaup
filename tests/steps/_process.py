@@ -405,6 +405,12 @@ def run_as_process(
     return scenario.outcome
 
 
+def _hangs(scenario: Scenario, start_line: dict[str, Any]) -> bool:
+    index = start_line.get("run")
+    runs = scenario.java_runs
+    return isinstance(index, int) and index < len(runs) and runs[index].get("hang_after_line") is not None
+
+
 def _release_file(scenario: Scenario, start_line: dict[str, Any]) -> Path:
     index = start_line.get("run")
     runs = scenario.java_runs
@@ -486,6 +492,17 @@ def start_and_signal(
             start_line = wait_for_log(
                 fakes, "java", is_tool_start, after=after, process=run.process, what="a tool's start line"
             )
+            if _hangs(scenario, start_line):
+                # A hanging run replays its lines up to `hang_after_line` before stopping; signalling on
+                # `start` alone can interrupt the fake before those lines are written.
+                wait_for_log(
+                    fakes,
+                    "java",
+                    lambda line: line.get("event") == "hang" and line.get("pid") == start_line["pid"],
+                    after=after,
+                    process=run.process,
+                    what="a hang line of the fake's own",
+                )
         run.send(number)
         if moment == "twice":
             wait_for_log(
