@@ -1,6 +1,6 @@
 """The fake ``java``.
 
-Reads its script from the launcher or ``TLAUP_FAKE_JAVA``, logs ``start``, ``signal``,
+Reads its script from the launcher or ``TLAUP_FAKE_JAVA``, logs ``start``, ``hang``, ``signal``,
 ``checkpoint`` and ``exit`` lines, answers ``-version`` and replays one declared run per start.
 Standard library only; no import of tlaup or pytest.
 
@@ -213,6 +213,7 @@ class Replay:
             self.begin_checkpoint(checkpoint)
         hang_after = self.run.get("hang_after_line")
         if hang_after is not None and self.count == int(hang_after):
+            self.log.write("hang", after_line=self.count)
             hang()
 
     def before_line(self) -> None:

@@ -1236,6 +1236,19 @@ def test_once_java_is_running_waits_for_the_tool_start(scenario: Scenario, fakes
 
 
 @POSIX_ONLY
+def test_once_java_is_running_waits_for_hang_after_line(scenario: Scenario, fakes: Fakes, reap: Any) -> None:
+    given(scenario, "java prints 3 lines")
+    given(scenario, "java pauses 100 ms between lines")
+    given(scenario, "java hangs after line 3")
+    result = start_and_signal(scenario, child(fakes, "terminate"), "SIGTERM", "running")
+    assert result.exit_code == 143
+    pid = java_lines(fakes, "start")[-1]["pid"]
+    events = [line["event"] for line in fakes.log("java") if line.get("pid") == pid]
+    assert events.index("hang") < events.index("signal")
+    assert java_lines(fakes, "hang") == [{"event": "hang", "pid": pid, "after_line": 3}]
+
+
+@POSIX_ONLY
 def test_twice_waits_for_the_fakes_own_signal_line(scenario: Scenario, fakes: Fakes, reap: Any) -> None:
     given(scenario, "java prints 1 lines")
     given(scenario, "java hangs after line 1")
