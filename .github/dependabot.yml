@@ -3,7 +3,7 @@ version: 2
 # other: the ruleset makes a branch be up to date with main before it merges, so a merge sends any
 # other open pull request back for a fresh run. Cron in UTC, minute hour
 # day-of-month month weekday; only dates are used, since cron fires when either a date or a weekday
-# matches. 06:00 is after the Monday 04:17 weekly Test run on main.
+# matches. 06:00 is after the Sunday 04:17 weekly Test run on main.
 updates:
   - package-ecosystem: uv
     directory: /
